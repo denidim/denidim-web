@@ -1,0 +1,30 @@
+# The database for work on a developer's machine. The server does not use this file.
+#
+#   start:  docker compose -f docker-compose.dev.yml up -d
+#   stop:   docker compose -f docker-compose.dev.yml stop
+#
+# It has no restart policy on purpose: it runs while the site is being worked on and takes no
+# memory the rest of the time. The data stays in the volume between runs.
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: denidimweb-db
+    environment:
+      POSTGRES_DB: denidimweb
+      POSTGRES_USER: denidimweb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    ports:
+      # This machine only: the database is not offered to the network the machine is on.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 keeps its data one level down from here, in a folder named after its
+      # version, so the volume is mounted at this path and not at .../data as for 17 and older.
+      - denidimweb-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U denidimweb -d denidimweb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  denidimweb-db:

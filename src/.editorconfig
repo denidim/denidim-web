@@ -1,0 +1,8 @@
+# Settings for the code under src/. The repository's root .editorconfig (root = true) sits one
+# level up and still applies; this file adds to it. It lives inside src/ because a Docker build
+# copies only src/, so a setting that matters to the build has to be here to be seen there.
+
+# Migrations are written by `dotnet ef`, not by hand; their *.Designer.cs files and the model
+# snapshot already say so in their header. Analysers such as StyleCop leave generated code alone.
+[**/Migrations/*.cs]
+generated_code = true
