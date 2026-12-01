@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>aspnet-DenidimWeb-74EE21BC-080A-471C-B84A-BC770FC22D5F</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DenidimWeb.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LigerShark.WebOptimizer.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\DenidimWeb.Common\DenidimWeb.Common.csproj" />
+    <ProjectReference Include="..\..\Data\DenidimWeb.Data.Models\DenidimWeb.Data.Models.csproj" />
+    <ProjectReference Include="..\..\Data\DenidimWeb.Data\DenidimWeb.Data.csproj" />
+    <ProjectReference Include="..\..\Services\DenidimWeb.Services.Data\DenidimWeb.Services.Data.csproj" />
+    <ProjectReference Include="..\..\Services\DenidimWeb.Services.Messaging\DenidimWeb.Services.Messaging.csproj" />
+    <ProjectReference Include="..\DenidimWeb.Web.ViewModels\DenidimWeb.Web.ViewModels.csproj" />
+  </ItemGroup>
+
+</Project>

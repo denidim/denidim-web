@@ -1,0 +1,43 @@
+namespace DenidimWeb.Web.Tests
+{
+    using System.Net;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+
+    using Xunit;
+
+    // What a search engine reads before it reads any page: the list of pages and the note that
+    // says where that list is.
+    public class SeoWebTests : IClassFixture<SqliteWebApplicationFactory>
+    {
+        private readonly SqliteWebApplicationFactory server;
+
+        public SeoWebTests(SqliteWebApplicationFactory server)
+        {
+            this.server = server;
+        }
+
+        [Fact]
+        public async Task TheSitemapListsTheHomePage()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            HttpResponseMessage response = await client.GetAsync("/sitemap.xml");
+            var xml = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("application/xml", response.Content.Headers.ContentType.MediaType);
+            Assert.Contains("<loc>http://localhost/</loc>", xml);
+        }
+
+        [Fact]
+        public async Task RobotsTxtPointsAtTheLiveSitesSitemap()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var robots = await client.GetStringAsync("/robots.txt");
+
+            Assert.Contains("Sitemap: https://denidimweb.co.uk/sitemap.xml", robots);
+        }
+    }
+}

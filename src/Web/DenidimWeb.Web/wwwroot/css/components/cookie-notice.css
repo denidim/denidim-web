@@ -1,0 +1,29 @@
+/* The one slim line about cookies at the bottom of the screen (_CookieConsentPartial.cshtml).
+   site.js takes it away when its button is pressed. */
+#cookieConsent {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space);
+    padding: 0.5rem var(--space);
+    font-size: 0.875rem;
+    color: var(--colour-text);
+    background: var(--colour-surface);
+    border-top: 1px solid var(--colour-line);
+}
+
+.cookie-notice-ok {
+    padding: 0.25rem 0.875rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--colour-on-accent);
+    background: var(--colour-accent);
+    border: 0;
+    border-radius: 0.25rem;
+    cursor: pointer;
+}

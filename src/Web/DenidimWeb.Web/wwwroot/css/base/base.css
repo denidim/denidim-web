@@ -1,0 +1,80 @@
+/* The frame every page shares: the reset, the type, the header, the main column, the footer. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--colour-text);
+    background: var(--colour-background);
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.2;
+    margin: 0 0 var(--space);
+}
+
+p {
+    margin: 0 0 var(--space);
+}
+
+a {
+    color: var(--colour-accent);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+main {
+    flex: 1;
+}
+
+.site-header,
+.site-footer,
+.page-section {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: var(--space) calc(var(--space) * 1.5);
+}
+
+.site-header {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.site-name {
+    font-weight: 700;
+    color: var(--colour-text);
+    text-decoration: none;
+}
+
+.site-footer {
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-text-muted);
+    font-size: 0.875rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+.page-section {
+    padding-top: calc(var(--space) * 3);
+    padding-bottom: calc(var(--space) * 3);
+}

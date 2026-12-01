@@ -1,0 +1,10 @@
+/* The strip across the top of every page of a copy that is not the live site
+   (_EnvironmentStrip.cshtml). */
+.environment-strip {
+    padding: 0.375rem var(--space);
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--colour-warning);
+    background: var(--colour-warning-surface);
+}

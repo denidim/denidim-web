@@ -1,0 +1,27 @@
+/* What every public form shares. */
+
+/* The text box no person fills in (_FormGuard.cshtml). Moved off the page, not hidden with
+   display: none, which a program filling in forms can tell apart from a real field. */
+.form-extra {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.form-turnstile {
+    margin: var(--space) 0;
+}
+
+.validation-error {
+    color: var(--colour-error);
+    font-size: 0.875rem;
+}
+
+/* A form that is on its way: its button waits and cannot be pressed a second time (site.js). */
+button.is-submitting,
+input.is-submitting {
+    opacity: 0.6;
+    cursor: progress;
+}

@@ -1,0 +1,31 @@
+namespace DenidimWeb.Web
+{
+    /// <summary>
+    /// The site's stylesheets, in the order they are combined into one file.
+    /// </summary>
+    /// <remarks>
+    /// Order is the cascade: on equal specificity a later file overrides an earlier one, so a
+    /// new stylesheet goes at the end of its group, not at the end of the list. A file under
+    /// wwwroot/css that is not listed here is not loaded at all; a test checks none is left out.
+    /// </remarks>
+    public static class SiteStylesheets
+    {
+        /// <summary>
+        /// The address the combined stylesheet is served at.
+        /// </summary>
+        public const string BundleRoute = "/css/site.min.css";
+
+        /// <summary>
+        /// Source files, relative to wwwroot.
+        /// </summary>
+        public static readonly string[] SourceFiles =
+        {
+            "/css/base/variables.css",
+            "/css/base/base.css",
+
+            "/css/components/environment-strip.css",
+            "/css/components/cookie-notice.css",
+            "/css/components/forms.css",
+        };
+    }
+}
