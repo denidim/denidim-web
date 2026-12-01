@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- "dotnet ef" starts this project by itself to write a migration, and a class library is
+       only startable with its runtime settings written out. -->
+  <PropertyGroup>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Seeders are internal; this lets the data-layer tests exercise them directly. -->
+    <InternalsVisibleTo Include="DenidimWeb.Services.Data.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\DenidimWeb.Common\DenidimWeb.Common.csproj" />
+    <ProjectReference Include="..\DenidimWeb.Data.Common\DenidimWeb.Data.Common.csproj" />
+    <ProjectReference Include="..\DenidimWeb.Data.Models\DenidimWeb.Data.Models.csproj" />
+  </ItemGroup>
+
+</Project>
