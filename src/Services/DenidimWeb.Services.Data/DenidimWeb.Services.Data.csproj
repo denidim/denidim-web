@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\DenidimWeb.Common\DenidimWeb.Common.csproj" />
+    <ProjectReference Include="..\..\Data\DenidimWeb.Data.Common\DenidimWeb.Data.Common.csproj" />
+    <ProjectReference Include="..\..\Data\DenidimWeb.Data.Models\DenidimWeb.Data.Models.csproj" />
+    <ProjectReference Include="..\..\Web\DenidimWeb.Web.ViewModels\DenidimWeb.Web.ViewModels.csproj" />
+    <ProjectReference Include="..\DenidimWeb.Services.Messaging\DenidimWeb.Services.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>
