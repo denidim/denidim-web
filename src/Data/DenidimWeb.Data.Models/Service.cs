@@ -1,6 +1,7 @@
 namespace DenidimWeb.Data.Models
 {
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
 
     // One of the services the business sells, and the page that describes it.
     public class Service : SitePage
@@ -15,6 +16,13 @@ namespace DenidimWeb.Data.Models
         }
 
         public ServiceGroup Group { get; set; }
+
+        // The line or two a list of services shows under the name: what the customer gets.
+        // Not the description for search engines, which also names the price; a list shows
+        // the price beside it.
+        [Required]
+        [MaxLength(300)]
+        public string Summary { get; set; }
 
         // In pounds. For a service done every month, the price of one month.
         //

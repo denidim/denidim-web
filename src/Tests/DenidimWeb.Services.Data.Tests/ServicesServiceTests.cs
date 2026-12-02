@@ -56,6 +56,7 @@ namespace DenidimWeb.Services.Data.Tests
                 MetaTitle = name,
                 MetaDescription = name,
                 Heading = name,
+                Summary = name,
                 Group = ServiceGroup.Built,
                 Price = 100,
                 DisplayOrder = order,
