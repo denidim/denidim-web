@@ -100,7 +100,10 @@ type(scope): short imperative title
    services' prices. No price is typed into a view. A text kept in the database names one of
    our prices by its mark, such as `{price}`, never as a number: the page writes the price
    over the mark (`PriceMarks`). A price with a pound sign in such a text is somebody else's,
-   as in an example.
+   as in an example. One more kind is written as a number: the sum of a made-up job on the
+   page of a service that is a different job every time ("£8,000 to £15,000"). It is an
+   estimate and no price of the list; only where the first of them starts is the service's
+   own price, and carries its mark.
 9. **What is on the screen when a page opens does not wait for a script.** Its text stands
    still. `motion.js` moves only what is further down the page, and a visitor who asked the
    system for less motion gets none.
@@ -111,6 +114,10 @@ type(scope): short imperative title
 11. **A drawing is a view of its own.** The words beside it are data; the picture is a file,
     found by a rule and not named in the database (`ServiceDrawings`). A page shows the words
     alone when the file is not there.
+12. **One view is the page of every service.** A service that does not fit the blocks the
+    view has gets a new block, with a column of its own, and the view leaves it off for the
+    others: the three jobs and the steps of the sale of the custom system, the levels of the
+    monthly support. A second view for one service is not the way.
 
 ---
 
