@@ -1,0 +1,28 @@
+namespace DenidimWeb.Data.Models
+{
+    using System.Collections.Generic;
+
+    // One of the services the business sells, and the page that describes it.
+    public class Service : SitePage
+    {
+        public Service()
+        {
+            this.AddOns = new HashSet<AddOn>();
+        }
+
+        public ServiceGroup Group { get; set; }
+
+        // In pounds. For a service done every month, the price of one month.
+        //
+        // A number and not a ready text such as "from £750": every page writes a price the same
+        // way, and what it costs to move from one service up to the next is worked out from the
+        // two prices, not typed a second time.
+        public decimal Price { get; set; }
+
+        // The price is where the service starts ("from £750"), not what every customer pays.
+        public bool IsPriceFrom { get; set; }
+
+        // What a customer can add to it for a price of its own.
+        public virtual ICollection<AddOn> AddOns { get; set; }
+    }
+}

@@ -27,9 +27,13 @@ namespace DenidimWeb.Data
         {
         }
 
+        public DbSet<AddOn> AddOns { get; set; }
+
         public DbSet<Enquiry> Enquiries { get; set; }
 
         public DbSet<PortfolioProject> PortfolioProjects { get; set; }
+
+        public DbSet<Service> Services { get; set; }
 
         public override int SaveChanges() => this.SaveChanges(true);
 
