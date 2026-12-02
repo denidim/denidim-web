@@ -1,0 +1,278 @@
+namespace DenidimWeb.Services.Data.Tests
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    using DenidimWeb.Data;
+    using DenidimWeb.Data.Models;
+    using DenidimWeb.Data.Repositories;
+    using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Services;
+    using DenidimWeb.Web.ViewModels.Services;
+
+    using Microsoft.EntityFrameworkCore;
+
+    using Xunit;
+
+    // The model of a service's page over the services, the add-ons, the levels of support and
+    // the texts as the site starts with them.
+    public sealed class ServicePageServiceTests : IDisposable
+    {
+        // The pound sign by its number: typed as the sign, a wrong file encoding would damage
+        // it here and in the code alike, and the two would still match.
+        private const char Pound = (char)163;
+
+        private readonly TestDatabase database = new TestDatabase();
+
+        public void Dispose()
+        {
+            this.database.Dispose();
+        }
+
+        [Fact]
+        public async Task ThePageHasTheServicesNumberItsPriceAndItsTexts()
+        {
+            await this.SeedAsync();
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal("02", page.Service.Number);
+            Assert.Equal("08", page.Count);
+            Assert.Equal("Website with booking and quotes", page.Service.Name);
+            Assert.Equal("from " + Pound + "2,500", page.Service.Price);
+            Assert.Equal("Website with booking and quotes.", page.Heading);
+            Assert.StartsWith("Everything in a website, plus online booking", page.Lede);
+            Assert.Equal("an alloy wheel workshop", page.ExampleName);
+            Assert.Equal(new[] { 1, 2, 3 }, page.ExampleSteps.Select(x => x.Number));
+            Assert.Equal("The workshop gets an email and sees the booking in its panel.", page.ExampleSteps[2].Text);
+            Assert.Equal("Website with booking and quotes from " + Pound + "2,500", page.Call.Label);
+        }
+
+        // The texts are kept with a mark where a price belongs. The page is where the mark
+        // turns into the price, in the title a search result shows as much as in a sentence.
+        [Fact]
+        public async Task EveryPriceIsWrittenOverItsMark()
+        {
+            await this.SeedAsync();
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal("Website with Online Booking and a Quote Calculator from " + Pound + "2,500", page.MetaTitle);
+            Assert.Contains("get a price online, from " + Pound + "2,500.", page.MetaDescription);
+
+            Assert.Equal(new[] { "Price", "Time", "Support", "Moving up" }, page.Facts.Select(x => x.Label));
+            Assert.Equal("from " + Pound + "2,500", page.Facts[0].Value);
+            Assert.Equal("3 to 4 weeks", page.Facts[1].Value);
+            Assert.Equal("Then " + Pound + "80 a month.", page.Facts[2].Note);
+            Assert.Equal(Pound + "1,750", page.Facts[3].Value);
+            Assert.Equal("From a " + Pound + "750 website, within 12 months.", page.Facts[3].Note);
+            Assert.EndsWith("you pay only the difference, " + Pound + "1,750.", page.LadderNote);
+
+            Assert.All(TextsOf(page), text => Assert.Empty(PriceMarks.In(text)));
+        }
+
+        // The reason for the marks: a price changed in the admin panel changes in every
+        // sentence that names it or is worked out from it.
+        [Fact]
+        public async Task APriceThatIsChangedChangesInThePagesSentences()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service website = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
+                website.Price = 900;
+
+                Service booking = await context.Services
+                    .Include(x => x.SupportLevel)
+                    .SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                booking.Price = 2600;
+                booking.SupportLevel.Price = 90;
+
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.EndsWith("Quote Calculator from " + Pound + "2,600", page.MetaTitle);
+            Assert.Equal("Then " + Pound + "90 a month.", page.Facts[2].Note);
+            Assert.Equal(Pound + "1,700", page.Facts[3].Value);
+            Assert.Equal("From a " + Pound + "900 website, within 12 months.", page.Facts[3].Note);
+            Assert.StartsWith("After that " + Pound + "90 a month", page.Included.Last().Text);
+        }
+
+        [Fact]
+        public async Task WhatIsInItIsReadAPointToALineWithItsChoicesAndItsLink()
+        {
+            await this.SeedAsync();
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal(
+                new[]
+                {
+                    "Everything in a website",
+                    "Up to 15 pages",
+                    "Booking or a quote calculator",
+                    "A panel for the owner",
+                    "Two months of hosting and support",
+                },
+                page.Included.Select(x => x.Title));
+
+            // The first point stands for a whole other service, so it leads to that service.
+            Assert.Equal(ServiceSlugs.Website, page.Included[0].LinkSlug);
+            Assert.Equal("01", page.Included[0].LinkNumber);
+            Assert.Null(page.Included[1].LinkSlug);
+
+            ServicePointViewModel either = page.Included[2];
+            Assert.Equal("One of the two is in the price.", either.Text);
+            Assert.Equal(new[] { "Either", "Or" }, either.Choices.Select(x => x.Label));
+            Assert.Equal(new[] { "Booking", "A quote calculator" }, either.Choices.Select(x => x.Title));
+            Assert.StartsWith("The customer answers 3 to 5 questions", either.Choices[1].Text);
+            Assert.Empty(page.Included[3].Choices);
+        }
+
+        // An add-on that is hidden is not sold, so the page must not offer it.
+        [Fact]
+        public async Task TheAddOnsAreTheOnesOfTheServiceThatAreShownEachWithItsPrice()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                AddOn invoices = await context.AddOns.SingleAsync(x => x.Name == "Invoices as PDF, sent by email");
+                invoices.IsVisible = false;
+
+                AddOn calendars = await context.AddOns.SingleAsync(x => x.Name.StartsWith("A separate calendar"));
+                calendars.IsPriceFrom = false;
+                calendars.PriceNote = "for each calendar";
+
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal(
+                new[]
+                {
+                    "An extra page",
+                    "Card payment at booking, for example a " + Pound + "50 deposit",
+                    "A separate calendar for each member of staff, up to 5",
+                    "Customer accounts with a password",
+                    "A link to another program (accounting, stock, eBay)",
+                },
+                page.AddOns.Select(x => x.Name));
+            Assert.Equal("from " + Pound + "90", page.AddOns[0].Price);
+            Assert.Equal(Pound + "400 for each calendar", page.AddOns[2].Price);
+            Assert.True(page.HasNotIncluded);
+        }
+
+        [Fact]
+        public async Task TheLadderHasTheStepBeforeAndTheStepAfter()
+        {
+            await this.SeedAsync();
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.True(page.HasLadder);
+            Assert.Equal("01", page.StepBefore.Number);
+            Assert.Equal(ServiceSlugs.Website, page.StepBefore.Slug);
+            Assert.Equal("from " + Pound + "750", page.StepBefore.Price);
+
+            // The online shop stands between the two in the list, and is not a step of this
+            // ladder.
+            Assert.Equal("04", page.StepAfter.Number);
+            Assert.Equal(ServiceSlugs.CustomSystem, page.StepAfter.Slug);
+        }
+
+        // A hidden service has no page for the ladder or a point to lead to. Its price is still
+        // the one the sentences are worked out from: a page cannot leave a price out of a
+        // sentence.
+        [Fact]
+        public async Task AStepThatIsHiddenIsLeftOffTheLadderAndItsPriceIsStillRead()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service website = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
+                website.IsVisible = false;
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Null(page.StepBefore);
+            Assert.NotNull(page.StepAfter);
+            Assert.Null(page.Included[0].LinkSlug);
+            Assert.Equal("01", page.Service.Number);
+            Assert.Equal(Pound + "1,750", page.Facts[3].Value);
+        }
+
+        // "Not found" is the answer for an address with nothing behind it. A service whose
+        // texts are not written yet would otherwise open as a page with a heading and nothing
+        // under it.
+        [Fact]
+        public async Task ThereIsNoPageForAServiceThatIsUnknownHiddenDeletedOrHasNoTextYet()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service booking = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                Service shop = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.OnlineShop);
+                Service system = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.CustomSystem);
+
+                // Each is given a text, so that what hides it is the one thing under test.
+                shop.Lede = "A shop.";
+                shop.IsVisible = false;
+                system.Lede = "A system.";
+                system.IsDeleted = true;
+                system.DeletedOn = DateTime.UtcNow;
+                booking.StepAfterId = null;
+
+                await context.SaveChangesAsync();
+            }
+
+            Assert.Null(await this.GetAsync("no-such-service"));
+            Assert.Null(await this.GetAsync(ServiceSlugs.Website));
+            Assert.Null(await this.GetAsync(ServiceSlugs.OnlineShop));
+            Assert.Null(await this.GetAsync(ServiceSlugs.CustomSystem));
+            Assert.NotNull(await this.GetAsync(ServiceSlugs.WebsiteWithBooking));
+        }
+
+        // Every text of a page that a price may be written into.
+        private static IEnumerable<string> TextsOf(ServicePageViewModel page)
+        {
+            return new[] { page.MetaTitle, page.MetaDescription, page.Lede, page.NotIncluded, page.LadderNote, page.Call.Label }
+                .Concat(page.Facts.SelectMany(x => new[] { x.Label, x.Value, x.Note }))
+                .Concat(page.ExampleSteps.Select(x => x.Text))
+                .Concat(page.Included.SelectMany(x => new[] { x.Title, x.Text }))
+                .Concat(page.Included.SelectMany(x => x.Choices).SelectMany(x => new[] { x.Title, x.Text }));
+        }
+
+        private async Task<ServicePageViewModel> GetAsync(string slug)
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+
+            var rows = new EfDeletableEntityRepository<Service>(context);
+
+            return await new ServicePageService(new ServicesService(rows), rows).GetAsync(slug);
+        }
+
+        // One start of the site: each seeder runs and what it added is saved, in the order the
+        // site runs them in.
+        private async Task SeedAsync()
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+
+            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder(), new ServicePagesSeeder() })
+            {
+                await seeder.SeedAsync(context, null);
+                await context.SaveChangesAsync();
+            }
+        }
+    }
+}

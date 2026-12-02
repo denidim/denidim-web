@@ -196,6 +196,7 @@ namespace DenidimWeb.Web
             services.AddTransient<IEnquiriesService, EnquiriesService>();
             services.AddTransient<IPortfolioService, PortfolioService>();
             services.AddTransient<IServicesService, ServicesService>();
+            services.AddTransient<IServicePageService, ServicePageService>();
             services.AddTransient<IHomePageService, HomePageService>();
 
             // Abuse protection on the public forms. The clock is a service so a test can set the
