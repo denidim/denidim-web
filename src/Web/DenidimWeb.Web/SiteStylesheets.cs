@@ -35,6 +35,7 @@ namespace DenidimWeb.Web
             "/css/components/title-block.css",
             "/css/components/schedule.css",
             "/css/components/steps.css",
+            "/css/components/cases.css",
             "/css/components/call.css",
             "/css/components/drawing.css",
             "/css/components/motion.css",
