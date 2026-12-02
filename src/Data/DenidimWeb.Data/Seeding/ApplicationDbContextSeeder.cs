@@ -27,6 +27,7 @@ namespace DenidimWeb.Data.Seeding
             var seeders = new List<ISeeder>
                           {
                               new RolesSeeder(),
+                              new ServicesSeeder(),
                           };
 
             foreach (ISeeder seeder in seeders)

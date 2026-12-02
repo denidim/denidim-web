@@ -1,0 +1,154 @@
+namespace DenidimWeb.Data.Seeding
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    using DenidimWeb.Data.Models;
+
+    using Microsoft.EntityFrameworkCore;
+
+    // The eight services the business sells, in the order they are sold in: first what is
+    // built, each a step up from the one before, then what is done every month.
+    //
+    // A service is added only when no service has its slug yet. One that is there is left as it
+    // is: once the site is live its texts and its price are changed in the admin panel, and a
+    // start of the site must not put the first ones back.
+    internal class ServicesSeeder : ISeeder
+    {
+        // The services the add-ons are tied to (AddOnsSeeder).
+        internal const string Website = "small-business-website";
+        internal const string WebsiteWithBooking = "website-with-booking-and-quotes";
+        internal const string OnlineShop = "online-shop";
+
+        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
+        {
+            // A deleted service counts as there. Its address is still taken, and a service that
+            // was taken down on purpose is not brought back by the next start.
+            List<string> taken = await dbContext.Services
+                .IgnoreQueryFilters()
+                .Select(x => x.Slug)
+                .ToListAsync();
+
+            foreach (Service service in All())
+            {
+                if (!taken.Contains(service.Slug))
+                {
+                    await dbContext.Services.AddAsync(service);
+                }
+            }
+        }
+
+        internal static IReadOnlyList<Service> All()
+        {
+            return new[]
+            {
+                new Service
+                {
+                    Slug = Website,
+                    Name = "Website for a small firm",
+                    MetaTitle = "Small Business Website from £750, Pay Once and Own It",
+                    MetaDescription = "A custom website of up to 6 pages for a small UK firm, from £750. We write the texts, it works on a phone, and the code, domain and content are yours.",
+                    Heading = "A website for your small business.",
+                    Group = ServiceGroup.Built,
+                    Price = 750,
+                    IsPriceFrom = true,
+                    DisplayOrder = 1,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = WebsiteWithBooking,
+                    Name = "Website with booking and quotes",
+                    MetaTitle = "Website with Online Booking and a Quote Calculator from £2,500",
+                    MetaDescription = "A website where your customers book a free hour or get a price online, from £2,500. Up to 15 pages, and a panel where you see every booking.",
+                    Heading = "Website with booking and quotes.",
+                    Group = ServiceGroup.Built,
+                    Price = 2500,
+                    IsPriceFrom = true,
+                    DisplayOrder = 2,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = OnlineShop,
+                    Name = "Online shop",
+                    MetaTitle = "Online Shop for a Small Business from £3,000",
+                    MetaDescription = "An online shop with a catalogue, a basket and card payment, from £3,000. We enter your first 20 products and you run the rest from your own panel.",
+                    Heading = "An online shop for your small business.",
+                    Group = ServiceGroup.Built,
+                    Price = 3000,
+                    IsPriceFrom = true,
+                    DisplayOrder = 3,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = "bespoke-booking-system",
+                    Name = "Custom system",
+                    MetaTitle = "Bespoke Booking and Job Systems from £5,000",
+                    MetaDescription = "Booking, orders, invoices and reports in one program built around the way your firm works, from £5,000. A fixed price in writing before we start.",
+                    Heading = "A bespoke system, built around the way your firm works.",
+                    Group = ServiceGroup.Built,
+                    Price = 5000,
+                    IsPriceFrom = true,
+                    DisplayOrder = 4,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = "google-business-profile-setup",
+                    Name = "Business online",
+                    MetaTitle = "Google Business Profile Set-up, £350",
+                    MetaDescription = "Your Google Business Profile made or tidied, up to three email addresses on your own domain, and three legal pages, for £350. Every account in your name.",
+                    Heading = "Your business online: Google profile, email and legal pages.",
+                    Group = ServiceGroup.Built,
+                    Price = 350,
+                    IsPriceFrom = false,
+                    DisplayOrder = 5,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = "website-support",
+                    Name = "Monthly support",
+                    MetaTitle = "Website Support Packages from £35 a Month",
+                    MetaDescription = "Hosting, backups, updates, monitoring and small changes done within two working days, from £35 a month. Stop with 30 days' notice and the site stays yours.",
+                    Heading = "Monthly website support and maintenance.",
+                    Group = ServiceGroup.Monthly,
+                    Price = 35,
+                    IsPriceFrom = true,
+                    DisplayOrder = 6,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = "local-seo",
+                    Name = "Local SEO",
+                    MetaTitle = "Local SEO for Trades and Local Firms, £240 a Month",
+                    MetaDescription = "Local SEO for one town and the towns next to it, £240 a month with no set-up fee. A report every month: times shown on Google, clicks and calls.",
+                    Heading = "Local SEO for trades and local firms.",
+                    Group = ServiceGroup.Monthly,
+                    Price = 240,
+                    IsPriceFrom = false,
+                    DisplayOrder = 7,
+                    IsVisible = true,
+                },
+                new Service
+                {
+                    Slug = "social-media-management",
+                    Name = "Social media",
+                    MetaTitle = "Social Media for Local Firms, £180 a Month",
+                    MetaDescription = "8 posts a month on Facebook and Instagram, each with a picture and text you approve first, and a calendar for your local groups. £180 a month.",
+                    Heading = "Social media for local firms.",
+                    Group = ServiceGroup.Monthly,
+                    Price = 180,
+                    IsPriceFrom = false,
+                    DisplayOrder = 8,
+                    IsVisible = true,
+                },
+            };
+        }
+    }
+}
