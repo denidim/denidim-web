@@ -51,9 +51,7 @@
             @this.RenderBody()
         </main>
 
-        <footer class="site-footer">
-            <p>&copy; @DateTime.UtcNow.Year @GlobalConstants.SystemName</p>
-        </footer>
+        <partial name="_Footer" />
     </div>
 
     <script src="~/js/site.js" asp-append-version="true"></script>

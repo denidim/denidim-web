@@ -29,6 +29,7 @@ namespace DenidimWeb.Web
             "/css/components/forms.css",
             "/css/components/buttons.css",
             "/css/components/header.css",
+            "/css/components/footer.css",
         };
     }
 }

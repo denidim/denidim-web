@@ -154,12 +154,6 @@ main {
     color: var(--colour-text);
 }
 
-.site-footer {
-    padding-top: 44px;
-    padding-bottom: 56px;
-    color: var(--colour-text-muted);
-}
-
 /* For a visitor who moves with the keyboard: a frame around the link or button that is
    chosen, and a first link that jumps over the header to the page itself. The link is off the
    screen until the Tab key reaches it. */
