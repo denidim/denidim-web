@@ -41,18 +41,20 @@
        the keyboard. Off the screen until then (base.css). *@
     <a class="skip-link" href="#main">Skip to content</a>
     <partial name="_EnvironmentStrip" />
-    <header class="site-header">
-        <a class="site-name" asp-controller="Home" asp-action="Index">@GlobalConstants.SystemName</a>
-    </header>
-
     <partial name="_CookieConsentPartial" />
-    <main id="main" role="main">
-        @this.RenderBody()
-    </main>
 
-    <footer class="site-footer">
-        <p>&copy; @DateTime.UtcNow.Year @GlobalConstants.SystemName</p>
-    </footer>
+    @* The sheet: the one column the header, the page and the footer share (base.css). *@
+    <div class="sheet">
+        <partial name="_Header" />
+
+        <main id="main" role="main">
+            @this.RenderBody()
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; @DateTime.UtcNow.Year @GlobalConstants.SystemName</p>
+        </footer>
+    </div>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await this.RenderSectionAsync("Scripts", required: false)

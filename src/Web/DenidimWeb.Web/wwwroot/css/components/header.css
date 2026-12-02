@@ -1,0 +1,212 @@
+/* The bar across the top of every page (_Header.cshtml): the mark, the menu, the phone and the
+   one button. */
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    min-height: 84px;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+/* The mark: an orange square, the name, and "web" in a lighter cut. Also used in the footer. */
+.mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--colour-ink);
+    font: 700 1.3125rem/1 var(--font-body);
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+}
+
+.mark-dot {
+    width: 11px;
+    height: 11px;
+    background: var(--colour-accent);
+}
+
+.mark-light {
+    font-weight: 300;
+    color: var(--colour-text-muted);
+}
+
+.menu {
+    display: flex;
+    gap: 30px;
+    margin-left: auto;
+    color: var(--colour-text-muted);
+}
+
+.menu a:hover,
+.menu a[aria-current],
+.tel:hover {
+    color: var(--colour-ink);
+}
+
+/* The page a visitor is on: a short orange line under its name. */
+.menu a[aria-current] {
+    box-shadow: 0 6px 0 -4.5px var(--colour-accent);
+}
+
+.tel {
+    color: var(--colour-text-muted);
+}
+
+.bar > .btn {
+    white-space: nowrap;
+}
+
+/* What the menu holds for a phone only, and the button that opens it there. */
+.menu-arrow,
+.menu-call,
+.menu .btn,
+.burger {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    /* The bar becomes two rows: the mark and the buttons, and under them the menu. */
+    .bar {
+        flex-wrap: wrap;
+        gap: 0 8px;
+        min-height: 72px;
+    }
+
+    .bar .mark {
+        gap: 8px;
+        font-size: 1.125rem;
+    }
+
+    .tel {
+        display: none;
+    }
+
+    /* The button in the bar loses its arrow here: with it the row is wider than a phone. */
+    .bar > .btn {
+        margin-left: auto;
+        padding: 14px 12px;
+        font-size: 0.6875rem;
+    }
+
+    .bar > .btn span {
+        display: none;
+    }
+
+    .burger {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--colour-line);
+        cursor: pointer;
+    }
+
+    /* Three lines, and a cross when the menu is open. */
+    .burger span,
+    .burger span::before,
+    .burger span::after {
+        content: "";
+        display: block;
+        width: 18px;
+        height: 1.5px;
+        background: var(--colour-ink);
+    }
+
+    .burger span {
+        position: relative;
+    }
+
+    .burger span::before {
+        position: absolute;
+        top: -6px;
+    }
+
+    .burger span::after {
+        position: absolute;
+        top: 6px;
+    }
+
+    .is-open .burger {
+        box-shadow: inset 0 0 0 1px var(--colour-ink);
+    }
+
+    .is-open .burger span {
+        background: none;
+    }
+
+    .is-open .burger span::before {
+        top: 0;
+        transform: rotate(45deg);
+    }
+
+    .is-open .burger span::after {
+        top: 0;
+        transform: rotate(-45deg);
+    }
+
+    /* The menu: a list under the bar, shut until the button opens it (site.js). */
+    .menu {
+        display: none;
+        order: 1;
+        flex-basis: 100%;
+        margin: 0;
+        color: var(--colour-ink);
+    }
+
+    .is-open .menu {
+        display: block;
+    }
+
+    .menu a {
+        display: flex;
+        justify-content: space-between;
+        padding: 19px 0;
+        border-top: 1px solid var(--colour-line);
+        font-size: 0.8125rem;
+    }
+
+    .menu-arrow {
+        display: inline;
+        color: var(--colour-accent);
+    }
+
+    .menu .menu-call {
+        color: var(--colour-text-muted);
+    }
+
+    .menu .btn {
+        display: flex;
+        justify-content: center;
+        margin: 22px 0 26px;
+        padding: 15px 20px;
+        border-top: 0;
+        font-size: 0.78125rem;
+    }
+}
+
+/* A phone too narrow for the mark and both buttons keeps the mark and the menu. The button is
+   the last line of the menu. */
+@media (max-width: 359px) {
+    .bar > .btn {
+        display: none;
+    }
+
+    .burger {
+        margin-left: auto;
+    }
+}
+
+/* A visitor whose browser runs no scripts has no working button, so there the menu is simply
+   open and the button is not drawn. */
+@media (max-width: 900px) and (scripting: none) {
+    .menu {
+        display: block;
+    }
+
+    .burger {
+        display: none;
+    }
+}
