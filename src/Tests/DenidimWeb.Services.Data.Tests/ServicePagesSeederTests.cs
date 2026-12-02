@@ -50,6 +50,7 @@ namespace DenidimWeb.Services.Data.Tests
         [InlineData(ServiceSlugs.OnlineShop, ServiceSlugs.Website, ServiceSlugs.CustomSystem)]
         [InlineData(ServiceSlugs.BusinessOnline, null, ServiceSlugs.Website)]
         [InlineData(ServiceSlugs.CustomSystem, ServiceSlugs.WebsiteWithBooking, null)]
+        [InlineData(ServiceSlugs.Support, null, null)]
         public async Task APageStandsWhereItShouldOnTheLadder(string slug, string before, string after)
         {
             await this.SeedAsync();

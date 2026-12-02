@@ -24,6 +24,10 @@ namespace DenidimWeb.Data.Seeding
         // The heading above an example that follows a customer of the firm through its site.
         private const string CustomerUsesIt = "How your customer uses it.";
 
+        // The heading above an example that follows the owner of the firm, for a service
+        // that is done for the owner every month.
+        private const string WorksForYou = "How it works for you.";
+
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             // A deleted service is read too: another service may still name it as its step.
@@ -245,6 +249,38 @@ namespace DenidimWeb.Data.Seeding
                     // and no sum: the price of a system is not known before its description.
                     LadderNote = "Move up from a website with booking or an online shop within 12 months and what you paid for it comes off the price.",
                     StepBefore = ServiceSlugs.WebsiteWithBooking,
+                },
+                new ServicePage
+                {
+                    Slug = ServiceSlugs.Support,
+                    Lede = "Hosting, backups, updates and monitoring, with small changes done within two working days. Three levels, by what we look after. Stop with 30 days' notice and the site stays yours.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | A month, for a small website.",
+                        "Small changes | Within 2 working days | A price, a photo, opening hours, a fix to a text.",
+                        "Notice | 30 days | Paid every month, with no long contract.",
+                        "If you stop | The site stays yours | We hand it over.",
+                    },
+                    ExampleHeading = WorksForYou,
+                    ExampleName = "an electrician",
+                    ExampleSteps = new[]
+                    {
+                        "The electrician writes on WhatsApp: \"Change my price for a fuse board check and put up these three photos.\"",
+                        "Within two working days it is done.",
+                        "Meanwhile the site updates and backs itself up, and if it stops working we are the first to know.",
+                    },
+
+                    // The three levels are not written here: the page lists them from their
+                    // own rows, each with its price.
+                    Included = new[]
+                    {
+                        "Small changes | A small change takes about ten minutes: a price, a photo, opening hours, a fix to a text. A new page or a new function is not a small change and has its own price.",
+                        "Extra work | {hour} an hour.",
+                        "The first two months | They are in the price of every website and shop we build.",
+                        "Paid every month | And stopped with 30 days' notice.",
+                        "If you stop | The site stays yours and we hand it over.",
+                    },
+                    NotIncluded = "Not in it: new pages and new functions, SEO, adverts, and fees to other firms, such as the domain and Stripe.",
                 },
             };
         }

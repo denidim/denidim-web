@@ -184,6 +184,7 @@ namespace DenidimWeb.Web.Tests
         [InlineData("/services/online-shop", "03", "An online shop for your small business.")]
         [InlineData("/services/google-business-profile-setup", "05", "Your business online: Google profile, email and legal pages.")]
         [InlineData("/services/bespoke-booking-system", "04", "A bespoke system, built around the way your firm works.")]
+        [InlineData("/services/website-support", "06", "Monthly website support and maintenance.")]
         public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
         {
             HttpClient client = this.server.CreateClient();
@@ -221,6 +222,28 @@ namespace DenidimWeb.Web.Tests
             // The top of the ladder: a step before it and none after.
             Assert.Matches("02 . The step before", main);
             Assert.DoesNotContain("The step after", main);
+        }
+
+        // The three levels are rows with prices of their own, and this is the one page that
+        // lists them.
+        [Fact]
+        public async Task ThePageOfTheMonthlySupportShowsTheThreeLevelsWithTheirPrices()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync("/services/website-support")), "main");
+
+            Assert.Contains("<h3>A small website</h3>", main);
+            Assert.Contains("<span class=\"price\">" + Pound + "35<small>a month</small></span>", main);
+            Assert.Contains("<span class=\"price\">" + Pound + "80<small>a month</small></span>", main);
+            Assert.Contains("<span class=\"price\">from " + Pound + "150<small>a month</small></span>", main);
+            Assert.Equal(3, Regex.Matches(Piece(main, "<ul class=\"cases\">", "</ul>"), "<li>").Count);
+
+            // An hour of extra work is a price of ours too, read from the service's row.
+            Assert.Contains(Pound + "60 an hour.", main);
+
+            // A service done every month stands on no ladder.
+            Assert.DoesNotContain("class=\"ladder\"", main);
         }
 
         // An address no service has answers "not found". So does the address of a service
