@@ -174,10 +174,15 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   list holds one point per line, with the parts of a point parted by `|` (`PageLines`); the
   model's comment says what the parts are. A block left empty is left off the page, and a
   service with no lede has no page: its address answers "not found".
-- **A seeder adds only what is missing and never writes over a row.** It runs on every start
-  of the site, and the rows are meant to be changed in the admin panel: a seeder that wrote
-  its own values again would undo those changes on the next deploy. The texts of a page are
-  added once, to a row whose page has none.
+- **A seeder adds the rows that are missing and never writes over a row.** It runs on every
+  start of the site, and the rows are meant to be changed in the admin panel: a seeder that
+  wrote its own values again would undo those changes on the next deploy. The texts of a page
+  are added once, to a row whose page has none.
+- **A seeder knows a row by a key no admin can change:** a page by its slug, an add-on and a
+  level of support by its code (`AddOnCodes`, `SupportLevelCodes`). A name is not a key: a
+  renamed row would come back under its first name. A row marked as deleted counts as there,
+  so a row a seeder adds is never removed for good (`HardDelete` is not for it): gone from the
+  table, it would come back on the next start.
 - **An enquiry holds a person's details.** It has no "deleted" mark: deleted means gone. Do not
   log what a visitor typed, and do not add a place that keeps it without saying so in the plan.
 
