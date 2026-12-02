@@ -173,10 +173,30 @@ namespace DenidimWeb.Web.Tests
             Assert.DoesNotContain(Pound + "1,750", html);
         }
 
+        // The one view is the page of every service. Each service that has its texts opens on
+        // it with its own number and heading, and with every price written over its mark: a
+        // mark the service has no price for, such as the price of a step before the first
+        // step, would stay on the page for a visitor to read.
+        [Theory]
+        [InlineData("/services/small-business-website", "01", "A website for your small business.")]
+        public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
+        {
+            HttpClient client = this.server.CreateClient();
+
+            HttpResponseMessage response = await client.GetAsync(address);
+            var main = PageParts.Of(WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()), "main");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(heading, TextOf(PageParts.Of(main, "h1")));
+            Assert.Matches("Services . " + number + " of 08", main);
+            Assert.Contains("id=\"included\"", main);
+            Assert.DoesNotMatch("\\{[a-z-]+\\}", main);
+        }
+
         // A service whose page has no texts yet is in the lists, and its address answers "not
         // found" until the texts are written. So does an address no service has.
         [Theory]
-        [InlineData("/services/small-business-website")]
+        [InlineData("/services/local-seo")]
         [InlineData("/services/no-such-service")]
         public async Task AnAddressWithNoPageBehindItAnswersNotFound(string address)
         {

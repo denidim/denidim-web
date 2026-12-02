@@ -53,6 +53,42 @@ namespace DenidimWeb.Data.Seeding
             {
                 new ServicePage
                 {
+                    Slug = ServiceSlugs.Website,
+                    Lede = "Up to 6 pages with your logo and colours, with texts written by us, built to bring you enquiries from Google and from a phone. You pay once and the site is yours.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | Fixed, in writing, before we start.",
+                        "Time | 2 to 3 weeks | After we have your answers and the photos.",
+                        "Support | 2 months included | Then {support} a month.",
+                        "Payment | In two halves | Or in three equal parts.",
+                    },
+                    ExampleName = "an electrician in Guildford",
+                    ExampleSteps = new[]
+                    {
+                        "Someone searches Google for \"electrician Guildford\" and opens the site on a phone.",
+                        "They see the services and tap the call button, or fill in the form.",
+                        "The electrician gets the enquiry by email.",
+                    },
+                    Included = new[]
+                    {
+                        "Up to 6 pages | Home, services, about the firm, prices or questions, contact, and one of your choice.",
+                        "A custom design | With your logo and colours. Two rounds of changes to the design are in the price.",
+                        "Works well on a phone | With buttons for calling and for WhatsApp.",
+                        "An enquiry form | With spam protection. The enquiry arrives by email.",
+                        "The texts, written by us | From your answers to a short questionnaire. The photos come from you.",
+                        "Set-up for Google | A title and a description for each page, and a tidy Google profile.",
+                        "Business online | Email on your domain and the legal pages. | " + ServiceSlugs.BusinessOnline,
+                        "Two months of hosting and support | After that {support} a month, with up to 2 small changes a month.",
+                    },
+                    NotIncluded = "Also not in it: booking, a quote calculator and payments, which are the website with booking and quotes; a custom logo and photography; monthly SEO; and the domain, about £10 a year in your own name.",
+
+                    // The first step of the ladder: nothing comes before it, so its note names
+                    // no sum. What moving up costs is on the page of the step above.
+                    LadderNote = "Move up to a website with booking and quotes within 12 months and you pay only the difference.",
+                    StepAfter = ServiceSlugs.WebsiteWithBooking,
+                },
+                new ServicePage
+                {
                     Slug = ServiceSlugs.WebsiteWithBooking,
                     Lede = "Everything in a website, plus online booking or a quote calculator, up to 15 pages and a panel where you see every booking.",
                     Facts = new[]

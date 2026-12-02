@@ -43,6 +43,25 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(ServiceSlugs.CustomSystem, booking.StepAfter.Slug);
         }
 
+        // The ladder has ends and a branch, so a service's neighbours are written by hand, a
+        // page at a time. One set wrong sends the ladder on that page to the wrong service.
+        [Theory]
+        [InlineData(ServiceSlugs.Website, null, ServiceSlugs.WebsiteWithBooking)]
+        public async Task APageStandsWhereItShouldOnTheLadder(string slug, string before, string after)
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+            Service service = await context.Services
+                .Include(x => x.StepBefore)
+                .Include(x => x.StepAfter)
+                .SingleAsync(x => x.Slug == slug);
+
+            Assert.False(string.IsNullOrEmpty(service.Lede));
+            Assert.Equal(before, service.StepBefore?.Slug);
+            Assert.Equal(after, service.StepAfter?.Slug);
+        }
+
         // The tests run on Sqlite, which keeps a text of any length. PostgreSQL refuses one
         // longer than its column, and the texts are added when the site starts: one too long
         // would stop the live site from starting while every other test passed.

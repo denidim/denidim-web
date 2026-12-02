@@ -221,11 +221,16 @@ namespace DenidimWeb.Services.Data.Tests
 
             using (ApplicationDbContext context = this.database.NewContext())
             {
+                Service website = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
                 Service booking = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
                 Service shop = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.OnlineShop);
                 Service system = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.CustomSystem);
 
-                // Each is given a text, so that what hides it is the one thing under test.
+                // The one with no text: its lede is taken away here, whatever the seeder wrote.
+                website.Lede = null;
+
+                // Each of the other two is given a text, so that what hides it is the one thing
+                // under test.
                 shop.Lede = "A shop.";
                 shop.IsVisible = false;
                 system.Lede = "A system.";
