@@ -116,19 +116,20 @@ namespace DenidimWeb.Services.Data.Tests
         [Fact]
         public async Task ThePricesAPageNamesAreWorkedOutFromTheServicesOwnPrices()
         {
-            await this.AddAsync(
-                Service("Website", order: 1, price: 750, slug: ServiceSlugs.Website),
-                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking),
-                Service("Support", order: 6, price: 35, slug: ServiceSlugs.Support));
+            await this.AddNamedAsync();
 
             using ApplicationDbContext fresh = this.database.NewContext();
 
             ServicePricesViewModel prices = await NewService(fresh).GetPricesAsync();
 
+            Assert.Equal(Pound + "350", prices.BusinessOnline);
             Assert.Equal(Pound + "750", prices.Website);
             Assert.Equal(Pound + "250", prices.WebsiteInThree);
             Assert.Equal(Pound + "2,500", prices.WebsiteWithBooking);
+            Assert.Equal(Pound + "3,000", prices.OnlineShop);
+            Assert.Equal(Pound + "5,000", prices.CustomSystem);
             Assert.Equal(Pound + "1,750", prices.MoveUpToBooking);
+            Assert.Equal(Pound + "2,250", prices.MoveUpToShop);
             Assert.Equal(Pound + "35", prices.Support);
         }
 
@@ -137,10 +138,11 @@ namespace DenidimWeb.Services.Data.Tests
         [Fact]
         public async Task APriceThatIsChangedChangesEveryPriceWorkedOutFromIt()
         {
-            await this.AddAsync(
-                Service("Website", order: 1, price: 900, slug: ServiceSlugs.Website),
-                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking),
-                Service("Support", order: 6, price: 40, slug: ServiceSlugs.Support));
+            await this.AddNamedAsync(named =>
+            {
+                named[ServiceSlugs.Website].Price = 900;
+                named[ServiceSlugs.Support].Price = 40;
+            });
 
             using ApplicationDbContext fresh = this.database.NewContext();
 
@@ -149,6 +151,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(Pound + "900", prices.Website);
             Assert.Equal(Pound + "300", prices.WebsiteInThree);
             Assert.Equal(Pound + "1,600", prices.MoveUpToBooking);
+            Assert.Equal(Pound + "2,100", prices.MoveUpToShop);
             Assert.Equal(Pound + "40", prices.Support);
         }
 
@@ -157,10 +160,11 @@ namespace DenidimWeb.Services.Data.Tests
         [Fact]
         public async Task ThePricesAreReadFromAServiceThatIsHiddenOrDeletedToo()
         {
-            await this.AddAsync(
-                Service("Website", order: 1, price: 750, slug: ServiceSlugs.Website),
-                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking, visible: false),
-                Service("Support", order: 6, price: 35, slug: ServiceSlugs.Support, deleted: true));
+            await this.AddNamedAsync(named =>
+            {
+                named[ServiceSlugs.WebsiteWithBooking].IsVisible = false;
+                named[ServiceSlugs.Support].IsDeleted = true;
+            });
 
             using ApplicationDbContext fresh = this.database.NewContext();
 
@@ -168,6 +172,39 @@ namespace DenidimWeb.Services.Data.Tests
 
             Assert.Equal(Pound + "1,750", prices.MoveUpToBooking);
             Assert.Equal(Pound + "35", prices.Support);
+        }
+
+        // The written description and the hour of extra work are prices of ours that not every
+        // row holds. Where a row holds none the page has nothing to write, and is told so:
+        // "£0" in a sentence would be a price nobody set.
+        [Fact]
+        public async Task ThePricesOfTheDescriptionAndOfAnHourAreTheOnesTheirRowsHold()
+        {
+            await this.AddNamedAsync(named =>
+            {
+                named[ServiceSlugs.CustomSystem].DescriptionPrice = 500;
+            });
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServicePricesViewModel prices = await NewService(fresh).GetPricesAsync();
+
+            Assert.Equal(Pound + "500", prices.Description);
+            Assert.Null(prices.Hour);
+        }
+
+        // Said in words: left to the dictionary, the home page would fail with "the given key
+        // was not present" and nothing about which service or why.
+        [Fact]
+        public async Task AServiceThatIsMissingIsNamedWhenItsPriceIsAskedFor()
+        {
+            await this.AddAsync(Service("Website", order: 1, price: 750, slug: ServiceSlugs.Website));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            InvalidOperationException error = await Assert.ThrowsAsync<InvalidOperationException>(() => NewService(fresh).GetPricesAsync());
+
+            Assert.Contains(ServiceSlugs.WebsiteWithBooking, error.Message);
         }
 
         private static ServicesService NewService(ApplicationDbContext context)
@@ -200,6 +237,25 @@ namespace DenidimWeb.Services.Data.Tests
                 IsVisible = visible,
                 IsDeleted = deleted,
             };
+        }
+
+        // The services a sentence names, with the prices the site starts with. A test changes
+        // the ones it is about before they are saved.
+        private async Task AddNamedAsync(Action<Dictionary<string, Service>> change = null)
+        {
+            Dictionary<string, Service> named = new[]
+            {
+                Service("Website", order: 1, price: 750, slug: ServiceSlugs.Website),
+                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking),
+                Service("Shop", order: 3, price: 3000, slug: ServiceSlugs.OnlineShop),
+                Service("System", order: 4, price: 5000, slug: ServiceSlugs.CustomSystem),
+                Service("Business online", order: 5, price: 350, slug: ServiceSlugs.BusinessOnline),
+                Service("Support", order: 6, price: 35, slug: ServiceSlugs.Support),
+            }.ToDictionary(x => x.Slug);
+
+            change?.Invoke(named);
+
+            await this.AddAsync(named.Values.ToArray());
         }
 
         private async Task AddAsync(params Service[] services)

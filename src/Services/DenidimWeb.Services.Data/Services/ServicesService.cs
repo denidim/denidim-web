@@ -15,6 +15,17 @@ namespace DenidimWeb.Services.Data.Services
 
     public class ServicesService : IServicesService
     {
+        // The services whose prices the pages name inside their sentences.
+        private static readonly string[] NamedInSentences =
+        {
+            ServiceSlugs.Website,
+            ServiceSlugs.WebsiteWithBooking,
+            ServiceSlugs.OnlineShop,
+            ServiceSlugs.CustomSystem,
+            ServiceSlugs.BusinessOnline,
+            ServiceSlugs.Support,
+        };
+
         private readonly IDeletableEntityRepository<Service> services;
 
         public ServicesService(IDeletableEntityRepository<Service> services)
@@ -82,38 +93,73 @@ namespace DenidimWeb.Services.Data.Services
             // These are read whether or not the service is shown at the moment, a deleted one
             // too. A sentence cannot leave its price out, and a page that failed because a
             // service was hidden would be worse than a sentence that still names it.
-            Dictionary<string, decimal> prices = await this.services
+            //
+            // Only the prices are read: the texts of a service's page stay in the database.
+            Dictionary<string, NamedPrices> rows = await this.services
                 .AllAsNoTrackingWithDeleted()
-                .Where(x => x.Slug == ServiceSlugs.Website
-                    || x.Slug == ServiceSlugs.WebsiteWithBooking
-                    || x.Slug == ServiceSlugs.Support)
-                .ToDictionaryAsync(x => x.Slug, x => x.Price);
+                .Where(x => NamedInSentences.Contains(x.Slug))
+                .Select(x => new NamedPrices
+                {
+                    Slug = x.Slug,
+                    Price = x.Price,
+                    Description = x.DescriptionPrice,
+                    Hour = x.HourPrice,
+                })
+                .ToDictionaryAsync(x => x.Slug);
 
-            decimal website = PriceOf(prices, ServiceSlugs.Website);
-            decimal websiteWithBooking = PriceOf(prices, ServiceSlugs.WebsiteWithBooking);
+            decimal website = PricesOf(rows, ServiceSlugs.Website).Price;
+            decimal websiteWithBooking = PricesOf(rows, ServiceSlugs.WebsiteWithBooking).Price;
+            decimal onlineShop = PricesOf(rows, ServiceSlugs.OnlineShop).Price;
+            NamedPrices customSystem = PricesOf(rows, ServiceSlugs.CustomSystem);
+            NamedPrices support = PricesOf(rows, ServiceSlugs.Support);
 
             return new ServicePricesViewModel
             {
+                BusinessOnline = PriceText.Pounds(PricesOf(rows, ServiceSlugs.BusinessOnline).Price),
                 Website = PriceText.Pounds(website),
                 WebsiteInThree = PriceText.Pounds(decimal.Round(website / 3, 2)),
                 WebsiteWithBooking = PriceText.Pounds(websiteWithBooking),
+                OnlineShop = PriceText.Pounds(onlineShop),
+                CustomSystem = PriceText.Pounds(customSystem.Price),
 
                 // Moving up costs the difference: the customer has already paid for the website.
                 MoveUpToBooking = PriceText.Pounds(websiteWithBooking - website),
-                Support = PriceText.Pounds(PriceOf(prices, ServiceSlugs.Support)),
+                MoveUpToShop = PriceText.Pounds(onlineShop - website),
+                Support = PriceText.Pounds(support.Price),
+
+                // These two may be missing from a row. A page then leaves the sentence off.
+                Description = PoundsOrNothing(customSystem.Description),
+                Hour = PoundsOrNothing(support.Hour),
             };
         }
 
         // The seeder adds these services on every start, so one that is missing means the
         // database was never seeded. Said in words, not left to "the given key was not present".
-        private static decimal PriceOf(Dictionary<string, decimal> prices, string slug)
+        private static NamedPrices PricesOf(Dictionary<string, NamedPrices> rows, string slug)
         {
-            if (!prices.TryGetValue(slug, out decimal price))
+            if (!rows.TryGetValue(slug, out NamedPrices prices))
             {
                 throw new InvalidOperationException("The service \"" + slug + "\" is not in the database, and a page names its price.");
             }
 
-            return price;
+            return prices;
+        }
+
+        private static string PoundsOrNothing(decimal? amount)
+        {
+            return amount == null ? null : PriceText.Pounds(amount.Value);
+        }
+
+        // What the row of a service holds in pounds.
+        private sealed class NamedPrices
+        {
+            public string Slug { get; set; }
+
+            public decimal Price { get; set; }
+
+            public decimal? Description { get; set; }
+
+            public decimal? Hour { get; set; }
         }
     }
 }
