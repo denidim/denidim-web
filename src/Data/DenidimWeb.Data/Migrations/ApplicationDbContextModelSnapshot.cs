@@ -561,6 +561,18 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ExampleName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ExampleSteps")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)");
+
+                    b.Property<string>("Facts")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<int>("Group")
                         .HasColumnType("integer");
 
@@ -568,6 +580,10 @@ namespace DenidimWeb.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Included")
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -577,6 +593,14 @@ namespace DenidimWeb.Data.Migrations
 
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("LadderNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Lede")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
 
                     b.Property<string>("MetaDescription")
                         .IsRequired()
@@ -596,6 +620,10 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("NotIncluded")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
@@ -604,6 +632,12 @@ namespace DenidimWeb.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("StepAfterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StepBeforeId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Summary")
                         .IsRequired()
@@ -617,6 +651,10 @@ namespace DenidimWeb.Data.Migrations
 
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("StepAfterId");
+
+                    b.HasIndex("StepBeforeId");
 
                     b.HasIndex("SupportLevelId");
 
@@ -870,9 +908,21 @@ namespace DenidimWeb.Data.Migrations
 
             modelBuilder.Entity("DenidimWeb.Data.Models.Service", b =>
                 {
+                    b.HasOne("DenidimWeb.Data.Models.Service", "StepAfter")
+                        .WithMany()
+                        .HasForeignKey("StepAfterId");
+
+                    b.HasOne("DenidimWeb.Data.Models.Service", "StepBefore")
+                        .WithMany()
+                        .HasForeignKey("StepBeforeId");
+
                     b.HasOne("DenidimWeb.Data.Models.SupportLevel", "SupportLevel")
                         .WithMany("Services")
                         .HasForeignKey("SupportLevelId");
+
+                    b.Navigation("StepAfter");
+
+                    b.Navigation("StepBefore");
 
                     b.Navigation("SupportLevel");
                 });

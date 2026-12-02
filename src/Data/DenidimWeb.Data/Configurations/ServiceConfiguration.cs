@@ -15,6 +15,11 @@ namespace DenidimWeb.Data.Configurations
 
             // Pounds and pence.
             builder.Property(e => e.Price).HasPrecision(10, 2);
+
+            // The two links of the ladder each point at another service. Neither has a list on
+            // the other side: no page asks a service which ones name it as their step.
+            builder.HasOne(e => e.StepBefore).WithMany().HasForeignKey(e => e.StepBeforeId);
+            builder.HasOne(e => e.StepAfter).WithMany().HasForeignKey(e => e.StepAfterId);
         }
     }
 }
