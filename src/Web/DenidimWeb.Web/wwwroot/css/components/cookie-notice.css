@@ -17,6 +17,13 @@
     border-top: 1px solid var(--colour-line);
 }
 
+/* While the line is showing, it lies over the last line of the page, and that is where the
+   links to the privacy and cookie pages are. So the page ends a little lower for as long as
+   the line is there, and those links can be scrolled clear of it. */
+body:has(#cookieConsent) {
+    padding-bottom: 3rem;
+}
+
 /* A small copy of the site's filled button (buttons.css), sized for one line. */
 .cookie-notice-ok {
     padding: 0.5rem 0.875rem;
