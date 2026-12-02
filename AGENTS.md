@@ -28,6 +28,9 @@ It is meant to be shown. Treat every commit as published the moment it is made.
 - A customer's or a visitor's details: names, phone numbers, addresses, email addresses
 - Prices under discussion, possible customers, or anything else from the planning folder
 - Agent reasoning, planning notes or session transcripts
+- The author's real email address. Commits here carry the account's hidden GitHub address
+  (`...@users.noreply.github.com`). It is a setting of each copy of the repository, so on a new
+  machine check that `git config user.email` shows it before the first commit.
 
 Real values live in **.NET User Secrets** on a developer's machine and in **environment
 variables** on the server. A tracked file gets a placeholder.
