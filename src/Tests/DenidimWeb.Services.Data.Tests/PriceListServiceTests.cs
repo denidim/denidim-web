@@ -56,18 +56,23 @@ namespace DenidimWeb.Services.Data.Tests
 
             IReadOnlyList<AddOnViewModel> addOns = await NewService(context).GetAddOnsAsync();
 
-            Assert.Equal(10, addOns.Count);
+            Assert.Equal(11, addOns.Count);
 
             Assert.Equal("An extra page", addOns[0].Name);
             Assert.Equal("from " + Pound + "90", addOns[0].Price);
             Assert.Equal("Website for a small firm, Website with booking and quotes, Online shop", addOns[0].GoesWith);
 
-            Assert.Equal("Customer accounts with a password", addOns[4].Name);
-            Assert.Equal("Website with booking and quotes, Online shop", addOns[4].GoesWith);
+            // Put in the list between the calendars and the accounts, by its number.
+            Assert.StartsWith("A reminder by email", addOns[4].Name);
+            Assert.Equal("from " + Pound + "600", addOns[4].Price);
+            Assert.Equal("Website with booking and quotes", addOns[4].GoesWith);
 
-            Assert.Equal("Entering more products", addOns[8].Name);
-            Assert.Equal(Pound + "60 for each 20", addOns[8].Price);
-            Assert.Equal("Online shop", addOns[8].GoesWith);
+            Assert.Equal("Customer accounts with a password", addOns[5].Name);
+            Assert.Equal("Website with booking and quotes, Online shop", addOns[5].GoesWith);
+
+            Assert.Equal("Entering more products", addOns[9].Name);
+            Assert.Equal(Pound + "60 for each 20", addOns[9].Price);
+            Assert.Equal("Online shop", addOns[9].GoesWith);
         }
 
         // What is hidden is not sold. A hidden add-on is off the list, a hidden service is not
@@ -99,12 +104,13 @@ namespace DenidimWeb.Services.Data.Tests
                     "An extra page",
                     "Card payment at booking, for example a " + Pound + "50 deposit",
                     "A separate calendar for each member of staff, up to 5",
+                    "A reminder by email for any service that comes round again, for example an MOT or a boiler service",
                     "Customer accounts with a password",
                     "A link to another program (accounting, stock, eBay)",
                 },
                 addOns.Select(x => x.Name));
             Assert.Equal("Website for a small firm, Website with booking and quotes", addOns[0].GoesWith);
-            Assert.Equal("Website with booking and quotes", addOns[3].GoesWith);
+            Assert.Equal("Website with booking and quotes", addOns[4].GoesWith);
         }
 
         private static PriceListService NewService(ApplicationDbContext context)

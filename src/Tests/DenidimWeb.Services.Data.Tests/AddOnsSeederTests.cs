@@ -26,7 +26,7 @@ namespace DenidimWeb.Services.Data.Tests
         // An add-on with no service would be on no service's page, and a pair left out would
         // hide a price from the page it belongs on.
         [Fact]
-        public async Task AFreshDatabaseGetsTheTenAddOnsEachWithItsServices()
+        public async Task AFreshDatabaseGetsTheElevenAddOnsEachWithItsServices()
         {
             await this.SeedAsync();
 
@@ -36,7 +36,7 @@ namespace DenidimWeb.Services.Data.Tests
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();
 
-            Assert.Equal(10, addOns.Count);
+            Assert.Equal(11, addOns.Count);
             Assert.All(addOns, x => Assert.NotEmpty(x.Services));
             Assert.All(addOns, x => Assert.True(x.IsVisible));
 
@@ -111,7 +111,7 @@ namespace DenidimWeb.Services.Data.Tests
                 .Include(x => x.Services)
                 .SingleAsync(x => x.Code == AddOnCodes.Invoices);
 
-            Assert.Equal(10, await after.AddOns.CountAsync());
+            Assert.Equal(11, await after.AddOns.CountAsync());
             Assert.Equal(30, invoices.DisplayOrder);
             Assert.Equal(new[] { ServiceSlugs.WebsiteWithBooking }, invoices.Services.Select(x => x.Slug));
         }
@@ -134,7 +134,7 @@ namespace DenidimWeb.Services.Data.Tests
 
             using ApplicationDbContext after = this.database.NewContext();
 
-            Assert.Equal(10, await after.AddOns.CountAsync());
+            Assert.Equal(11, await after.AddOns.CountAsync());
             Assert.False(await after.AddOns.AnyAsync(x => x.Name == "An extra page"));
         }
 
@@ -157,8 +157,8 @@ namespace DenidimWeb.Services.Data.Tests
 
             using ApplicationDbContext after = this.database.NewContext();
 
-            Assert.Equal(9, await after.AddOns.CountAsync());
-            Assert.Equal(10, await after.AddOns.IgnoreQueryFilters().CountAsync());
+            Assert.Equal(10, await after.AddOns.CountAsync());
+            Assert.Equal(11, await after.AddOns.IgnoreQueryFilters().CountAsync());
         }
 
         // The seeder runs on every start of the site, so a start that finds the list complete
@@ -171,7 +171,7 @@ namespace DenidimWeb.Services.Data.Tests
 
             using ApplicationDbContext context = this.database.NewContext();
 
-            Assert.Equal(10, await context.AddOns.IgnoreQueryFilters().CountAsync());
+            Assert.Equal(11, await context.AddOns.IgnoreQueryFilters().CountAsync());
         }
 
         // The services of the list, by their slugs, as the seeder reads them from the database.

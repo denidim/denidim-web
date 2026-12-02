@@ -45,7 +45,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(5, model.Services.Built.Count);
             Assert.Equal(3, model.Services.Monthly.Count);
             Assert.Equal(new[] { Pound + "35", Pound + "80", "from " + Pound + "150" }, model.SupportLevels.Select(x => x.Price));
-            Assert.Equal(10, model.AddOns.Count);
+            Assert.Equal(11, model.AddOns.Count);
             Assert.Equal(Pound + "500", model.Prices.Description);
             Assert.Equal(Pound + "60", model.Prices.Hour);
             Assert.Equal("Website Prices: Every Service and Add-on in One List", model.MetaTitle);

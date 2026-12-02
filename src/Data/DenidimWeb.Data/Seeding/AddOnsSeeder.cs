@@ -91,6 +91,16 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new AddOn
                 {
+                    Code = AddOnCodes.Reminder,
+                    Name = "A reminder by email for any service that comes round again, for example an MOT or a boiler service",
+                    Price = 600,
+                    IsPriceFrom = true,
+                    DisplayOrder = 45,
+                    IsVisible = true,
+                    Services = { booking },
+                },
+                new AddOn
+                {
                     Code = AddOnCodes.CustomerAccounts,
                     Name = "Customer accounts with a password",
                     Price = 600,

@@ -244,6 +244,7 @@ namespace DenidimWeb.Services.Data.Tests
                     "An extra page",
                     "Card payment at booking, for example a " + Pound + "50 deposit",
                     "A separate calendar for each member of staff, up to 5",
+                    "A reminder by email for any service that comes round again, for example an MOT or a boiler service",
                     "Customer accounts with a password",
                     "A link to another program (accounting, stock, eBay)",
                 },

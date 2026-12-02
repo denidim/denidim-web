@@ -120,9 +120,9 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<span class=\"price\">" + Pound + "80<small>a month</small></span>", main);
             Assert.Contains("<span class=\"price\">from " + Pound + "150<small>a month</small></span>", main);
 
-            // The ten add-ons, each with what it goes with.
+            // The eleven add-ons, each with what it goes with.
             string addOns = main.Substring(main.IndexOf("id=\"add-ons\"", StringComparison.Ordinal));
-            Assert.Equal(10, Regex.Matches(addOns, "<span class=\"mono\">For</span>").Count);
+            Assert.Equal(11, Regex.Matches(addOns, "<span class=\"mono\">For</span>").Count);
             Assert.Contains("<h3>Discount codes</h3>", addOns);
             Assert.Matches("<span class=\"mono\">For</span> Website with booking and quotes, Online shop</p>\\s*<span class=\"price\">from " + Pound + "600</span>", addOns);
             Assert.Contains("<span class=\"price\">" + Pound + "60 for each 20</span>", addOns);

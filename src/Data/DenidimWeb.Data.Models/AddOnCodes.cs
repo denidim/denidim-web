@@ -14,6 +14,8 @@ namespace DenidimWeb.Data.Models
 
         public const string StaffCalendars = "staff-calendars";
 
+        public const string Reminder = "reminder";
+
         public const string CustomerAccounts = "customer-accounts";
 
         public const string ProductVariants = "product-variants";
