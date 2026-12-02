@@ -9,6 +9,15 @@ namespace DenidimWeb.Web.Tests
 
     public class SiteBreadcrumbsTests
     {
+        [Fact]
+        public void TheTrailOfTheListOfServicesIsTheHomePageAndThenTheListItself()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForServices();
+
+            Assert.Equal(new[] { "Home", "Services" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
         // The trail is the way back up from a service's page. Its last step is the page the
         // visitor is on: a link there would lead to where they already are.
         [Fact]

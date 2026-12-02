@@ -12,6 +12,16 @@ namespace DenidimWeb.Web
     // the steps above them in two ways.
     public static class SiteBreadcrumbs
     {
+        // Home, then the list of services.
+        public static IReadOnlyList<BreadcrumbViewModel> ForServices()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Services" },
+            };
+        }
+
         // Home, the list of services, then the service itself.
         public static IReadOnlyList<BreadcrumbViewModel> ForService(string name)
         {

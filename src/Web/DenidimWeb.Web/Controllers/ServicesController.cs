@@ -11,11 +11,31 @@ namespace DenidimWeb.Web.Controllers
     [AllowAnonymous]
     public class ServicesController : BaseController
     {
+        private readonly IAllServicesPageService allServices;
         private readonly IServicePageService servicePage;
 
-        public ServicesController(IServicePageService servicePage)
+        public ServicesController(IAllServicesPageService allServices, IServicePageService servicePage)
         {
+            this.allServices = allServices;
             this.servicePage = servicePage;
+        }
+
+        // The list of all the services. Its address is the one every service's own address
+        // starts with.
+        [HttpGet(SiteAddresses.Services)]
+        public async Task<IActionResult> Index()
+        {
+            AllServicesPageViewModel model = await this.allServices.GetAsync();
+
+            // The title says what is sold and for whom, and nothing follows it: with the
+            // business's name after it, it would not fit in a search result.
+            this.SetPageMeta(
+                model.MetaTitle,
+                model.MetaDescription,
+                canonical: this.Url.Action(nameof(this.Index), "Services", null, this.Request.Scheme),
+                titleEnding: PageTitle.NoEnding);
+
+            return this.View(model);
         }
 
         // The page of one service. Its address is written here and not left to the default

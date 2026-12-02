@@ -1,0 +1,64 @@
+@model AllServicesPageViewModel
+@* The list of all the services, from the top: the head with the prices the services start at
+   and the buttons, the services in their two groups, how a customer moves up from one service
+   to a bigger one, and the call every page ends with.
+
+   Its words are written here. What comes from the model is the list of services and every
+   price a sentence names: a price changed in the admin panel then changes on this page too. *@
+
+@* The head. On a phone it is the whole first screen, so its first words say what is sold and
+   from what price. *@
+<header class="page-head">
+    <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForServices()" />
+    <p class="tag mono">Services · fixed prices, in writing</p>
+    <h1>Web design services for small firms.</h1>
+    <p class="lede">Websites from @this.Model.Prices.Website, websites with booking from @this.Model.Prices.WebsiteWithBooking, online shops from @this.Model.Prices.OnlineShop and custom systems from @this.Model.Prices.CustomSystem. Then the monthly work that keeps a site running and found. <strong>Every price is fixed, in writing, before any work starts.</strong></p>
+    <div class="cta">
+        <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="@SiteAddresses.Pricing">See every price</a>
+    </div>
+</header>
+
+<section class="part">
+    <header class="head">
+        <h2>Every service, with its price.</h2>
+        <p class="mono">Schedule of works</p>
+    </header>
+
+    <partial name="_ServiceList" model="this.Model.Services" />
+</section>
+
+@* Moving up: from each service to the bigger one it leads to, and what that costs
+   (css/components/cases.css). A custom system has no price before its written description, so
+   its box names no sum. *@
+<section class="part">
+    <header class="head">
+        <h2>Start small, move up.</h2>
+        <p class="mono">Moving up costs the difference</p>
+    </header>
+
+    <ul class="cases">
+        <li>
+            <span class="mono">From Business online to a website</span>
+            <p>Have your Google profile, your email and the legal pages put in order first. Take a website from us within 12 months and what you paid comes off its price.</p>
+            <span class="price">@this.Model.Prices.BusinessOnline off</span>
+        </li>
+        <li>
+            <span class="mono">From a website to booking</span>
+            <p>Start with a website. Add online booking or a quote calculator within 12 months and you pay only the difference.</p>
+            <span class="price">@this.Model.Prices.MoveUpToBooking</span>
+        </li>
+        <li>
+            <span class="mono">From a website to a shop</span>
+            <p>Start with a website. Turn it into an online shop within 12 months and you pay only the difference.</p>
+            <span class="price">@this.Model.Prices.MoveUpToShop</span>
+        </li>
+        <li>
+            <span class="mono">Up to a custom system</span>
+            <p>Move up from a website with booking or an online shop within 12 months and what you paid for it comes off the price of the system.</p>
+            <span class="price">Its price, less what you paid</span>
+        </li>
+    </ul>
+</section>
+
+<partial name="_Call" model="this.Model.Call" />

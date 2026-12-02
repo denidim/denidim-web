@@ -31,7 +31,6 @@ namespace DenidimWeb.Web.Tests
             "/pricing",
             "/privacy",
             "/reviews",
-            "/services",
             "/terms",
             "/web-design/surrey",
             "/websites-for/artists",

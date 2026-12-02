@@ -39,6 +39,13 @@
     margin-top: 30px;
 }
 
+/* A part straight under the head, on a page with no strip of facts between the two. The head
+   has its own space under it, so the part adds a little and not the whole space that parts
+   keep from one another. */
+.page-head + .part {
+    padding-top: 40px;
+}
+
 /* The price, between the opening lines and the buttons. It is for a phone: there the head is
    the whole first screen, and the first screen has to say what the thing costs. On a wide
    screen the strip of facts under the head is on the first screen too and starts with the
@@ -71,6 +78,10 @@
 
     .page-head .lede {
         margin-top: 22px;
+    }
+
+    .page-head + .part {
+        padding-top: 24px;
     }
 
     .page-price {
