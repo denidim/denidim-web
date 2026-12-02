@@ -8,6 +8,7 @@ namespace DenidimWeb.Data.Models
         public Service()
         {
             this.AddOns = new HashSet<AddOn>();
+            this.Sectors = new HashSet<Sector>();
         }
 
         public ServiceGroup Group { get; set; }
@@ -24,5 +25,8 @@ namespace DenidimWeb.Data.Models
 
         // What a customer can add to it for a price of its own.
         public virtual ICollection<AddOn> AddOns { get; set; }
+
+        // The kinds of business it suits.
+        public virtual ICollection<Sector> Sectors { get; set; }
     }
 }
