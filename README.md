@@ -38,7 +38,8 @@ You need the .NET 10 SDK and Docker.
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=denidimweb;Username=denidimweb;Password=<your password>" --project src/Web/DenidimWeb.Web
    ```
 
-3. **The site.** It applies the migrations and seeds the database when it starts:
+3. **The site.** It applies the migrations when it starts, and EF then adds the rows the site
+   starts with. `dotnet ef database update` does both as well:
 
    ```
    dotnet run --project src/Web/DenidimWeb.Web

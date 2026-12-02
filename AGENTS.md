@@ -174,6 +174,12 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   list holds one point per line, with the parts of a point parted by `|` (`PageLines`); the
   model's comment says what the parts are. A block left empty is left off the page, and a
   service with no lede has no page: its address answers "not found".
+- **The seeding is attached to the database** (`UseApplicationSeeding`, in
+  `Seeding/SeedingOptions.cs`), the way Microsoft recommends for EF Core. EF runs it after
+  `Migrate()` and `EnsureCreated()`, so on every start of the site, and after
+  `dotnet ef database update`. Nothing else calls a seeder. A seeder gets the database and
+  nothing else, and has a synchronous and an asynchronous path, which differ only in how they
+  read. The service tests' database (`TestDatabase`) has none attached and starts empty.
 - **A seeder adds the rows that are missing and never writes over a row.** It runs on every
   start of the site, and the rows are meant to be changed in the admin panel: a seeder that
   wrote its own values again would undo those changes on the next deploy. A row is added
