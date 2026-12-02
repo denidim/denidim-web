@@ -1,6 +1,8 @@
 /* The page of one service (Views/Services/Details.cshtml): under its head and its strip of
-   facts, an example in drawn steps, what is in the price beside what is not, and the ladder.
-   What the page shares with other pages has stylesheets of its own under components/. */
+   facts, an example in drawn steps, boxes with a price at the foot (a few jobs the service
+   could be, the levels of the monthly support), what is in the price beside what is not, and
+   the ladder. What the page shares with other pages has stylesheets of its own under
+   components/. */
 
 /* A page that is read, not glanced at: its text is a size up from the rest of the site. */
 .service {
@@ -93,8 +95,9 @@
     font: 500 0.75rem/1 var(--font-mono);
 }
 
-/* A few jobs the service could be: framed side by side as the steps of an example are, each
-   with whose it is on top and about what it costs at its foot. */
+/* Boxes side by side, each with a price at its foot, framed as the steps of an example are:
+   a few jobs the service could be, each with whose it is on top, and the levels of the
+   monthly support, each under its name. */
 .cases {
     display: grid;
     grid-auto-flow: column;
@@ -112,6 +115,16 @@
 
 .cases .mono {
     color: var(--colour-drawing);
+}
+
+/* A level's name stands where an example has its label, with the same space under it. A box
+   with no text keeps that space between its name and its price. */
+.cases h3 {
+    margin-bottom: 12px;
+}
+
+.cases h3 + p {
+    margin-top: 0;
 }
 
 .cases p {

@@ -1,7 +1,9 @@
 @model ServicePageViewModel
 @* The page of one service, from the top: the head with the price and the buttons, the facts in
-   one strip, an example in drawn steps, what is in the price and what is not, where the service
-   stands on the ladder, and the call every page ends with (css/pages/service.css).
+   one strip, an example in drawn steps, a few jobs the service could be, the levels of the
+   monthly support, how the service is sold, what is in the price and what is not, where the
+   service stands on the ladder, and the call every page ends with (css/pages/service.css). No
+   service has all of them: each has the blocks its row has texts for.
 
    The texts come from the service's row, so this one view is the page of every service. A block
    the service has no text for is left off. What is written here are the headings of the blocks
@@ -80,6 +82,33 @@
                         {
                             <span class="price">@example.Price</span>
                         }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @* The levels of the monthly support, side by side, each with what a month of it costs.
+       The price is written here and not through _ServicePrice, which shows a service: a level
+       is not one. *@
+    @if (this.Model.SupportLevels.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>The levels.</h2>
+                <p class="mono">By what we look after</p>
+            </header>
+
+            <ul class="cases">
+                @foreach (SupportLevelViewModel level in this.Model.SupportLevels)
+                {
+                    <li>
+                        <h3>@level.Name</h3>
+                        @if (level.Includes != null)
+                        {
+                            <p>@level.Includes</p>
+                        }
+                        <span class="price">@level.Price<small>@level.PricePeriod</small></span>
                     </li>
                 }
             </ul>

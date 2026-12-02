@@ -179,6 +179,44 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("It costs " + Pound + "400.", page.Process[0].Text);
         }
 
+        // The levels have rows and prices of their own. The page of the monthly support reads
+        // them from there, so a price changed on a level changes on that page, and a level
+        // taken away is no longer offered.
+        [Fact]
+        public async Task ThePageOfTheMonthlySupportListsTheLevelsThatAreThereEachWithItsPrice()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service support = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.Support);
+                support.Lede = "Support.";
+                support.Included = "Extra work | {hour} an hour.";
+
+                List<SupportLevel> levels = await context.SupportLevels.OrderBy(x => x.DisplayOrder).ToListAsync();
+                levels[0].Price = 40;
+                levels[1].Includes = null;
+                levels[2].IsDeleted = true;
+                levels[2].DeletedOn = DateTime.UtcNow;
+
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.Support);
+
+            Assert.Equal(new[] { "A small website", "A website with booking or a shop" }, page.SupportLevels.Select(x => x.Name));
+            Assert.Equal(new[] { Pound + "40", Pound + "80" }, page.SupportLevels.Select(x => x.Price));
+            Assert.All(page.SupportLevels, x => Assert.Equal("a month", x.PricePeriod));
+            Assert.StartsWith("Hosting, the security certificate", page.SupportLevels[0].Includes);
+            Assert.Null(page.SupportLevels[1].Includes);
+
+            // An hour of extra work is a price of ours too, kept in the service's row.
+            Assert.Equal(Pound + "60 an hour.", page.Included[0].Text);
+
+            // No other service's page lists the levels.
+            Assert.Empty((await this.GetAsync(ServiceSlugs.WebsiteWithBooking)).SupportLevels);
+        }
+
         // An add-on that is hidden is not sold, so the page must not offer it.
         [Fact]
         public async Task TheAddOnsAreTheOnesOfTheServiceThatAreShownEachWithItsPrice()
@@ -301,6 +339,7 @@ namespace DenidimWeb.Services.Data.Tests
                 .Concat(page.ExampleSteps.Select(x => x.Text))
                 .Concat(page.Examples.SelectMany(x => new[] { x.Name, x.Text, x.Price }))
                 .Concat(page.Process.SelectMany(x => new[] { x.Title, x.Text }))
+                .Concat(page.SupportLevels.SelectMany(x => new[] { x.Name, x.Includes }))
                 .Concat(page.Included.SelectMany(x => new[] { x.Title, x.Text }))
                 .Concat(page.Included.SelectMany(x => x.Choices).SelectMany(x => new[] { x.Title, x.Text }));
         }
@@ -311,7 +350,9 @@ namespace DenidimWeb.Services.Data.Tests
 
             var rows = new EfDeletableEntityRepository<Service>(context);
 
-            return await new ServicePageService(new ServicesService(rows), rows).GetAsync(slug);
+            var levels = new EfDeletableEntityRepository<SupportLevel>(context);
+
+            return await new ServicePageService(new ServicesService(rows), rows, levels).GetAsync(slug);
         }
 
         // One start of the site: each seeder runs and what it added is saved, in the order the

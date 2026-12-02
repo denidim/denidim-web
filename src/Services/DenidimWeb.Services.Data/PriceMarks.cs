@@ -26,6 +26,9 @@ namespace DenidimWeb.Services.Data
         // The written description of the work, for a service that is sold by one: "£500".
         public const string Description = "{description}";
 
+        // An hour of work outside a service that is charged by the month: "£60".
+        public const string Hour = "{hour}";
+
         // What a mark looks like, whether or not it is one of those above.
         private static readonly Regex Shape = new Regex("\\{[a-z-]+\\}", RegexOptions.Compiled);
 

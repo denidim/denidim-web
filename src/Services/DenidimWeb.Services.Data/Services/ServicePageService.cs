@@ -14,16 +14,22 @@ namespace DenidimWeb.Services.Data.Services
 
     // Puts the model of one service's page together: the texts of its row with every price
     // written over its mark, and around them what is worked out, the service's number, the
-    // add-ons and its neighbours on the ladder.
+    // add-ons, its neighbours on the ladder and, on the page of the monthly support, the
+    // levels of that support.
     public class ServicePageService : IServicePageService
     {
         private readonly IServicesService services;
         private readonly IDeletableEntityRepository<Service> rows;
+        private readonly IDeletableEntityRepository<SupportLevel> supportLevels;
 
-        public ServicePageService(IServicesService services, IDeletableEntityRepository<Service> rows)
+        public ServicePageService(
+            IServicesService services,
+            IDeletableEntityRepository<Service> rows,
+            IDeletableEntityRepository<SupportLevel> supportLevels)
         {
             this.services = services;
             this.rows = rows;
+            this.supportLevels = supportLevels;
         }
 
         public async Task<ServicePageViewModel> GetAsync(string slug)
@@ -68,6 +74,7 @@ namespace DenidimWeb.Services.Data.Services
                 ExampleName = service.ExampleName,
                 ExampleSteps = StepsOf(PriceMarks.Fill(service.ExampleSteps, prices)),
                 Examples = ExamplesOf(PriceMarks.Fill(service.Examples, prices)),
+                SupportLevels = await this.SupportLevelsOfAsync(service),
                 Process = ProcessOf(PriceMarks.Fill(service.Process, prices)),
                 Included = PointsOf(PriceMarks.Fill(service.Included, prices), shown),
                 AddOns = service.AddOns.Select(AddOnOf).ToList(),
@@ -98,6 +105,11 @@ namespace DenidimWeb.Services.Data.Services
             if (service.DescriptionPrice != null)
             {
                 prices[PriceMarks.Description] = PriceText.Pounds(service.DescriptionPrice.Value);
+            }
+
+            if (service.HourPrice != null)
+            {
+                prices[PriceMarks.Hour] = PriceText.Pounds(service.HourPrice.Value);
             }
 
             if (service.StepBefore != null)
@@ -233,6 +245,33 @@ namespace DenidimWeb.Services.Data.Services
         private static string PriceWithPeriod(ServiceRowViewModel row)
         {
             return row.PricePeriod == null ? row.Price : row.Price + " " + row.PricePeriod;
+        }
+
+        // The levels of the monthly support are rows of their own, with their own prices, and
+        // the page of that one service lists them. No other service's page does: it names the
+        // price of its own level in a sentence.
+        private async Task<List<SupportLevelViewModel>> SupportLevelsOfAsync(Service service)
+        {
+            if (service.Slug != ServiceSlugs.Support)
+            {
+                return new List<SupportLevelViewModel>();
+            }
+
+            List<SupportLevel> levels = await this.supportLevels
+                .AllAsNoTracking()
+                .OrderBy(x => x.DisplayOrder)
+                .ThenBy(x => x.Id)
+                .ToListAsync();
+
+            return levels
+                .Select(x => new SupportLevelViewModel
+                {
+                    Name = x.Name,
+                    Includes = string.IsNullOrEmpty(x.Includes) ? null : x.Includes,
+                    Price = PriceText.Of(x.Price, x.IsPriceFrom),
+                    PricePeriod = PriceText.AMonth,
+                })
+                .ToList();
         }
     }
 }
