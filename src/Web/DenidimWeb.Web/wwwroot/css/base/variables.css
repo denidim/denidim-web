@@ -1,20 +1,48 @@
 /* The site's colours, fonts and measures, each named once. Every other stylesheet uses these
-   names, so the look is changed here and nowhere else. These are plain starting values: the
-   design replaces them. */
+   names, so the look is changed here and nowhere else.
+
+   The look is a drawing sheet: a dark blue ground with a faint grid, lines in a pale blue, and
+   one orange for the thing that matters on a page. */
 :root {
-    --colour-text: #1c1f23;
-    --colour-text-muted: #5a6470;
-    --colour-background: #ffffff;
-    --colour-surface: #f4f6f8;
-    --colour-line: #d9dee4;
-    --colour-accent: #1f5fd0;
-    --colour-on-accent: #ffffff;
-    --colour-warning: #8a4b00;
-    --colour-warning-surface: #fff1d6;
-    --colour-error: #b3261e;
+    /* The page is dark by design, so the browser draws its own parts dark too: the scrollbar,
+       a form field, the first moment before the stylesheet arrives. */
+    color-scheme: dark;
 
-    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --colour-background: #0a1020;
+    --colour-surface: #0e1730;
 
-    --page-width: 72rem;
+    /* Three tones of text: what must stand out, what is read, what only labels. */
+    --colour-ink: #e8ecf5;
+    --colour-text: #c3cbdc;
+    --colour-text-muted: #8793ad;
+
+    --colour-line: rgba(140, 170, 255, 0.17);
+    --colour-grid: rgba(140, 170, 255, 0.085);
+
+    /* The lines of a drawing, and the label of a section. */
+    --colour-drawing: #86a9ff;
+
+    --colour-accent: #ff6a1a;
+    --colour-on-accent: #0a1020;
+
+    --colour-warning: #ffc46b;
+    --colour-warning-surface: #3a2a08;
+    --colour-error: #ff8f85;
+
+    /* The fonts are the site's own files (fonts.css). What follows each name is what a visitor
+       sees for the moment before the file arrives. */
+    --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    /* The sheet: how wide a page grows, and the space kept free at its two sides. */
+    --page-width: 1320px;
+    --page-gutter: 40px;
+
     --space: 1rem;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --page-gutter: 20px;
+    }
 }

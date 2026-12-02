@@ -5,7 +5,7 @@
     var pageTitle = PageTitle.Full(this.ViewData["Title"] as string, this.ViewData["TitleEnding"] as string);
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,13 +37,16 @@
     <link rel="stylesheet" href="~/css/site.min.css" />
 </head>
 <body class="@this.ViewData["BodyClass"]">
+    @* The first thing the Tab key reaches: a way over the header for a visitor who moves with
+       the keyboard. Off the screen until then (base.css). *@
+    <a class="skip-link" href="#main">Skip to content</a>
     <partial name="_EnvironmentStrip" />
     <header class="site-header">
         <a class="site-name" asp-controller="Home" asp-action="Index">@GlobalConstants.SystemName</a>
     </header>
 
     <partial name="_CookieConsentPartial" />
-    <main role="main">
+    <main id="main" role="main">
         @this.RenderBody()
     </main>
 
