@@ -1,0 +1,20 @@
+@* The second step of the example: a phone with the days of a week and the hours of the chosen
+   day (css/components/drawing.css and css/pages/service.css).
+
+   "picked" is the day and the hour the customer chose, "accent" the hour itself, "taken" an
+   hour that is already booked, crossed out. *@
+<svg class="draw" viewBox="0 0 300 250" fill="none" stroke="currentColor" stroke-width="1.2" role="img" aria-label="A phone showing the free hours of a Thursday, with 10:00 picked">
+    <rect x="85" y="6" width="130" height="238" rx="16" /><path d="M135 18h30" />
+    <text x="100" y="46">PICK A TIME</text>
+    <rect x="100" y="56" width="16" height="22" /><rect x="121" y="56" width="16" height="22" /><rect x="142" y="56" width="16" height="22" /><rect class="picked" x="163" y="56" width="16" height="22" /><rect x="184" y="56" width="16" height="22" />
+    <text x="108.4" y="71" text-anchor="middle">M</text><text x="129.4" y="71" text-anchor="middle">T</text><text x="150.4" y="71" text-anchor="middle">W</text><text class="ink" x="171.4" y="71" text-anchor="middle">T</text><text x="192.4" y="71" text-anchor="middle">F</text>
+    <rect class="taken" x="100" y="90" width="46" height="22" /><path class="taken" d="M100 112l46-22" />
+    <rect class="accent" x="154" y="90" width="46" height="22" /><text class="on-accent" x="177.4" y="105" text-anchor="middle">10:00</text>
+    <rect x="100" y="118" width="46" height="22" /><text class="ink" x="123.4" y="133" text-anchor="middle">11:00</text>
+    <rect class="taken" x="154" y="118" width="46" height="22" /><path class="taken" d="M154 140l46-22" />
+    <rect x="100" y="146" width="46" height="22" /><text class="ink" x="123.4" y="161" text-anchor="middle">13:00</text>
+    <rect x="154" y="146" width="46" height="22" /><text class="ink" x="177.4" y="161" text-anchor="middle">14:00</text>
+    <rect class="taken" x="100" y="174" width="46" height="22" /><path class="taken" d="M100 196l46-22" />
+    <rect x="154" y="174" width="46" height="22" /><text class="ink" x="177.4" y="189" text-anchor="middle">16:00</text>
+    <rect class="picked" x="100" y="208" width="100" height="24" /><text class="ink" x="150.4" y="224" text-anchor="middle">THU · 10:00</text>
+</svg>

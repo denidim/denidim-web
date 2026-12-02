@@ -1,0 +1,16 @@
+@* The third step of the example: the owner's panel on a computer, with the list of bookings
+   and the new one at the top (css/components/drawing.css and css/pages/service.css).
+
+   "fresh" is the row of the new booking, "accent" its "NEW" label and the chosen line of the
+   menu, "taken" the rules between the older rows. *@
+<svg class="draw" viewBox="0 0 300 250" fill="none" stroke="currentColor" stroke-width="1.2" role="img" aria-label="The owner's panel with a list of bookings, the new one at the top">
+    <rect x="10" y="34" width="280" height="186" rx="5" /><path d="M10 56h280M70 56v164" />
+    <circle cx="24" cy="45" r="3" /><circle cx="35" cy="45" r="3" /><circle cx="46" cy="45" r="3" />
+    <rect class="accent" x="22" y="72" width="36" height="5" /><path d="M22 96h30M22 114h36M22 132h26" />
+    <text x="84" y="77">BOOKINGS</text>
+    <rect class="fresh" x="84" y="86" width="194" height="26" />
+    <text class="ink" x="92" y="102">THU 10:00</text><text class="ink" x="152" y="102">WHEEL REPAIR</text>
+    <rect class="accent" x="246" y="93" width="26" height="12" /><text class="on-accent" x="259.4" y="102" text-anchor="middle">NEW</text>
+    <path class="taken" d="M84 138h194M84 164h194M84 190h194" />
+    <path d="M92 126h40M152 126h64M92 152h40M152 152h52M92 178h40M152 178h70M92 204h40M152 204h46" />
+</svg>

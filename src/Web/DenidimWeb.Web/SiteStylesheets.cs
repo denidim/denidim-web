@@ -31,6 +31,7 @@ namespace DenidimWeb.Web
             "/css/components/header.css",
             "/css/components/footer.css",
             "/css/components/breadcrumbs.css",
+            "/css/components/page-head.css",
             "/css/components/title-block.css",
             "/css/components/schedule.css",
             "/css/components/steps.css",
@@ -39,6 +40,7 @@ namespace DenidimWeb.Web
             "/css/components/motion.css",
 
             "/css/pages/home.css",
+            "/css/pages/service.css",
         };
     }
 }

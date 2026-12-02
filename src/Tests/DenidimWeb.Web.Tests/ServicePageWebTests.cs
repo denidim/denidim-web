@@ -1,0 +1,196 @@
+namespace DenidimWeb.Web.Tests
+{
+    using System;
+    using System.Net;
+    using System.Net.Http;
+    using System.Text.RegularExpressions;
+    using System.Threading.Tasks;
+
+    using DenidimWeb.Data;
+    using DenidimWeb.Data.Models;
+
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.DependencyInjection;
+
+    using Xunit;
+
+    // The page of a service through the whole stack, on the one service whose page has its
+    // texts: the website with booking and quotes.
+    public class ServicePageWebTests : IClassFixture<SqliteWebApplicationFactory>
+    {
+        private const string Address = "/services/website-with-booking-and-quotes";
+
+        // The pound sign by its number: typed as the sign, a wrong file encoding would damage
+        // it here and in the page alike, and the two would still match.
+        private const char Pound = (char)163;
+
+        private readonly SqliteWebApplicationFactory server;
+
+        public ServicePageWebTests(SqliteWebApplicationFactory server)
+        {
+            this.server = server;
+        }
+
+        [Fact]
+        public async Task ThePageOpensWithItsHeadingItsTitleAndItsDescription()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            HttpResponseMessage response = await client.GetAsync(Address);
+            var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            // One main heading, and it has the words of the search the page answers.
+            Assert.Single(Regex.Matches(html, "<h1[ >]"));
+            Assert.Equal("Website with booking and quotes.", TextOf(PageParts.Of(html, "h1")));
+
+            // The title is the whole of it: nothing follows what is sold and its price. The
+            // mark in front is this host's.
+            Assert.Contains("<title>[DEVELOPMENT] Website with Online Booking and a Quote Calculator from " + Pound + "2,500</title>", html);
+            Assert.Contains(
+                "<meta name=\"description\" content=\"A website where your customers book a free hour or get a price online, from " + Pound + "2,500. Up to 15 pages, and a panel where you see every booking.\" />",
+                html);
+        }
+
+        // One address per page for a search engine, whatever a link added to it.
+        [Fact]
+        public async Task ThePageNamesItsOneAddress()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var html = await client.GetStringAsync(Address + "?utm_source=somewhere");
+
+            Assert.Contains("<link rel=\"canonical\" href=\"http://localhost" + Address + "\" />", html);
+        }
+
+        // On a phone the head of the page is the whole first screen. It has to say what the
+        // service is, what it costs and carry the button, in that order, before anything else.
+        [Fact]
+        public async Task TheHeadOfThePageSaysWhatItIsWhatItCostsAndHasTheButton()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(await client.GetStringAsync(Address), "main");
+
+            int heading = main.IndexOf("<h1", StringComparison.Ordinal);
+            int price = main.IndexOf("<span class=\"price\">from " + Pound + "2,500</span>", StringComparison.Ordinal);
+            int button = main.IndexOf("class=\"btn\" href=\"/free-homepage-design\"", StringComparison.Ordinal);
+            int facts = main.IndexOf("class=\"block\"", StringComparison.Ordinal);
+
+            Assert.True(heading >= 0 && price > heading, "The price is not under the heading.");
+            Assert.True(button > price, "The button is not under the price.");
+            Assert.True(facts > button, "The strip of facts is not under the button.");
+            Assert.Matches("Services . 02 of 08", main);
+        }
+
+        // The way back up from the page, for a visitor and for a search engine.
+        [Fact]
+        public async Task ThePageCarriesItsBreadcrumbs()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var trail = PageParts.Of(PageParts.Of(await client.GetStringAsync(Address), "main"), "nav");
+
+            Assert.Contains("aria-label=\"Breadcrumb\"", trail);
+            Assert.Contains("<a href=\"/\">Home</a>", trail);
+            Assert.Contains("<a href=\"/services\">Services</a>", trail);
+            Assert.Contains("<li aria-current=\"page\">Website with booking and quotes</li>", trail);
+        }
+
+        [Fact]
+        public async Task ThePageShowsTheBlocksOfTheServiceWithEveryPriceInItsPlace()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(await client.GetStringAsync(Address), "main");
+
+            // The strip of facts.
+            Assert.Contains("<strong>3 to 4 weeks</strong>", main);
+            Assert.Contains("<p>Then " + Pound + "80 a month.</p>", main);
+            Assert.Contains("<strong>" + Pound + "1,750</strong><p>From a " + Pound + "750 website, within 12 months.</p>", main);
+
+            // The example: three steps, each with its drawing.
+            Assert.Matches("Example . an alloy wheel workshop", main);
+            Assert.Equal(3, Regex.Matches(main, "<svg class=\"draw\"").Count);
+            Assert.Contains("<b>3</b><span>The workshop gets an email and sees the booking in its panel.</span>", main);
+
+            // What is in it, with the point that leads to the service before and the two to
+            // choose from; the button in the head leads down here.
+            Assert.Contains("href=\"#included\"", main);
+            Assert.Contains("id=\"included\"", main);
+            Assert.Contains("<h3>Up to 15 pages</h3>", main);
+            Assert.Matches("<a href=\"/services/small-business-website\">See service 01 ", main);
+            Assert.Contains("<span class=\"mono\">Either</span><h4>Booking</h4>", main);
+            Assert.Contains("<span class=\"mono\">Or</span><h4>A quote calculator</h4>", main);
+
+            // What is not in it: the add-ons with their prices, then the rest in a sentence.
+            Assert.Contains("<li><span>Invoices as PDF, sent by email</span><span class=\"price\">from " + Pound + "500</span></li>", main);
+            Assert.Contains("Also not in it: a custom logo, photography and the domain", main);
+
+            // The ladder, each neighbour leading to its own page.
+            Assert.Matches("01 . The step before", main);
+            Assert.Contains("<h3><a href=\"/services/small-business-website\">Website for a small firm</a></h3>", main);
+            Assert.Matches("04 . The step after", main);
+            Assert.Contains("<h3><a href=\"/services/bespoke-booking-system\">Custom system</a></h3>", main);
+            Assert.Contains("you pay only the difference, " + Pound + "1,750.", main);
+
+            // The call the page ends with.
+            Assert.Contains("<span class=\"mono\">Website with booking and quotes from " + Pound + "2,500</span>", main);
+
+            // No mark is left for a visitor to read.
+            Assert.DoesNotMatch("\\{[a-z-]+\\}", main);
+        }
+
+        // The page's sentences and its title name prices. Kept as numbers in the texts, they
+        // would go on saying the old price after it was changed in the admin panel.
+        [Fact]
+        public async Task APriceChangedInTheDatabaseChangesInThePagesSentencesAndItsTitle()
+        {
+            // A host of its own: the change must not reach the other tests of this class.
+            using var own = new SqliteWebApplicationFactory();
+            HttpClient client = own.CreateClient();
+
+            using (IServiceScope scope = own.Services.CreateScope())
+            {
+                ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                Service website = await database.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
+                website.Price = 900;
+
+                Service booking = await database.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                booking.Price = 2600;
+
+                await database.SaveChangesAsync();
+            }
+
+            var html = WebUtility.HtmlDecode(await client.GetStringAsync(Address));
+
+            Assert.Contains("a Quote Calculator from " + Pound + "2,600</title>", html);
+            Assert.Contains("From a " + Pound + "900 website, within 12 months.", html);
+            Assert.Contains("you pay only the difference, " + Pound + "1,700.", html);
+            Assert.DoesNotContain(Pound + "2,500", html);
+            Assert.DoesNotContain(Pound + "1,750", html);
+        }
+
+        // A service whose page has no texts yet is in the lists, and its address answers "not
+        // found" until the texts are written. So does an address no service has.
+        [Theory]
+        [InlineData("/services/small-business-website")]
+        [InlineData("/services/no-such-service")]
+        public async Task AnAddressWithNoPageBehindItAnswersNotFound(string address)
+        {
+            HttpClient client = this.server.CreateClient();
+
+            HttpResponseMessage response = await client.GetAsync(address);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        // The words of a piece of a page as a reader gets them: no tags, one space between words.
+        private static string TextOf(string html)
+        {
+            return Regex.Replace(Regex.Replace(html, "<[^>]+>", " "), "\\s+", " ").Trim();
+        }
+    }
+}

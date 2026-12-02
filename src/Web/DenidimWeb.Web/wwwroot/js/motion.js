@@ -30,12 +30,17 @@
 
     // The parts that fade up, and the parts that are only told they have been seen (their own
     // rules in motion.css do the rest).
-    const reveal = '.block > li, .head, .group, .rows > li, .part > .fine, .steps > li, .call, .foot';
+    const reveal = '.block > li, .head, .group, .rows > li, .part > .fine, .steps > li, .walk > figure, .scope-in > li, .scope-out, .ladder > li, .call, .foot';
     const flag = '.steps, .draw';
 
     // A drawing is made ready: every line gets its own length as a dash, pushed fully out of
     // sight, and a moment to start that depends on how far to the right it is.
     const prepare = function (svg) {
+        // The drawn steps of an example plot one after another, not all at once: each waits
+        // for the ones before it.
+        const step = svg.closest('.walk > figure');
+        const wait = step ? Array.from(step.parentElement.children).indexOf(step) * 350 : 0;
+
         const parts = Array.from(svg.querySelectorAll('path, rect, circle, text'))
             .map(function (el) {
                 const box = el.getBBox();
@@ -47,11 +52,15 @@
 
         parts.forEach(function (part, n) {
             const el = part.el;
-            const isLine = el.tagName !== 'text' && getComputedStyle(el).stroke !== 'none';
+            // A dashed line keeps its own dashes, so it fades in like a filled block: drawing it
+            // as one long dash would wipe them out.
+            const isLine = el.tagName !== 'text'
+                && getComputedStyle(el).stroke !== 'none'
+                && !el.hasAttribute('stroke-dasharray');
 
-            // The orange parts and the numbered pins land last.
-            const isLate = el.matches('.accent, .pin *');
-            const delay = Math.round(((n / parts.length) * 1100 + (isLate ? 700 : 0)) * slow);
+            // The orange parts, a price and the numbered pins land last.
+            const isLate = el.matches('.accent, .sum, .pin *');
+            const delay = Math.round((wait + (n / parts.length) * 1100 + (isLate ? 700 : 0)) * slow);
             el.style.setProperty('--d', delay + 'ms');
 
             if (isLine) {

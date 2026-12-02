@@ -31,9 +31,15 @@
     transition-delay: calc(var(--i, 0) * var(--step, 70ms) * var(--motion-slow));
 }
 
-/* Steps arrive one after another, a little further apart than other neighbours. */
-.steps {
+/* Steps arrive one after another, a little further apart than other neighbours: the steps of
+   how the work goes, the steps of a ladder, and the drawn steps of an example. */
+.steps,
+.ladder {
     --step: 180ms;
+}
+
+.walk {
+    --step: 200ms;
 }
 
 /* The line the steps stand on is drawn from its start: left to right, and on a phone from the

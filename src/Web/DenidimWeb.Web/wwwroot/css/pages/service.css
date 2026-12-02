@@ -1,0 +1,322 @@
+/* The page of one service (Views/Services/Details.cshtml): under its head and its strip of
+   facts, an example in drawn steps, what is in the price beside what is not, and the ladder.
+   What the page shares with other pages has stylesheets of its own under components/. */
+
+/* A page that is read, not glanced at: its text is a size up from the rest of the site. */
+.service {
+    font-size: 1.125rem;
+}
+
+/* The first fact in the strip is the price, so it is in the orange. */
+.service .block li:first-child strong {
+    color: var(--colour-accent);
+}
+
+/* The example: its steps side by side, each a framed drawing with the step's number and words
+   under it. However many steps there are, they share the row. */
+.walk {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 24px;
+}
+
+.walk figure {
+    padding: 24px 24px 22px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+/* What a drawing of a screen needs on top of any drawing's colours (components/drawing.css):
+   "ink" is a word the visitor of that screen chose or reads, "sum" the price it shows,
+   "on-accent" the words on its button, "picked" the frame of what was chosen, "fresh" a row
+   that has just arrived, "taken" what is no longer on offer. */
+.walk text {
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+}
+
+.walk .ink {
+    fill: var(--colour-ink);
+}
+
+.walk .sum {
+    fill: var(--colour-accent);
+    font: 600 20px var(--font-body);
+    letter-spacing: -0.01em;
+}
+
+.walk .on-accent {
+    fill: var(--colour-on-accent);
+}
+
+.walk .picked {
+    stroke: var(--colour-accent);
+}
+
+.walk .fresh {
+    stroke: var(--colour-accent);
+    fill: var(--colour-accent-glow);
+}
+
+.walk .taken {
+    stroke: var(--colour-line);
+}
+
+.walk figcaption {
+    display: flex;
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-text);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+}
+
+/* A step with no drawing is its words alone, with no rule above them. */
+.walk figcaption:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.walk figcaption b {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border: 1.5px solid var(--colour-accent);
+    border-radius: 50%;
+    color: var(--colour-accent);
+    font: 500 0.75rem/1 var(--font-mono);
+}
+
+/* What is in the price, as a list of points, and beside it a box with what is not. */
+.scope {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 56px;
+    align-items: start;
+}
+
+/* With no box beside it, the list has the whole width. */
+.scope-in:only-child {
+    grid-column: 1 / -1;
+}
+
+.scope-in > li {
+    position: relative;
+    padding: 24px 0 24px 34px;
+    border-top: 1px solid var(--colour-line);
+}
+
+.scope-in > li:last-child {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.scope-in > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 34px;
+    width: 11px;
+    height: 11px;
+    background: var(--colour-accent);
+}
+
+.scope-in h3 {
+    margin-bottom: 6px;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.scope-in p {
+    max-width: 34em;
+    color: var(--colour-text);
+}
+
+.scope-in a {
+    color: var(--colour-ink);
+    box-shadow: 0 1px 0 var(--colour-accent);
+    white-space: nowrap;
+}
+
+/* A point that is one of a few to choose from: the choices side by side, each in a box. */
+.either {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.either div {
+    padding: 18px 20px 20px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface);
+}
+
+.either .mono {
+    color: var(--colour-drawing);
+}
+
+.either h4 {
+    margin: 8px 0 6px;
+    font: 600 1.25rem/1.15 var(--font-body);
+    font-stretch: 112%;
+}
+
+.either p {
+    font-size: 1.03125rem;
+}
+
+.scope-out {
+    padding: 28px 28px 26px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.scope-out > .mono {
+    color: var(--colour-drawing);
+}
+
+.scope-out h3 {
+    margin: 12px 0 18px;
+}
+
+/* An add-on is a line: what it is, and its price at the end of the line. */
+.scope-out li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-text);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+}
+
+.scope-out .price {
+    font-size: 0.90625rem;
+}
+
+.scope-out .fine {
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--colour-line);
+}
+
+/* The ladder: the steps side by side, each a little higher than the one before, and this
+   service's step framed in the orange. */
+.ladder {
+    display: flex;
+    align-items: stretch;
+}
+
+.ladder li {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 26px 26px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.ladder .before {
+    margin-top: 72px;
+    border-right: 0;
+}
+
+.ladder .here {
+    flex: 1.2;
+    margin-top: 36px;
+    border-color: var(--colour-accent);
+    background: var(--colour-accent-wash);
+    box-shadow: inset 0 3px 0 var(--colour-accent);
+}
+
+.ladder .after {
+    border-left: 0;
+}
+
+.ladder .mono {
+    color: var(--colour-text-muted);
+}
+
+.ladder .here .mono {
+    color: var(--colour-accent);
+}
+
+.ladder h3 {
+    margin: 12px 0 8px;
+}
+
+.ladder h3 a:hover {
+    box-shadow: 0 1px 0 var(--colour-accent);
+}
+
+.ladder p {
+    margin-bottom: 22px;
+    color: var(--colour-text);
+    font-size: 1.03125rem;
+}
+
+/* The price stands at the foot of its step, whatever the length of the text above it. */
+.ladder .price {
+    margin-top: auto;
+    font-size: 1.1875rem;
+    text-align: left;
+}
+
+/* On a phone everything stands in one column: the steps of the example, the box under the
+   list, the choices, and the ladder from the step before down to the step after. */
+@media (max-width: 900px) {
+    .service {
+        font-size: 1.0625rem;
+    }
+
+    .walk {
+        grid-auto-flow: row;
+    }
+
+    .walk svg {
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .scope {
+        grid-template-columns: 1fr;
+        gap: 44px;
+    }
+
+    .either {
+        grid-auto-flow: row;
+    }
+
+    .scope-out {
+        padding: 24px 20px;
+    }
+
+    .ladder {
+        flex-direction: column;
+    }
+
+    .ladder .before,
+    .ladder .here {
+        margin-top: 0;
+    }
+
+    .ladder .before {
+        border-right: 1px solid var(--colour-line);
+        border-bottom: 0;
+    }
+
+    .ladder .after {
+        border-left: 1px solid var(--colour-line);
+        border-top: 0;
+    }
+}

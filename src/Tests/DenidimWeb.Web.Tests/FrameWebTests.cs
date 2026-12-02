@@ -39,7 +39,6 @@ namespace DenidimWeb.Web.Tests
             "/services/small-business-website",
             "/services/social-media-management",
             "/services/website-support",
-            "/services/website-with-booking-and-quotes",
             "/terms",
             "/web-design/surrey",
             "/websites-for/artists",

@@ -1,0 +1,83 @@
+/* The head of a page below the home page: the breadcrumbs, the small label, the main heading,
+   the opening lines, the price and the buttons. On a phone it is the whole first screen.
+
+   The opening lines ("lede") and the row of buttons ("cta") are the home page's too. Its first
+   screen is laid out in pages/home.css. */
+.lede {
+    max-width: 30em;
+    color: var(--colour-text);
+    font-size: 1.3125rem;
+    line-height: 1.5;
+}
+
+.lede strong {
+    color: var(--colour-ink);
+    font-weight: 600;
+}
+
+.cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.page-head {
+    padding: 40px 0 56px;
+}
+
+.page-head .tag {
+    margin-top: 28px;
+}
+
+.page-head h1 {
+    margin-top: 24px;
+}
+
+.page-head .lede {
+    max-width: 33em;
+    margin-top: 30px;
+}
+
+/* The price, between the opening lines and the buttons. It is for a phone: there the head is
+   the whole first screen, and the first screen has to say what the thing costs. On a wide
+   screen the strip of facts under the head is on the first screen too and starts with the
+   price, so this line would say it twice. */
+.page-price {
+    display: none;
+    margin-top: 22px;
+}
+
+.page-price .price {
+    font-size: 1.375rem;
+}
+
+@media (max-width: 900px) {
+    .lede {
+        font-size: 1.125rem;
+    }
+
+    .page-head {
+        padding: 28px 0 40px;
+    }
+
+    .page-head .tag {
+        margin-top: 22px;
+    }
+
+    .page-head h1 {
+        margin-top: 18px;
+    }
+
+    .page-head .lede {
+        margin-top: 22px;
+    }
+
+    .page-price {
+        display: block;
+    }
+
+    .page-head .cta {
+        margin-top: 24px;
+    }
+}
