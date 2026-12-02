@@ -176,13 +176,19 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   service with no lede has no page: its address answers "not found".
 - **A seeder adds the rows that are missing and never writes over a row.** It runs on every
   start of the site, and the rows are meant to be changed in the admin panel: a seeder that
-  wrote its own values again would undo those changes on the next deploy. The texts of a page
-  are added once, to a row whose page has none.
+  wrote its own values again would undo those changes on the next deploy. A row is added
+  whole: a service comes with the texts of its page and its place on the ladder.
 - **A seeder knows a row by a key no admin can change:** a page by its slug, an add-on and a
   level of support by its code (`AddOnCodes`, `SupportLevelCodes`). A name is not a key: a
   renamed row would come back under its first name. A row marked as deleted counts as there,
   so a row a seeder adds is never removed for good (`HardDelete` is not for it): gone from the
   table, it would come back on the next start.
+- **A row that is there is changed from code by a migration**, which finds it by its key and
+  updates it, with the new value written out in the migration and not read from the seeder.
+  The seeder's list carries the same value, for a new database, where the migration finds no
+  row. The first text of a new column reaches the rows that are there the same way. Such a
+  migration writes over what the field held, so once the site is live a text an admin can
+  change is changed in the admin panel, not from code.
 - **An enquiry holds a person's details.** It has no "deleted" mark: deleted means gone. Do not
   log what a visitor typed, and do not add a place that keeps it without saying so in the plan.
 
