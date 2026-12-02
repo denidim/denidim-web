@@ -60,6 +60,32 @@
         </section>
     }
 
+    @* A few jobs the service could be, side by side, each with about what it costs. For a
+       service that is a different job for every customer, in place of the one example above. *@
+    @if (this.Model.Examples.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>What it can be.</h2>
+                <p class="mono">Examples · about what each costs</p>
+            </header>
+
+            <ul class="cases">
+                @foreach (ServiceExampleViewModel example in this.Model.Examples)
+                {
+                    <li>
+                        <span class="mono">@example.Name</span>
+                        <p>@example.Text</p>
+                        @if (example.Price != null)
+                        {
+                            <span class="price">@example.Price</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
     @* What is in the price, with what is not in it in a box beside it. *@
     @if (this.Model.Included.Count > 0)
     {

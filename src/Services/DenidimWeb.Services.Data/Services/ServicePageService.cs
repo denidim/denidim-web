@@ -67,6 +67,7 @@ namespace DenidimWeb.Services.Data.Services
                 ExampleHeading = service.ExampleHeading,
                 ExampleName = service.ExampleName,
                 ExampleSteps = StepsOf(PriceMarks.Fill(service.ExampleSteps, prices)),
+                Examples = ExamplesOf(PriceMarks.Fill(service.Examples, prices)),
                 Included = PointsOf(PriceMarks.Fill(service.Included, prices), shown),
                 AddOns = service.AddOns.Select(AddOnOf).ToList(),
                 NotIncluded = PriceMarks.Fill(service.NotIncluded, prices),
@@ -130,9 +131,23 @@ namespace DenidimWeb.Services.Data.Services
                 .ToList();
         }
 
+        // "whose | what we build | about what it costs", an example to a line.
+        private static List<ServiceExampleViewModel> ExamplesOf(string text)
+        {
+            return PageLines.Of(text)
+                .Select(PageLines.Parts)
+                .Select(parts => new ServiceExampleViewModel
+                {
+                    Name = PageLines.Part(parts, 0),
+                    Text = PageLines.Part(parts, 1),
+                    Price = PageLines.Part(parts, 2),
+                })
+                .ToList();
+        }
+
         // "title | text", a point to a line. A third part is the slug of the service the point
-        // leads to. A line that starts with a label in square brackets is one of a few to choose
-        // from under the point above it.
+        // leads to. A line that starts with a label in square brackets is a part of the point
+        // above it, shown in a box of its own under that point.
         private static List<ServicePointViewModel> PointsOf(string text, List<ServiceRowViewModel> shown)
         {
             var points = new List<ServicePointViewModel>();

@@ -43,6 +43,7 @@ namespace DenidimWeb.Data.Seeding
                 service.ExampleHeading = page.ExampleHeading;
                 service.ExampleName = page.ExampleName;
                 service.ExampleSteps = Lines(page.ExampleSteps);
+                service.Examples = Lines(page.Examples);
                 service.Included = Lines(page.Included);
                 service.NotIncluded = page.NotIncluded;
                 service.LadderNote = page.LadderNote;
@@ -203,10 +204,11 @@ namespace DenidimWeb.Data.Seeding
             };
         }
 
-        // A list is kept as one text, a point to a line.
+        // A list is kept as one text, a point to a line. A block the page does not have stays
+        // empty.
         private static string Lines(string[] points)
         {
-            return string.Join("\n", points);
+            return points == null ? null : string.Join("\n", points);
         }
 
         private static Service Step(Dictionary<string, Service> services, string slug)
@@ -228,6 +230,8 @@ namespace DenidimWeb.Data.Seeding
             public string ExampleName { get; set; }
 
             public string[] ExampleSteps { get; set; }
+
+            public string[] Examples { get; set; }
 
             public string[] Included { get; set; }
 

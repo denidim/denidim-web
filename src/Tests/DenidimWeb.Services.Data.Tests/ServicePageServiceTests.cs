@@ -135,6 +135,29 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Empty(page.Included[3].Choices);
         }
 
+        // A service that is a different job every time shows a few jobs it could be. The sum
+        // of each is part of its line: without it the page would give a visitor no idea of
+        // the size of the bill.
+        [Fact]
+        public async Task TheExamplesAreReadAnExampleToALineEachWithItsSum()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service booking = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                booking.Examples = "A firm of four | One program in place of the spreadsheets. | {price} to " + Pound + "8,000\nA workshop | A board of the day's jobs.";
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal(new[] { "A firm of four", "A workshop" }, page.Examples.Select(x => x.Name));
+            Assert.Equal("One program in place of the spreadsheets.", page.Examples[0].Text);
+            Assert.Equal("from " + Pound + "2,500 to " + Pound + "8,000", page.Examples[0].Price);
+            Assert.Null(page.Examples[1].Price);
+        }
+
         // An add-on that is hidden is not sold, so the page must not offer it.
         [Fact]
         public async Task TheAddOnsAreTheOnesOfTheServiceThatAreShownEachWithItsPrice()
@@ -255,6 +278,7 @@ namespace DenidimWeb.Services.Data.Tests
             return new[] { page.MetaTitle, page.MetaDescription, page.Lede, page.NotIncluded, page.LadderNote, page.Call.Label }
                 .Concat(page.Facts.SelectMany(x => new[] { x.Label, x.Value, x.Note }))
                 .Concat(page.ExampleSteps.Select(x => x.Text))
+                .Concat(page.Examples.SelectMany(x => new[] { x.Name, x.Text, x.Price }))
                 .Concat(page.Included.SelectMany(x => new[] { x.Title, x.Text }))
                 .Concat(page.Included.SelectMany(x => x.Choices).SelectMany(x => new[] { x.Title, x.Text }));
         }
