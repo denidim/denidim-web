@@ -298,14 +298,14 @@ namespace DenidimWeb.Data.Seeding
                     ExampleSteps = new[]
                     {
                         "A plumber in Woking has a website but shows on the third page of Google for \"plumber Woking\".",
-                        "We do the heavy work in the first month and then keep improving it.",
-                        "Each month he sees how many times he showed on Google, how many people clicked and how many called.",
+                        "Together, we pick the exact searches his customers type into Google, like \"boiler repair Woking\". Then we make sure his site has a proper page for each one, either by fixing an existing page or building a new one.",
+                        "Every month he gets a clear update: where he ranked last month versus today, plus how many people clicked through and called. All numbers come straight from Google.",
                     },
                     Included = new[]
                     {
                         "One town and the towns next to it | With no set-up fee.",
                         "The work, month by month | Everything heavy is done in the first month.",
-                        "[Month 1] The heavy work | An audit, fixed titles and descriptions, a tidy Google profile, up to 10 new pages published at once and submitted to Google, and 20 keywords that we track.",
+                        "[Month 1] The heavy work | An audit, fixed titles and descriptions, a tidy Google profile, up to 10 new pages published at once and submitted to Google, and up to 20 target searches we pick together and track each month.",
                         "[Months 2 to 6] Steady work | One post a week on the Google profile, more work on the pages that are close to the first page, and a report every month.",
                         "A contract for six months | If you stop earlier, the rest up to the sixth month is due. Everything heavy is done in the first month, so the contract is what pays for it.",
                         "No promise of a position | Nobody can honestly promise one, and we say so.",
