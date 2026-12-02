@@ -235,6 +235,52 @@ namespace DenidimWeb.Data.Migrations
                     b.ToTable("Enquiries");
                 });
 
+            modelBuilder.Entity("DenidimWeb.Data.Models.Faq", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("Faqs");
+                });
+
             modelBuilder.Entity("DenidimWeb.Data.Models.Place", b =>
                 {
                     b.Property<int>("Id")
@@ -733,6 +779,15 @@ namespace DenidimWeb.Data.Migrations
                     b.ToTable("ServiceAddOns");
                 });
 
+            modelBuilder.Entity("DenidimWeb.Data.Models.Faq", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.Service", "Service")
+                        .WithMany("Faqs")
+                        .HasForeignKey("ServiceId");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProject", b =>
                 {
                     b.HasOne("DenidimWeb.Data.Models.Place", "Place")
@@ -897,6 +952,8 @@ namespace DenidimWeb.Data.Migrations
 
             modelBuilder.Entity("DenidimWeb.Data.Models.Service", b =>
                 {
+                    b.Navigation("Faqs");
+
                     b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
