@@ -94,7 +94,7 @@ namespace DenidimWeb.Services.Data.Tests
 
             using (ApplicationDbContext context = this.database.NewContext())
             {
-                Service website = await context.Services.SingleAsync(x => x.Slug == ServicesSeeder.Website);
+                Service website = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
                 website.Price = 850;
                 website.MetaTitle = "A new title";
                 await context.SaveChangesAsync();
@@ -103,7 +103,7 @@ namespace DenidimWeb.Services.Data.Tests
             await this.SeedAsync();
 
             using ApplicationDbContext after = this.database.NewContext();
-            Service kept = await after.Services.SingleAsync(x => x.Slug == ServicesSeeder.Website);
+            Service kept = await after.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
 
             Assert.Equal(850m, kept.Price);
             Assert.Equal("A new title", kept.MetaTitle);

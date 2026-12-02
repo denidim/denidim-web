@@ -21,11 +21,6 @@ namespace DenidimWeb.Data.Seeding
     // services).
     internal class ServicesSeeder : ISeeder
     {
-        // The services the add-ons are tied to (AddOnsSeeder).
-        internal const string Website = ServiceSlugs.Website;
-        internal const string WebsiteWithBooking = ServiceSlugs.WebsiteWithBooking;
-        internal const string OnlineShop = ServiceSlugs.OnlineShop;
-
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             // A deleted service counts as there. Its address is still taken, and a service that
@@ -50,7 +45,7 @@ namespace DenidimWeb.Data.Seeding
             {
                 new Service
                 {
-                    Slug = Website,
+                    Slug = ServiceSlugs.Website,
                     Name = "Website for a small firm",
                     MetaTitle = "Small Business Website {price}, Pay Once and Own It",
                     MetaDescription = "A custom website of up to 6 pages for a small UK firm, {price}. We write the texts, it works on a phone, and the code, domain and content are yours.",
@@ -64,7 +59,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = WebsiteWithBooking,
+                    Slug = ServiceSlugs.WebsiteWithBooking,
                     Name = "Website with booking and quotes",
                     MetaTitle = "Website with Online Booking and a Quote Calculator {price}",
                     MetaDescription = "A website where your customers book a free hour or get a price online, {price}. Up to 15 pages, and a panel where you see every booking.",
@@ -78,7 +73,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = OnlineShop,
+                    Slug = ServiceSlugs.OnlineShop,
                     Name = "Online shop",
                     MetaTitle = "Online Shop for a Small Business {price}",
                     MetaDescription = "An online shop with a catalogue, a basket and card payment, {price}. We enter your first 20 products and you run the rest from your own panel.",

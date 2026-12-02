@@ -80,6 +80,50 @@ namespace DenidimWeb.Services.Data.Tests
             }
         }
 
+        // A level with no code could never be told from a missing one, and two with one code
+        // would stop the site from starting on the unique index.
+        [Fact]
+        public void EveryLevelOfTheListHasACodeOfItsOwn()
+        {
+            Dictionary<string, Service> services = ServicesSeeder.All().ToDictionary(x => x.Slug);
+            List<string> codes = SupportLevelsSeeder.All(services).Select(x => x.Code).ToList();
+
+            Assert.All(codes, x => Assert.False(string.IsNullOrEmpty(x)));
+            Assert.Equal(codes.Count, codes.Distinct(StringComparer.Ordinal).Count());
+        }
+
+        // A database seeded before a level was put in the list: the new level has to arrive,
+        // and the ones there must not arrive twice.
+        [Fact]
+        public async Task ADatabaseThatLacksOneLevelGetsThatOneAndNothingElse()
+        {
+            await this.SeedAsync();
+
+            // The row goes with its ties to the services, as if it had never been added.
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                SupportLevel before = await context.SupportLevels
+                    .Include(x => x.Services)
+                    .SingleAsync(x => x.Code == SupportLevelCodes.BookingOrShop);
+                before.Services.Clear();
+                context.SupportLevels.Remove(before);
+                await context.SaveChangesAsync();
+            }
+
+            await this.SeedAsync();
+
+            using ApplicationDbContext after = this.database.NewContext();
+            SupportLevel bookingOrShop = await after.SupportLevels
+                .Include(x => x.Services)
+                .SingleAsync(x => x.Code == SupportLevelCodes.BookingOrShop);
+
+            Assert.Equal(3, await after.SupportLevels.CountAsync());
+            Assert.Equal(20, bookingOrShop.DisplayOrder);
+            Assert.Equal(
+                new[] { ServiceSlugs.OnlineShop, ServiceSlugs.WebsiteWithBooking },
+                bookingOrShop.Services.Select(x => x.Slug).OrderBy(x => x, StringComparer.Ordinal));
+        }
+
         // The seeder runs on every start of the site. A level renamed in the admin panel must
         // not come back under its first name beside the renamed one.
         [Fact]
@@ -89,7 +133,7 @@ namespace DenidimWeb.Services.Data.Tests
 
             using (ApplicationDbContext context = this.database.NewContext())
             {
-                SupportLevel small = await context.SupportLevels.SingleAsync(x => x.Name == "A small website");
+                SupportLevel small = await context.SupportLevels.SingleAsync(x => x.Code == SupportLevelCodes.SmallWebsite);
                 small.Name = "A website of up to 6 pages";
                 await context.SaveChangesAsync();
             }
@@ -100,6 +144,42 @@ namespace DenidimWeb.Services.Data.Tests
 
             Assert.Equal(3, await after.SupportLevels.CountAsync());
             Assert.False(await after.SupportLevels.AnyAsync(x => x.Name == "A small website"));
+        }
+
+        // A level taken off sale in the admin panel stays in the table with a mark. The next
+        // start must not put it back on sale.
+        [Fact]
+        public async Task ADeletedLevelIsNotBroughtBackByTheNextStart()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                SupportLevel custom = await context.SupportLevels.SingleAsync(x => x.Code == SupportLevelCodes.CustomSystem);
+                custom.IsDeleted = true;
+                custom.DeletedOn = DateTime.UtcNow;
+                await context.SaveChangesAsync();
+            }
+
+            await this.SeedAsync();
+
+            using ApplicationDbContext after = this.database.NewContext();
+
+            Assert.Equal(2, await after.SupportLevels.CountAsync());
+            Assert.Equal(3, await after.SupportLevels.IgnoreQueryFilters().CountAsync());
+        }
+
+        // The seeder runs on every start of the site, so a start that finds the list complete
+        // must add nothing.
+        [Fact]
+        public async Task ASecondStartAddsNothing()
+        {
+            await this.SeedAsync();
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+
+            Assert.Equal(3, await context.SupportLevels.IgnoreQueryFilters().CountAsync());
         }
 
         // One start of the site: the services first, saved, then the levels that point at them.

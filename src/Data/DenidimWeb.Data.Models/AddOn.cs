@@ -15,6 +15,11 @@ namespace DenidimWeb.Data.Models
             this.Services = new HashSet<Service>();
         }
 
+        // The name the code knows the add-on by (AddOnCodes). Unique. An add-on made in the
+        // admin panel has none.
+        [MaxLength(40)]
+        public string Code { get; set; }
+
         [Required]
         [MaxLength(150)]
         public string Name { get; set; }

@@ -8,6 +8,9 @@ namespace DenidimWeb.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<SupportLevel> builder)
         {
+            // As for the add-ons (AddOnConfiguration).
+            builder.HasIndex(e => e.Code).IsUnique();
+
             // Pounds and pence.
             builder.Property(e => e.Price).HasPrecision(10, 2);
         }

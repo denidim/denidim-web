@@ -15,6 +15,11 @@ namespace DenidimWeb.Data.Models
             this.Services = new HashSet<Service>();
         }
 
+        // The name the code knows the level by (SupportLevelCodes). Unique. A level made in the
+        // admin panel has none.
+        [MaxLength(40)]
+        public string Code { get; set; }
+
         // What the level is for, as in "A small website".
         [Required]
         [MaxLength(100)]
