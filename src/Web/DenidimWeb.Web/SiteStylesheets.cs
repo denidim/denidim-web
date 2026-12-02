@@ -21,6 +21,7 @@ namespace DenidimWeb.Web
         public static readonly string[] SourceFiles =
         {
             "/css/base/variables.css",
+            "/css/base/fonts.css",
             "/css/base/base.css",
 
             "/css/components/environment-strip.css",

@@ -29,6 +29,11 @@
     {
         <meta property="og:url" content="@this.ViewData["Canonical"]" />
     }
+    @* The font of the headlines is asked for at once, not when the stylesheet has been read
+       and finds a use for it: the first screen of a page is mostly headline. "crossorigin" is
+       how a browser asks for any font, its own site's too; without it this copy goes unused
+       and the font is fetched twice. The address is the one fonts.css names, to the letter. *@
+    <link rel="preload" href="~/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/css/site.min.css" />
 </head>
 <body class="@this.ViewData["BodyClass"]">

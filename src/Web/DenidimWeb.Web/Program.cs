@@ -138,7 +138,17 @@ namespace DenidimWeb.Web
             // browser keeps a stale copy.
             services.AddWebOptimizer(pipeline =>
             {
-                pipeline.AddCssBundle(SiteStylesheets.BundleRoute, SiteStylesheets.SourceFiles);
+                // The steps of the package's own AddCssBundle, written out so that one can be
+                // left out: stamping the addresses inside the stylesheets with a version. The
+                // only files they name are the fonts, and the layout asks for the headline font
+                // early under the address fonts.css gives it. Stamped here, the two addresses
+                // differ and the browser fetches the font twice.
+                pipeline.AddBundle(SiteStylesheets.BundleRoute, "text/css; charset=UTF-8", SiteStylesheets.SourceFiles)
+                    .EnforceFileExtensions(".css")
+                    .AdjustRelativePaths()
+                    .Concatenate()
+                    .AddResponseHeader("X-Content-Type-Options", "nosniff")
+                    .MinifyCss();
             });
 
             // Set here, not left to the package's defaults, so what each environment does is
@@ -271,10 +281,12 @@ namespace DenidimWeb.Web
                 // one; "no-cache" makes them re-check every time (a cheap 304 when unchanged).
                 // A file asked for with "?v=" (asp-append-version) is the other way round: that
                 // value is a hash of the file, so a changed file has a new address, and a browser
-                // may keep this one for a year.
+                // may keep this one for a year. A font is kept as long: its file name carries
+                // the font's version, so a newer font is a new file and never replaces this one.
                 OnPrepareResponse = context =>
                 {
-                    if (context.Context.Request.Query.ContainsKey("v"))
+                    if (context.Context.Request.Query.ContainsKey("v")
+                        || context.Context.Request.Path.StartsWithSegments("/fonts"))
                     {
                         context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
                     }
