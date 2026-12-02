@@ -1,0 +1,19 @@
+@model IReadOnlyList<BreadcrumbViewModel>
+@* The breadcrumbs: the trail of links above a page, from the home page down to the page itself
+   (css/components/breadcrumbs.css). The last step is the page the visitor is on, so it is
+   named and is not a link. The trail of each kind of page is in SiteBreadcrumbs. *@
+<nav class="crumbs mono" aria-label="Breadcrumb">
+    <ol>
+        @foreach (BreadcrumbViewModel crumb in this.Model)
+        {
+            @if (crumb.Address != null)
+            {
+                <li><a href="@crumb.Address">@crumb.Name</a></li>
+            }
+            else
+            {
+                <li aria-current="page">@crumb.Name</li>
+            }
+        }
+    </ol>
+</nav>

@@ -1,0 +1,23 @@
+/* The breadcrumbs: a trail of small links above a page, from the home page down to the page
+   itself (_Breadcrumbs.cshtml). A slash stands between two steps. The last step is the page the
+   visitor is on: a little brighter, and not a link. */
+.crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    color: var(--colour-text-muted);
+}
+
+.crumbs li + li::before {
+    content: "/";
+    margin-right: 10px;
+    color: var(--colour-line);
+}
+
+.crumbs a:hover {
+    color: var(--colour-ink);
+}
+
+.crumbs [aria-current] {
+    color: var(--colour-text);
+}

@@ -5,9 +5,14 @@ namespace DenidimWeb.Web
     // the same way and an address cannot be spelt two ways in two views.
     public static class SiteAddresses
     {
+        public const string Home = "/";
+
+        // The list of all the services, and what the address of each service starts with.
+        public const string Services = "/services";
+
         public static string Service(string slug)
         {
-            return "/services/" + slug;
+            return Services + "/" + slug;
         }
     }
 }

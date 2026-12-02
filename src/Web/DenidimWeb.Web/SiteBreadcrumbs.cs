@@ -1,0 +1,26 @@
+namespace DenidimWeb.Web
+{
+    using System.Collections.Generic;
+
+    using DenidimWeb.Web.ViewModels;
+
+    // The breadcrumbs of each kind of page: the trail from the home page down to the page
+    // itself (_Breadcrumbs.cshtml). Every page below the home page carries one. For a visitor it
+    // is the way back up, and for a search engine it says what the page is a part of.
+    //
+    // The trails are written here and not in the views, so two pages of one kind cannot name
+    // the steps above them in two ways.
+    public static class SiteBreadcrumbs
+    {
+        // Home, the list of services, then the service itself.
+        public static IReadOnlyList<BreadcrumbViewModel> ForService(string name)
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Services", Address = SiteAddresses.Services },
+                new BreadcrumbViewModel { Name = name },
+            };
+        }
+    }
+}
