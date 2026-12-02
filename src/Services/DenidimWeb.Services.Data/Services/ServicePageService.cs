@@ -7,6 +7,7 @@ namespace DenidimWeb.Services.Data.Services
 
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Pricing;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Services;
 
@@ -19,17 +20,17 @@ namespace DenidimWeb.Services.Data.Services
     public class ServicePageService : IServicePageService
     {
         private readonly IServicesService services;
+        private readonly IPriceListService priceList;
         private readonly IDeletableEntityRepository<Service> rows;
-        private readonly IDeletableEntityRepository<SupportLevel> supportLevels;
 
         public ServicePageService(
             IServicesService services,
-            IDeletableEntityRepository<Service> rows,
-            IDeletableEntityRepository<SupportLevel> supportLevels)
+            IPriceListService priceList,
+            IDeletableEntityRepository<Service> rows)
         {
             this.services = services;
+            this.priceList = priceList;
             this.rows = rows;
-            this.supportLevels = supportLevels;
         }
 
         public async Task<ServicePageViewModel> GetAsync(string slug)
@@ -250,28 +251,14 @@ namespace DenidimWeb.Services.Data.Services
         // The levels of the monthly support are rows of their own, with their own prices, and
         // the page of that one service lists them. No other service's page does: it names the
         // price of its own level in a sentence.
-        private async Task<List<SupportLevelViewModel>> SupportLevelsOfAsync(Service service)
+        private async Task<IReadOnlyList<SupportLevelViewModel>> SupportLevelsOfAsync(Service service)
         {
             if (service.Slug != ServiceSlugs.Support)
             {
                 return new List<SupportLevelViewModel>();
             }
 
-            List<SupportLevel> levels = await this.supportLevels
-                .AllAsNoTracking()
-                .OrderBy(x => x.DisplayOrder)
-                .ThenBy(x => x.Id)
-                .ToListAsync();
-
-            return levels
-                .Select(x => new SupportLevelViewModel
-                {
-                    Name = x.Name,
-                    Includes = string.IsNullOrEmpty(x.Includes) ? null : x.Includes,
-                    Price = PriceText.Of(x.Price, x.IsPriceFrom),
-                    PricePeriod = PriceText.AMonth,
-                })
-                .ToList();
+            return await this.priceList.GetSupportLevelsAsync();
         }
     }
 }

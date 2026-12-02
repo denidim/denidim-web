@@ -9,6 +9,7 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Pricing;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels.Services;
 
@@ -349,10 +350,9 @@ namespace DenidimWeb.Services.Data.Tests
             using ApplicationDbContext context = this.database.NewContext();
 
             var rows = new EfDeletableEntityRepository<Service>(context);
+            var priceList = new PriceListService(new EfDeletableEntityRepository<SupportLevel>(context));
 
-            var levels = new EfDeletableEntityRepository<SupportLevel>(context);
-
-            return await new ServicePageService(new ServicesService(rows), rows, levels).GetAsync(slug);
+            return await new ServicePageService(new ServicesService(rows), priceList, rows).GetAsync(slug);
         }
 
         // One start of the site: each seeder runs and what it added is saved, in the order the
