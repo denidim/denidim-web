@@ -65,8 +65,8 @@ namespace DenidimWeb.Web.Tests
             HttpClient client = this.server.CreateClient();
 
             var html = await client.GetStringAsync("/");
-            var bar = Part(html, "header");
-            var foot = Part(html, "footer");
+            var bar = PageParts.Of(html, "header");
+            var foot = PageParts.Of(html, "footer");
 
             foreach (var page in new[] { "/work", "/services", "/pricing", "/about" })
             {
@@ -87,7 +87,7 @@ namespace DenidimWeb.Web.Tests
         {
             HttpClient client = this.server.CreateClient();
 
-            var bar = Part(await client.GetStringAsync("/"), "header");
+            var bar = PageParts.Of(await client.GetStringAsync("/"), "header");
 
             Assert.Contains("id=\"site-menu\"", bar);
             Assert.Contains("aria-controls=\"site-menu\"", bar);
@@ -101,7 +101,7 @@ namespace DenidimWeb.Web.Tests
 
             var html = await client.GetStringAsync("/");
             List<string> linked = Regex
-                .Matches(Part(html, "header") + Part(html, "footer"), "href=\"(/[^\"]*)\"")
+                .Matches(PageParts.Of(html, "header") + PageParts.Of(html, "footer"), "href=\"(/[^\"]*)\"")
                 .Select(match => match.Groups[1].Value)
                 .Distinct()
                 .OrderBy(address => address, System.StringComparer.Ordinal)
@@ -122,16 +122,6 @@ namespace DenidimWeb.Web.Tests
             }
 
             Assert.Equal(NotBuiltYet, missing);
-        }
-
-        // The piece of a page between the opening and the closing tag of the first such element,
-        // read as a browser reads it: the page writes the "+" of a phone number as a code.
-        private static string Part(string html, string element)
-        {
-            Match part = Regex.Match(html, "<" + element + "[ >].*?</" + element + ">", RegexOptions.Singleline);
-            Assert.True(part.Success, "The page has no <" + element + ">.");
-
-            return WebUtility.HtmlDecode(part.Value);
         }
     }
 }

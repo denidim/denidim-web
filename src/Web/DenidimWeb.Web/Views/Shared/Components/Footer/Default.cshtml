@@ -1,8 +1,10 @@
-@* The foot of every page (css/components/footer.css): who we are in one line, then every
-   page a visitor or a search engine may want, in four lists, then the legal line.
+@model FooterViewModel
+@* The foot of every page (css/components/footer.css), drawn by FooterViewComponent: who we are
+   in one line, then every page a visitor or a search engine may want, in four lists, then the
+   legal line.
 
-   The lists of services and of kinds of business are written out here. They follow the search
-   plan's list of pages, and they move to the database with the pages themselves. *@
+   The list of services comes from the database. The list of kinds of business is still written
+   out here: it moves to the database when those pages are built and have rows there. *@
 <footer class="foot">
     <div class="foot-cols">
         <div class="foot-lead">
@@ -13,14 +15,10 @@
         <nav aria-labelledby="foot-services">
             <h2 class="mono" id="foot-services">Services</h2>
             <ul>
-                <li><a href="/services/small-business-website">Website for a small firm</a></li>
-                <li><a href="/services/website-with-booking-and-quotes">Website with booking and quotes</a></li>
-                <li><a href="/services/online-shop">Online shop</a></li>
-                <li><a href="/services/bespoke-booking-system">Custom system</a></li>
-                <li><a href="/services/google-business-profile-setup">Business online</a></li>
-                <li><a href="/services/website-support">Monthly support</a></li>
-                <li><a href="/services/local-seo">Local SEO</a></li>
-                <li><a href="/services/social-media-management">Social media</a></li>
+                @foreach (PageLinkViewModel service in this.Model.Services)
+                {
+                    <li><a href="@SiteAddresses.Service(service.Slug)">@service.Name</a></li>
+                }
                 <li class="foot-more"><a href="/pricing">All prices</a></li>
             </ul>
         </nav>

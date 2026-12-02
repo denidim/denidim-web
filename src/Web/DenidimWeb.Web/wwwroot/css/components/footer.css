@@ -1,4 +1,4 @@
-/* The foot of every page (_Footer.cshtml): the mark with one line and the button, four lists
+/* The foot of every page (Components/Footer/Default.cshtml): the mark with one line and the button, four lists
    of links, and the legal line under them. */
 .foot {
     margin-top: 120px;
