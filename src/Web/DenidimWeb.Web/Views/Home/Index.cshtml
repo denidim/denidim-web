@@ -30,13 +30,8 @@
     </div>
 </section>
 
-@* Four facts in one strip (css/components/title-block.css). *@
-<ul class="block">
-    <li><span class="mono">Price</span><strong>Fixed, in writing</strong><p>Agreed before any work starts.</p></li>
-    <li><span class="mono">Payment</span><strong>50/50 or 3 × @this.Model.Prices.WebsiteInThree</strong><p>For a @this.Model.Prices.Website website. Bigger jobs in stages.</p></li>
-    <li><span class="mono">Ownership</span><strong>100% yours</strong><p>Code, domain and content, once paid.</p></li>
-    <li><span class="mono">Support</span><strong>2 months included</strong><p>Then from @this.Model.Prices.Support a month.</p></li>
-</ul>
+@* Four facts in one strip (_Terms.cshtml). *@
+<partial name="_Terms" model="this.Model.Prices" />
 
 <section class="part" id="services">
     <header class="head">
