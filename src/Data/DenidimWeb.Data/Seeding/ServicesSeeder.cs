@@ -8,13 +8,16 @@ namespace DenidimWeb.Data.Seeding
     using DenidimWeb.Data.Models;
 
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Storage;
 
     // The eight services the business sells, in the order they are sold in: first what is
     // built, each a step up from the one before, then what is done every month.
     //
-    // A service is added only when no service has its slug yet. One that is there is left as it
-    // is: once the site is live its texts and its price are changed in the admin panel, and a
-    // start of the site must not put the first ones back.
+    // A service is known by its slug, and added only when no service has its slug yet. It is
+    // added whole: with the texts of its page and its place on the ladder (ServicePages). One
+    // that is there is left as it is: once the site is live its texts and its price are changed
+    // in the admin panel, and a start of the site must not put the first ones back. A change
+    // from code to a service that is there is made by a migration.
     //
     // A title and a description name the service's price by the mark {price}, never as a
     // number: the page writes there the price the service has that day (PriceMarks in the
@@ -30,11 +33,61 @@ namespace DenidimWeb.Data.Seeding
                 .Select(x => x.Slug)
                 .ToListAsync();
 
-            foreach (Service service in All())
+            List<Service> added = Missing(taken);
+            if (added.Count == 0)
             {
-                if (!taken.Contains(service.Slug))
+                return;
+            }
+
+            // The ladder has a loop: the website leads to the website with booking, which stands
+            // on the website. EF cannot insert two rows that point at each other in one save, so
+            // the services are saved first and their steps after. The two saves are one
+            // transaction, so that a start stopped between them leaves no service without its
+            // steps.
+            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync();
+
+            dbContext.Services.AddRange(added);
+            await dbContext.SaveChangesAsync();
+
+            // A deleted service is read too: a new one may still name it as its step.
+            Dictionary<string, Service> services = await dbContext.Services
+                .IgnoreQueryFilters()
+                .ToDictionaryAsync(x => x.Slug);
+
+            WriteSteps(added, services);
+            await dbContext.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+        }
+
+        // The services of the list whose slug is not taken, each with the texts of its page.
+        internal static List<Service> Missing(ICollection<string> taken)
+        {
+            Dictionary<string, ServicePages.ServicePage> pages = ServicePages.All().ToDictionary(x => x.Slug);
+
+            List<Service> missing = All().Where(x => !taken.Contains(x.Slug)).ToList();
+            foreach (Service service in missing)
+            {
+                if (pages.TryGetValue(service.Slug, out ServicePages.ServicePage page))
                 {
-                    await dbContext.Services.AddAsync(service);
+                    page.WriteTextsTo(service);
+                }
+            }
+
+            return missing;
+        }
+
+        // Ties each service just added to its neighbours on the ladder. Only those: the steps
+        // of a service that was there are its own, and may have been changed on purpose.
+        internal static void WriteSteps(IEnumerable<Service> added, IReadOnlyDictionary<string, Service> services)
+        {
+            Dictionary<string, ServicePages.ServicePage> pages = ServicePages.All().ToDictionary(x => x.Slug);
+
+            foreach (Service service in added)
+            {
+                if (pages.TryGetValue(service.Slug, out ServicePages.ServicePage page))
+                {
+                    page.WriteStepsTo(service, services);
                 }
             }
         }

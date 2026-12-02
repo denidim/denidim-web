@@ -6,6 +6,7 @@ namespace DenidimWeb.Services.Data.Tests
 
     using Microsoft.Data.Sqlite;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Diagnostics;
 
     // A private database for one test class: Sqlite in memory, with the tables built from the
     // model. Sqlite and not the EF InMemory provider, because these tests are about what a real
@@ -27,10 +28,12 @@ namespace DenidimWeb.Services.Data.Tests
             context.Database.EnsureCreated();
         }
 
-        public ApplicationDbContext NewContext()
+        // An interceptor lets a test step into a save, for example to make one fail.
+        public ApplicationDbContext NewContext(params IInterceptor[] interceptors)
         {
             DbContextOptions<ApplicationDbContext> options = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseSqlite(this.connection)
+                .AddInterceptors(interceptors)
                 .Options;
 
             return new ApplicationDbContext(options);

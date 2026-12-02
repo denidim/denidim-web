@@ -1,25 +1,16 @@
 namespace DenidimWeb.Data.Seeding
 {
-    using System;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     using DenidimWeb.Data.Models;
 
-    using Microsoft.EntityFrameworkCore;
-
-    // The texts of the services' own pages, and each service's place on the ladder. Runs after
-    // ServicesSeeder.
-    //
-    // A page's texts are added once, to a service whose page has none. A service that has a
-    // lede is left as it is, whatever its other blocks hold: from then on its texts are changed
-    // in the admin panel, and a block emptied there on purpose must not be filled again by the
-    // next start of the site.
+    // The texts of the services' own pages, and each service's place on the ladder. They are
+    // not a seeder of their own: ServicesSeeder adds a service together with its page.
     //
     // A text names one of our prices by its mark, such as {price}, never as a number (PriceMarks
     // in the services). A price with a pound sign in these texts is somebody else's: what the
     // firm in the example charges, or what a domain costs.
-    internal class ServicePagesSeeder : ISeeder
+    internal static class ServicePages
     {
         // The heading above an example that follows a customer of the firm through its site.
         private const string CustomerUsesIt = "How your customer uses it.";
@@ -27,35 +18,6 @@ namespace DenidimWeb.Data.Seeding
         // The heading above an example that follows the owner of the firm, for a service
         // that is done for the owner every month.
         private const string WorksForYou = "How it works for you.";
-
-        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
-        {
-            // A deleted service is read too: another service may still name it as its step.
-            Dictionary<string, Service> services = await dbContext.Services
-                .IgnoreQueryFilters()
-                .ToDictionaryAsync(x => x.Slug);
-
-            foreach (ServicePage page in All())
-            {
-                if (!services.TryGetValue(page.Slug, out Service service) || !string.IsNullOrEmpty(service.Lede))
-                {
-                    continue;
-                }
-
-                service.Lede = page.Lede;
-                service.Facts = Lines(page.Facts);
-                service.ExampleHeading = page.ExampleHeading;
-                service.ExampleName = page.ExampleName;
-                service.ExampleSteps = Lines(page.ExampleSteps);
-                service.Examples = Lines(page.Examples);
-                service.Process = Lines(page.Process);
-                service.Included = Lines(page.Included);
-                service.NotIncluded = page.NotIncluded;
-                service.LadderNote = page.LadderNote;
-                service.StepBefore = Step(services, page.StepBefore);
-                service.StepAfter = Step(services, page.StepAfter);
-            }
-        }
 
         internal static IReadOnlyList<ServicePage> All()
         {
@@ -343,18 +305,6 @@ namespace DenidimWeb.Data.Seeding
             };
         }
 
-        // A list is kept as one text, a point to a line. A block the page does not have stays
-        // empty.
-        private static string Lines(string[] points)
-        {
-            return points == null ? null : string.Join("\n", points);
-        }
-
-        private static Service Step(Dictionary<string, Service> services, string slug)
-        {
-            return slug != null && services.TryGetValue(slug, out Service step) ? step : null;
-        }
-
         // The texts of one service's page, as this file holds them.
         internal sealed class ServicePage
         {
@@ -384,6 +334,40 @@ namespace DenidimWeb.Data.Seeding
             public string StepBefore { get; set; }
 
             public string StepAfter { get; set; }
+
+            // Puts the texts into the service's blocks, one column each.
+            public void WriteTextsTo(Service service)
+            {
+                service.Lede = this.Lede;
+                service.Facts = Lines(this.Facts);
+                service.ExampleHeading = this.ExampleHeading;
+                service.ExampleName = this.ExampleName;
+                service.ExampleSteps = Lines(this.ExampleSteps);
+                service.Examples = Lines(this.Examples);
+                service.Process = Lines(this.Process);
+                service.Included = Lines(this.Included);
+                service.NotIncluded = this.NotIncluded;
+                service.LadderNote = this.LadderNote;
+            }
+
+            // Ties the service to its two neighbours, found among the services by their slugs.
+            public void WriteStepsTo(Service service, IReadOnlyDictionary<string, Service> services)
+            {
+                service.StepBefore = Step(services, this.StepBefore);
+                service.StepAfter = Step(services, this.StepAfter);
+            }
+
+            // A list is kept as one text, a point to a line. A block the page does not have
+            // stays empty.
+            private static string Lines(string[] points)
+            {
+                return points == null ? null : string.Join("\n", points);
+            }
+
+            private static Service Step(IReadOnlyDictionary<string, Service> services, string slug)
+            {
+                return slug != null && services.TryGetValue(slug, out Service step) ? step : null;
+            }
         }
     }
 }

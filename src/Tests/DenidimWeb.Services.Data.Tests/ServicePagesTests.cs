@@ -4,6 +4,7 @@ namespace DenidimWeb.Services.Data.Tests
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
+    using System.Threading;
     using System.Threading.Tasks;
 
     using DenidimWeb.Data;
@@ -11,10 +12,13 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Seeding;
 
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Diagnostics;
 
     using Xunit;
 
-    public sealed class ServicePagesSeederTests : IDisposable
+    // The texts of the services' pages, which arrive together with the services
+    // (ServicesSeeder).
+    public sealed class ServicePagesTests : IDisposable
     {
         private readonly TestDatabase database = new TestDatabase();
 
@@ -23,10 +27,10 @@ namespace DenidimWeb.Services.Data.Tests
             this.database.Dispose();
         }
 
-        // The services are there before their pages' texts are: on a database that already has
-        // the eight services, the texts still have to arrive.
+        // A service with no lede has no page: one added without its texts would answer "not
+        // found" at its address.
         [Fact]
-        public async Task AServiceWithNoPageYetGetsItsTextsAndItsPlaceOnTheLadder()
+        public async Task ANewServiceArrivesWithItsTextsAndItsPlaceOnTheLadder()
         {
             await this.SeedAsync();
 
@@ -96,7 +100,7 @@ namespace DenidimWeb.Services.Data.Tests
                 PriceMarks.Price, PriceMarks.Support, PriceMarks.Before, PriceMarks.MoveUp, PriceMarks.Description, PriceMarks.Hour,
             };
 
-            foreach (ServicePagesSeeder.ServicePage page in ServicePagesSeeder.All())
+            foreach (ServicePages.ServicePage page in ServicePages.All())
             {
                 // A block the page does not have is left out of the texts.
                 IEnumerable<string> texts = new[] { page.Lede, page.NotIncluded, page.LadderNote }
@@ -113,7 +117,7 @@ namespace DenidimWeb.Services.Data.Tests
             }
         }
 
-        // The seeder runs on every start of the site. Without this a deploy would put the first
+        // The seeding runs on every start of the site. Without this a deploy would put the first
         // texts back over what was changed in the admin panel, and fill again a block that was
         // emptied there on purpose.
         [Fact]
@@ -140,16 +144,84 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Null(kept.StepAfterId);
         }
 
-        // One start of the site: the services first, saved, then the texts of their pages.
+        // The lede will be a field of the admin panel. Emptied there on purpose, it must stay
+        // empty, and the next start must not take the empty lede for a page with no texts and
+        // write the first ones over every other block.
+        [Fact]
+        public async Task AServiceWhoseLedeWasEmptiedKeepsItEmptyAndItsOtherBlocksAsTheyAre()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service booking = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                booking.Lede = null;
+                booking.Facts = "Price | {price} | A fact changed in the admin panel.";
+                await context.SaveChangesAsync();
+            }
+
+            await this.SeedAsync();
+
+            using ApplicationDbContext after = this.database.NewContext();
+            Service kept = await after.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Null(kept.Lede);
+            Assert.Equal("Price | {price} | A fact changed in the admin panel.", kept.Facts);
+        }
+
+        // The services are saved first and their steps after. A start stopped between the two
+        // saves must leave nothing behind: a service saved without its steps would never get
+        // them, because the next start finds it there and leaves it alone.
+        [Fact]
+        public async Task AStartStoppedBetweenTheTwoSavesLeavesNoServiceBehind()
+        {
+            using (ApplicationDbContext context = this.database.NewContext(new SecondSaveFails()))
+            {
+                await Assert.ThrowsAsync<InvalidOperationException>(() => new ServicesSeeder().SeedAsync(context, null));
+            }
+
+            using ApplicationDbContext after = this.database.NewContext();
+
+            Assert.Equal(0, await after.Services.IgnoreQueryFilters().CountAsync());
+        }
+
+        // One start of the site: the services, which bring the texts of their pages.
         private async Task SeedAsync()
         {
             using ApplicationDbContext context = this.database.NewContext();
 
             await new ServicesSeeder().SeedAsync(context, null);
             await context.SaveChangesAsync();
+        }
 
-            await new ServicePagesSeeder().SeedAsync(context, null);
-            await context.SaveChangesAsync();
+        // Stops the second save it sees, as a start of the site stopped halfway would be.
+        private sealed class SecondSaveFails : SaveChangesInterceptor
+        {
+            private int saves;
+
+            public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+            {
+                this.Count();
+                return base.SavingChanges(eventData, result);
+            }
+
+            public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+                DbContextEventData eventData,
+                InterceptionResult<int> result,
+                CancellationToken cancellationToken = default)
+            {
+                this.Count();
+                return base.SavingChangesAsync(eventData, result, cancellationToken);
+            }
+
+            private void Count()
+            {
+                this.saves++;
+                if (this.saves == 2)
+                {
+                    throw new InvalidOperationException("The start stopped between the two saves.");
+                }
+            }
         }
     }
 }

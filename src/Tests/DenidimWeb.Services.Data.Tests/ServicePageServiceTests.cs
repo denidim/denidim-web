@@ -364,7 +364,7 @@ namespace DenidimWeb.Services.Data.Tests
         {
             using ApplicationDbContext context = this.database.NewContext();
 
-            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder(), new ServicePagesSeeder() })
+            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder() })
             {
                 await seeder.SeedAsync(context, null);
                 await context.SaveChangesAsync();
