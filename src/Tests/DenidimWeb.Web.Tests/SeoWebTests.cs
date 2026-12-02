@@ -17,8 +17,10 @@ namespace DenidimWeb.Web.Tests
             this.server = server;
         }
 
+        // The pages with an address of their own in the code. A page kept in the database
+        // joins the list when the sitemap is built from the data.
         [Fact]
-        public async Task TheSitemapListsTheHomePage()
+        public async Task TheSitemapListsTheHomePageTheServicesAndThePrices()
         {
             HttpClient client = this.server.CreateClient();
 
@@ -28,6 +30,8 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal("application/xml", response.Content.Headers.ContentType.MediaType);
             Assert.Contains("<loc>http://localhost/</loc>", xml);
+            Assert.Contains("<loc>http://localhost/services</loc>", xml);
+            Assert.Contains("<loc>http://localhost/pricing</loc>", xml);
         }
 
         [Fact]

@@ -21,6 +21,8 @@ namespace DenidimWeb.Web.Controllers
             var urls = new List<string>
             {
                 this.Url.Action("Index", "Home", null, protocol),
+                this.Url.Action("Index", "Services", null, protocol),
+                this.Url.Action("Index", "Pricing", null, protocol),
             };
 
             var content = SitemapXmlBuilder.Build(urls);
