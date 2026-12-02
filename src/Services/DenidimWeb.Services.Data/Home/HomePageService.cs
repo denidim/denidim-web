@@ -1,0 +1,35 @@
+namespace DenidimWeb.Services.Data.Home
+{
+    using System.Threading.Tasks;
+
+    using DenidimWeb.Services.Data.Services;
+    using DenidimWeb.Web.ViewModels.Home;
+    using DenidimWeb.Web.ViewModels.Services;
+
+    // Puts the home page's model together from what the other services know. The page has one
+    // model and the controller makes one call, so what the page needs is listed in one place.
+    public class HomePageService : IHomePageService
+    {
+        private readonly IServicesService services;
+
+        public HomePageService(IServicesService services)
+        {
+            this.services = services;
+        }
+
+        public async Task<HomePageViewModel> GetAsync()
+        {
+            ServicePricesViewModel prices = await this.services.GetPricesAsync();
+
+            return new HomePageViewModel
+            {
+                // The home page is not a page kept in the database, so its title and its
+                // description are written here, around the price they name.
+                MetaTitle = "Web Design for UK Businesses, from " + prices.Website,
+                MetaDescription = "Websites from " + prices.Website + ", booking systems, online shops and custom software for UK businesses. One fixed price in writing. Once it is paid, everything is yours.",
+                Services = await this.services.GetListAsync(),
+                Prices = prices,
+            };
+        }
+    }
+}

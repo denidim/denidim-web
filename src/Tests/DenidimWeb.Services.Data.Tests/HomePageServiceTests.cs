@@ -1,0 +1,98 @@
+namespace DenidimWeb.Services.Data.Tests
+{
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    using DenidimWeb.Data;
+    using DenidimWeb.Data.Models;
+    using DenidimWeb.Data.Repositories;
+    using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Home;
+    using DenidimWeb.Services.Data.Services;
+    using DenidimWeb.Web.ViewModels.Home;
+
+    using Microsoft.EntityFrameworkCore;
+
+    using Xunit;
+
+    // The home page's model over the services as the site starts with them.
+    public sealed class HomePageServiceTests : IDisposable
+    {
+        // The pound sign by its number: typed as the sign, a wrong file encoding would damage
+        // it here and in the code alike, and the two would still match.
+        private const char Pound = (char)163;
+
+        private readonly TestDatabase database = new TestDatabase();
+
+        public void Dispose()
+        {
+            this.database.Dispose();
+        }
+
+        [Fact]
+        public async Task TheModelHasTheEightServicesAndThePricesThePageNames()
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+
+            HomePageViewModel model = await NewService(context).GetAsync();
+
+            Assert.Equal(new[] { "01", "02", "03", "04", "05" }, model.Services.Built.Select(x => x.Number));
+            Assert.Equal(new[] { "06", "07", "08" }, model.Services.Monthly.Select(x => x.Number));
+            Assert.Equal(Pound + "750", model.Prices.Website);
+            Assert.Equal(Pound + "1,750", model.Prices.MoveUpToBooking);
+            Assert.Equal(Pound + "35", model.Prices.Support);
+        }
+
+        // The title and the description are what a search result shows. Both name the price of
+        // a website, and a search result that went on saying the old one would be the first
+        // thing a visitor saw.
+        [Fact]
+        public async Task TheTitleAndTheDescriptionNameThePriceTheWebsiteHasToday()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service website = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
+                website.Price = 850;
+                await context.SaveChangesAsync();
+            }
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            HomePageViewModel model = await NewService(fresh).GetAsync();
+
+            Assert.Equal("Web Design for UK Businesses, from " + Pound + "850", model.MetaTitle);
+            Assert.StartsWith("Websites from " + Pound + "850, booking systems", model.MetaDescription);
+        }
+
+        // A search result shows about 155 characters of a description and cuts the rest.
+        [Fact]
+        public async Task TheDescriptionFitsWhatASearchResultShows()
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+
+            HomePageViewModel model = await NewService(context).GetAsync();
+
+            Assert.InRange(model.MetaDescription.Length, 100, 160);
+        }
+
+        private static HomePageService NewService(ApplicationDbContext context)
+        {
+            return new HomePageService(new ServicesService(new EfDeletableEntityRepository<Service>(context)));
+        }
+
+        // One start of the site: the seeder runs, then what it added is saved.
+        private async Task SeedAsync()
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+            await new ServicesSeeder().SeedAsync(context, null);
+            await context.SaveChangesAsync();
+        }
+    }
+}
