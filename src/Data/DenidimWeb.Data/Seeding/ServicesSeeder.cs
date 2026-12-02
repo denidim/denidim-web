@@ -106,7 +106,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = "google-business-profile-setup",
+                    Slug = ServiceSlugs.BusinessOnline,
                     Name = "Business online",
                     MetaTitle = "Google Business Profile Set-up, {price}",
                     MetaDescription = "Your Google Business Profile made or tidied, up to three email addresses on your own domain, and three legal pages, for {price}. Every account in your name.",
