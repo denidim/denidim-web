@@ -93,6 +93,8 @@ type(scope): short imperative title
 6. **Styles are in `wwwroot/css` and scripts in `wwwroot/js`.** No `<style>` or `<script>` block
    and no inline handler in a view. A value from the server reaches a script through a `data-`
    attribute. An exception carries a comment that says why.
+7. **An address is written once.** Where a stored page's slug sits in its address is in
+   `SiteAddresses`. A view links to the page through it and does not spell the address out.
 
 ---
 
@@ -134,6 +136,13 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 - **Apply a new migration to the local database before proposing its commit.** The tests run on
   Sqlite, which builds its tables from the model and never runs a migration.
 - **Never edit a migration that has been committed.** Add a new one.
+- **A page kept in the database inherits `SitePage`:** its slug, name, title, description,
+  main heading, order and whether it shows. A slug is unique in its table and does not change
+  once the page is public. A page's own blocks of text are added to its model when the page
+  is built, not before.
+- **A seeder adds only what is missing and never writes over a row.** It runs on every start
+  of the site, and the rows are meant to be changed in the admin panel: a seeder that wrote
+  its own values again would undo those changes on the next deploy.
 - **An enquiry holds a person's details.** It has no "deleted" mark: deleted means gone. Do not
   log what a visitor typed, and do not add a place that keeps it without saying so in the plan.
 
