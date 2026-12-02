@@ -316,6 +316,11 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Heading")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.Property<bool>("IsConceptDemo")
                         .HasColumnType("boolean");
 
@@ -325,6 +330,16 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("MetaDescription")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("MetaTitle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<string>("MobileImagePath")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -333,25 +348,33 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<DateTime?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Sector")
+                    b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("PlaceId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Summary")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)");
 
                     b.Property<string>("Url")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PlaceId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
 
                     b.ToTable("PortfolioProjects");
                 });
@@ -590,6 +613,36 @@ namespace DenidimWeb.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PortfolioProjectSectors", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SectorId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId", "SectorId");
+
+                    b.HasIndex("SectorId");
+
+                    b.ToTable("PortfolioProjectSectors");
+                });
+
+            modelBuilder.Entity("PortfolioProjectServices", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId", "ServiceId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("PortfolioProjectServices");
+                });
+
             modelBuilder.Entity("SectorServices", b =>
                 {
                     b.Property<int>("SectorId")
@@ -618,6 +671,15 @@ namespace DenidimWeb.Data.Migrations
                     b.HasIndex("ServiceId");
 
                     b.ToTable("ServiceAddOns");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProject", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.Place", "Place")
+                        .WithMany("PortfolioProjects")
+                        .HasForeignKey("PlaceId");
+
+                    b.Navigation("Place");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -671,6 +733,36 @@ namespace DenidimWeb.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PortfolioProjectSectors", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.PortfolioProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DenidimWeb.Data.Models.Sector", null)
+                        .WithMany()
+                        .HasForeignKey("SectorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PortfolioProjectServices", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.PortfolioProject", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DenidimWeb.Data.Models.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SectorServices", b =>
                 {
                     b.HasOne("DenidimWeb.Data.Models.Sector", null)
@@ -708,6 +800,11 @@ namespace DenidimWeb.Data.Migrations
                     b.Navigation("Logins");
 
                     b.Navigation("Roles");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.Place", b =>
+                {
+                    b.Navigation("PortfolioProjects");
                 });
 #pragma warning restore 612, 618
         }

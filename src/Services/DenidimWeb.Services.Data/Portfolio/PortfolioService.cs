@@ -6,6 +6,7 @@ namespace DenidimWeb.Services.Data.Portfolio
 
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Portfolio;
 
     using Microsoft.EntityFrameworkCore;
@@ -13,20 +14,24 @@ namespace DenidimWeb.Services.Data.Portfolio
     public class PortfolioService : IPortfolioService
     {
         private readonly IDeletableEntityRepository<PortfolioProject> projects;
+        private readonly IDeletableEntityRepository<Sector> sectors;
 
-        public PortfolioService(IDeletableEntityRepository<PortfolioProject> projects)
+        public PortfolioService(
+            IDeletableEntityRepository<PortfolioProject> projects,
+            IDeletableEntityRepository<Sector> sectors)
         {
             this.projects = projects;
+            this.sectors = sectors;
         }
 
-        public async Task<IReadOnlyList<PortfolioProjectViewModel>> GetVisibleAsync(string sector = null)
+        public async Task<IReadOnlyList<PortfolioProjectViewModel>> GetVisibleAsync(string sectorSlug = null)
         {
             IQueryable<PortfolioProject> query = this.projects.AllAsNoTracking().Where(x => x.IsVisible);
 
-            if (!string.IsNullOrWhiteSpace(sector))
+            if (!string.IsNullOrWhiteSpace(sectorSlug))
             {
-                var wanted = sector.Trim();
-                query = query.Where(x => x.Sector == wanted);
+                var wanted = sectorSlug.Trim();
+                query = query.Where(x => x.Sectors.Any(sector => sector.Slug == wanted));
             }
 
             // The view model is filled in by hand, one line per value, so what the page gets is
@@ -34,12 +39,12 @@ namespace DenidimWeb.Services.Data.Portfolio
             // library would let it arrive empty.
             return await query
                 .OrderBy(x => x.DisplayOrder)
-                .ThenBy(x => x.Title)
+                .ThenBy(x => x.Name)
                 .Select(x => new PortfolioProjectViewModel
                 {
                     Id = x.Id,
-                    Title = x.Title,
-                    Sector = x.Sector,
+                    Slug = x.Slug,
+                    Name = x.Name,
                     Summary = x.Summary,
                     Url = x.Url,
                     DesktopImagePath = x.DesktopImagePath,
@@ -49,14 +54,18 @@ namespace DenidimWeb.Services.Data.Portfolio
                 .ToListAsync();
         }
 
-        public async Task<IReadOnlyList<string>> GetSectorsAsync()
+        public async Task<IReadOnlyList<PageLinkViewModel>> GetSectorsAsync()
         {
-            return await this.projects
+            return await this.sectors
                 .AllAsNoTracking()
-                .Where(x => x.IsVisible)
-                .Select(x => x.Sector)
-                .Distinct()
-                .OrderBy(x => x)
+                .Where(x => x.IsVisible && x.PortfolioProjects.Any(project => project.IsVisible))
+                .OrderBy(x => x.DisplayOrder)
+                .ThenBy(x => x.Name)
+                .Select(x => new PageLinkViewModel
+                {
+                    Name = x.Name,
+                    Slug = x.Slug,
+                })
                 .ToListAsync();
         }
     }

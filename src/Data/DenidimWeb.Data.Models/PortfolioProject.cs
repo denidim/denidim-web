@@ -1,21 +1,18 @@
 namespace DenidimWeb.Data.Models
 {
+    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 
-    using DenidimWeb.Data.Common.Models;
-
-    // One website shown in the portfolio: a screen of it on a computer and on a phone, grouped
-    // by the kind of business it is for.
-    public class PortfolioProject : BaseDeletableModel<int>
+    // One website shown as an example of the work, and the page that describes it: a screen of
+    // it on a computer and on a phone, the services it is an example of and the kinds of
+    // business it is shown under.
+    public class PortfolioProject : SitePage
     {
-        [Required]
-        [MaxLength(120)]
-        public string Title { get; set; }
-
-        // The kind of business, as the filter above the portfolio names it.
-        [Required]
-        [MaxLength(60)]
-        public string Sector { get; set; }
+        public PortfolioProject()
+        {
+            this.Services = new HashSet<Service>();
+            this.Sectors = new HashSet<Sector>();
+        }
 
         [MaxLength(300)]
         public string Summary { get; set; }
@@ -37,9 +34,18 @@ namespace DenidimWeb.Data.Models
         // for a customer. The page says so beside it.
         public bool IsConceptDemo { get; set; }
 
-        // Lower comes first.
-        public int DisplayOrder { get; set; }
+        // Where the firm the site was built for is, when that is one of the places the site has
+        // a page for. That page then shows the site.
+        public int? PlaceId { get; set; }
 
-        public bool IsVisible { get; set; }
+        public virtual Place Place { get; set; }
+
+        // The services it is an example of. Most sites show one service; a large one can show
+        // several.
+        public virtual ICollection<Service> Services { get; set; }
+
+        // The kinds of business it is shown under. One site can stand under several: a
+        // plumber's site is an example for plumbers and for trades as a whole.
+        public virtual ICollection<Sector> Sectors { get; set; }
     }
 }

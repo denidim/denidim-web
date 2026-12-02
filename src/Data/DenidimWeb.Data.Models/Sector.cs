@@ -9,10 +9,14 @@ namespace DenidimWeb.Data.Models
         public Sector()
         {
             this.Services = new HashSet<Service>();
+            this.PortfolioProjects = new HashSet<PortfolioProject>();
         }
 
         // The services that suit this kind of business. Its page links to each of them, and
         // each service's page links back.
         public virtual ICollection<Service> Services { get; set; }
+
+        // The example sites shown under it.
+        public virtual ICollection<PortfolioProject> PortfolioProjects { get; set; }
     }
 }

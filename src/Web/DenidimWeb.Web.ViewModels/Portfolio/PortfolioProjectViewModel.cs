@@ -5,9 +5,10 @@ namespace DenidimWeb.Web.ViewModels.Portfolio
     {
         public int Id { get; set; }
 
-        public string Title { get; set; }
+        // The end of the address of the site's own page.
+        public string Slug { get; set; }
 
-        public string Sector { get; set; }
+        public string Name { get; set; }
 
         public string Summary { get; set; }
 
