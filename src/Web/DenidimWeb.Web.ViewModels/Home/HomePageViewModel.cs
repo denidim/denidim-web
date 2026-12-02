@@ -16,5 +16,8 @@ namespace DenidimWeb.Web.ViewModels.Home
 
         // The prices the page's sentences name.
         public ServicePricesViewModel Prices { get; set; }
+
+        // The call the page ends with.
+        public CallViewModel Call { get; set; }
     }
 }

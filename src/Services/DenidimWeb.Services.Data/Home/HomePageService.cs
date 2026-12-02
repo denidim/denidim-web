@@ -3,6 +3,7 @@ namespace DenidimWeb.Services.Data.Home
     using System.Threading.Tasks;
 
     using DenidimWeb.Services.Data.Services;
+    using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Home;
     using DenidimWeb.Web.ViewModels.Services;
 
@@ -29,6 +30,7 @@ namespace DenidimWeb.Services.Data.Home
                 MetaDescription = "Websites from " + prices.Website + ", booking systems, online shops and custom software for UK businesses. One fixed price in writing. Once it is paid, everything is yours.",
                 Services = await this.services.GetListAsync(),
                 Prices = prices,
+                Call = new CallViewModel { Label = "Websites from " + prices.Website },
             };
         }
     }

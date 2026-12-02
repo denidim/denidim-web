@@ -1,6 +1,7 @@
 @model HomePageViewModel
 @* The home page, from the top: the first screen, four facts in one strip, the services with
-   their prices, how the work goes, and the call for the free homepage concept.
+   their prices, how the work goes, and the call for the free homepage concept, which every
+   page ends with (_Call.cshtml).
 
    Its words are written here. What comes from the model is the list of services and every
    price a sentence names: a price changed in the admin panel then changes on this page too. *@
@@ -63,12 +64,4 @@
     </ol>
 </section>
 
-@* The call at the end of the page (css/components/call.css). *@
-<section class="call">
-    <div>
-        <span class="mono">Websites from @this.Model.Prices.Website</span>
-        <h2>See your homepage before you pay anything.</h2>
-        <p>Three short questions about your firm. Your homepage is designed within 24 hours. If it is not for you, that is the end of it.</p>
-    </div>
-    <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
-</section>
+<partial name="_Call" model="this.Model.Call" />

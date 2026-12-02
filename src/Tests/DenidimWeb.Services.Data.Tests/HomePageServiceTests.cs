@@ -44,6 +44,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(Pound + "750", model.Prices.Website);
             Assert.Equal(Pound + "1,750", model.Prices.MoveUpToBooking);
             Assert.Equal(Pound + "35", model.Prices.Support);
+            Assert.Equal("Websites from " + Pound + "750", model.Call.Label);
         }
 
         // The title and the description are what a search result shows. Both name the price of
