@@ -12,6 +12,7 @@ namespace DenidimWeb.Data.Models
         {
             this.Services = new HashSet<Service>();
             this.Sectors = new HashSet<Sector>();
+            this.Reviews = new HashSet<Review>();
         }
 
         [MaxLength(300)]
@@ -47,5 +48,8 @@ namespace DenidimWeb.Data.Models
         // The kinds of business it is shown under. One site can stand under several: a
         // plumber's site is an example for plumbers and for trades as a whole.
         public virtual ICollection<Sector> Sectors { get; set; }
+
+        // What its owner said about the work.
+        public virtual ICollection<Review> Reviews { get; set; }
     }
 }

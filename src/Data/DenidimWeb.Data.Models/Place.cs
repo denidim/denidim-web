@@ -11,9 +11,13 @@ namespace DenidimWeb.Data.Models
         public Place()
         {
             this.PortfolioProjects = new HashSet<PortfolioProject>();
+            this.Reviews = new HashSet<Review>();
         }
 
         // The example sites built for firms here.
         public virtual ICollection<PortfolioProject> PortfolioProjects { get; set; }
+
+        // The reviews from customers here.
+        public virtual ICollection<Review> Reviews { get; set; }
     }
 }

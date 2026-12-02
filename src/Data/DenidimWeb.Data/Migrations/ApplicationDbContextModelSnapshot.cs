@@ -379,6 +379,66 @@ namespace DenidimWeb.Data.Migrations
                     b.ToTable("PortfolioProjects");
                 });
 
+            modelBuilder.Entity("DenidimWeb.Data.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("GivenOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Job")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("PlaceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PortfolioProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Town")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlaceId");
+
+                    b.HasIndex("PortfolioProjectId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("DenidimWeb.Data.Models.Sector", b =>
                 {
                     b.Property<int>("Id")
@@ -682,6 +742,27 @@ namespace DenidimWeb.Data.Migrations
                     b.Navigation("Place");
                 });
 
+            modelBuilder.Entity("DenidimWeb.Data.Models.Review", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.Place", "Place")
+                        .WithMany("Reviews")
+                        .HasForeignKey("PlaceId");
+
+                    b.HasOne("DenidimWeb.Data.Models.PortfolioProject", "PortfolioProject")
+                        .WithMany("Reviews")
+                        .HasForeignKey("PortfolioProjectId");
+
+                    b.HasOne("DenidimWeb.Data.Models.Service", "Service")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ServiceId");
+
+                    b.Navigation("Place");
+
+                    b.Navigation("PortfolioProject");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("DenidimWeb.Data.Models.ApplicationRole", null)
@@ -805,6 +886,18 @@ namespace DenidimWeb.Data.Migrations
             modelBuilder.Entity("DenidimWeb.Data.Models.Place", b =>
                 {
                     b.Navigation("PortfolioProjects");
+
+                    b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProject", b =>
+                {
+                    b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.Service", b =>
+                {
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

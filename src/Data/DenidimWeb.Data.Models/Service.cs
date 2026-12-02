@@ -10,6 +10,7 @@ namespace DenidimWeb.Data.Models
             this.AddOns = new HashSet<AddOn>();
             this.Sectors = new HashSet<Sector>();
             this.PortfolioProjects = new HashSet<PortfolioProject>();
+            this.Reviews = new HashSet<Review>();
         }
 
         public ServiceGroup Group { get; set; }
@@ -32,5 +33,8 @@ namespace DenidimWeb.Data.Models
 
         // The example sites that show it.
         public virtual ICollection<PortfolioProject> PortfolioProjects { get; set; }
+
+        // The reviews from customers who bought it.
+        public virtual ICollection<Review> Reviews { get; set; }
     }
 }
