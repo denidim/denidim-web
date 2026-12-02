@@ -44,6 +44,7 @@ namespace DenidimWeb.Data.Seeding
                 service.ExampleName = page.ExampleName;
                 service.ExampleSteps = Lines(page.ExampleSteps);
                 service.Examples = Lines(page.Examples);
+                service.Process = Lines(page.Process);
                 service.Included = Lines(page.Included);
                 service.NotIncluded = page.NotIncluded;
                 service.LadderNote = page.LadderNote;
@@ -232,6 +233,8 @@ namespace DenidimWeb.Data.Seeding
             public string[] ExampleSteps { get; set; }
 
             public string[] Examples { get; set; }
+
+            public string[] Process { get; set; }
 
             public string[] Included { get; set; }
 

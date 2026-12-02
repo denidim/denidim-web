@@ -68,6 +68,7 @@ namespace DenidimWeb.Services.Data.Services
                 ExampleName = service.ExampleName,
                 ExampleSteps = StepsOf(PriceMarks.Fill(service.ExampleSteps, prices)),
                 Examples = ExamplesOf(PriceMarks.Fill(service.Examples, prices)),
+                Process = ProcessOf(PriceMarks.Fill(service.Process, prices)),
                 Included = PointsOf(PriceMarks.Fill(service.Included, prices), shown),
                 AddOns = service.AddOns.Select(AddOnOf).ToList(),
                 NotIncluded = PriceMarks.Fill(service.NotIncluded, prices),
@@ -92,6 +93,11 @@ namespace DenidimWeb.Services.Data.Services
             if (service.SupportLevel != null)
             {
                 prices[PriceMarks.Support] = PriceText.Of(service.SupportLevel.Price, service.SupportLevel.IsPriceFrom);
+            }
+
+            if (service.DescriptionPrice != null)
+            {
+                prices[PriceMarks.Description] = PriceText.Pounds(service.DescriptionPrice.Value);
             }
 
             if (service.StepBefore != null)
@@ -141,6 +147,19 @@ namespace DenidimWeb.Services.Data.Services
                     Name = PageLines.Part(parts, 0),
                     Text = PageLines.Part(parts, 1),
                     Price = PageLines.Part(parts, 2),
+                })
+                .ToList();
+        }
+
+        // "title | text", a step to a line.
+        private static List<ServiceProcessStepViewModel> ProcessOf(string text)
+        {
+            return PageLines.Of(text)
+                .Select(PageLines.Parts)
+                .Select(parts => new ServiceProcessStepViewModel
+                {
+                    Title = PageLines.Part(parts, 0),
+                    Text = PageLines.Part(parts, 1),
                 })
                 .ToList();
         }

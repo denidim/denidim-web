@@ -39,6 +39,10 @@ namespace DenidimWeb.Web.ViewModels.Services
         // A few jobs the service could be, for a service that is a different job every time.
         public IReadOnlyList<ServiceExampleViewModel> Examples { get; set; }
 
+        // How the service is sold, a step at a time, when that takes more than a price and a
+        // start.
+        public IReadOnlyList<ServiceProcessStepViewModel> Process { get; set; }
+
         // "What is in it".
         public IReadOnlyList<ServicePointViewModel> Included { get; set; }
 

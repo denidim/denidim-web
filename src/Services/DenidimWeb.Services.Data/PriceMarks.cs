@@ -23,7 +23,10 @@ namespace DenidimWeb.Services.Data
         // What moving up from that step costs, the difference between the two: "£1,750".
         public const string MoveUp = "{move-up}";
 
-        // What a mark looks like, whether or not it is one of the four above.
+        // The written description of the work, for a service that is sold by one: "£500".
+        public const string Description = "{description}";
+
+        // What a mark looks like, whether or not it is one of those above.
         private static readonly Regex Shape = new Regex("\\{[a-z-]+\\}", RegexOptions.Compiled);
 
         // Writes each price over its mark. A mark there is no price for is left as it is: a

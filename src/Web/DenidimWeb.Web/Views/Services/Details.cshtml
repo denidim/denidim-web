@@ -86,6 +86,24 @@
         </section>
     }
 
+    @* How the service is sold, a step at a time (css/components/steps.css). *@
+    @if (this.Model.Process.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>How it goes.</h2>
+                <p class="mono">Step by step</p>
+            </header>
+
+            <ol class="steps">
+                @foreach (ServiceProcessStepViewModel step in this.Model.Process)
+                {
+                    <li><h3>@step.Title</h3><p>@step.Text</p></li>
+                }
+            </ol>
+        </section>
+    }
+
     @* What is in the price, with what is not in it in a box beside it. *@
     @if (this.Model.Included.Count > 0)
     {

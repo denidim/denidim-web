@@ -158,6 +158,27 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Null(page.Examples[1].Price);
         }
 
+        // The written description is a price of ours, so a step names it by its mark and the
+        // page writes there what the service's row holds.
+        [Fact]
+        public async Task TheStepsOfHowItIsSoldAreReadAStepToALineWithThePriceOfTheDescription()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service booking = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                booking.DescriptionPrice = 400;
+                booking.Process = "A written description | It costs {description}.\nA fixed price | In writing.";
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal(new[] { "A written description", "A fixed price" }, page.Process.Select(x => x.Title));
+            Assert.Equal("It costs " + Pound + "400.", page.Process[0].Text);
+        }
+
         // An add-on that is hidden is not sold, so the page must not offer it.
         [Fact]
         public async Task TheAddOnsAreTheOnesOfTheServiceThatAreShownEachWithItsPrice()
@@ -279,6 +300,7 @@ namespace DenidimWeb.Services.Data.Tests
                 .Concat(page.Facts.SelectMany(x => new[] { x.Label, x.Value, x.Note }))
                 .Concat(page.ExampleSteps.Select(x => x.Text))
                 .Concat(page.Examples.SelectMany(x => new[] { x.Name, x.Text, x.Price }))
+                .Concat(page.Process.SelectMany(x => new[] { x.Title, x.Text }))
                 .Concat(page.Included.SelectMany(x => new[] { x.Title, x.Text }))
                 .Concat(page.Included.SelectMany(x => x.Choices).SelectMany(x => new[] { x.Title, x.Text }));
         }
