@@ -136,7 +136,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = "local-seo",
+                    Slug = ServiceSlugs.LocalSeo,
                     Name = "Local SEO",
                     MetaTitle = "Local SEO for Trades and Local Firms, {price} a Month",
                     MetaDescription = "Local SEO for one town and the towns next to it, {price} a month with no set-up fee. A report every month: times shown on Google, clicks and calls.",
@@ -150,7 +150,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = "social-media-management",
+                    Slug = ServiceSlugs.SocialMedia,
                     Name = "Social media",
                     MetaTitle = "Social Media for Local Firms, {price} a Month",
                     MetaDescription = "8 posts a month on Facebook and Instagram, each with a picture and text you approve first, and a calendar for your local groups. {price} a month.",
