@@ -44,6 +44,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("from " + Pound + "2,500", page.Service.Price);
             Assert.Equal("Website with booking and quotes.", page.Heading);
             Assert.StartsWith("Everything in a website, plus online booking", page.Lede);
+            Assert.Equal("How your customer uses it.", page.ExampleHeading);
             Assert.Equal("an alloy wheel workshop", page.ExampleName);
             Assert.Equal(new[] { 1, 2, 3 }, page.ExampleSteps.Select(x => x.Number));
             Assert.Equal("The workshop gets an email and sees the booking in its panel.", page.ExampleSteps[2].Text);

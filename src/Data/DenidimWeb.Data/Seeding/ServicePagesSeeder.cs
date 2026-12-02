@@ -21,6 +21,9 @@ namespace DenidimWeb.Data.Seeding
     // firm in the example charges, or what a domain costs.
     internal class ServicePagesSeeder : ISeeder
     {
+        // The heading above an example that follows a customer of the firm through its site.
+        private const string CustomerUsesIt = "How your customer uses it.";
+
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
             // A deleted service is read too: another service may still name it as its step.
@@ -37,6 +40,7 @@ namespace DenidimWeb.Data.Seeding
 
                 service.Lede = page.Lede;
                 service.Facts = Lines(page.Facts);
+                service.ExampleHeading = page.ExampleHeading;
                 service.ExampleName = page.ExampleName;
                 service.ExampleSteps = Lines(page.ExampleSteps);
                 service.Included = Lines(page.Included);
@@ -62,6 +66,7 @@ namespace DenidimWeb.Data.Seeding
                         "Support | 2 months included | Then {support} a month.",
                         "Payment | In two halves | Or in three equal parts.",
                     },
+                    ExampleHeading = CustomerUsesIt,
                     ExampleName = "an electrician in Guildford",
                     ExampleSteps = new[]
                     {
@@ -98,6 +103,7 @@ namespace DenidimWeb.Data.Seeding
                         "Support | 2 months included | Then {support} a month.",
                         "Moving up | {move-up} | From a {before} website, within 12 months.",
                     },
+                    ExampleHeading = CustomerUsesIt,
                     ExampleName = "an alloy wheel workshop",
                     ExampleSteps = new[]
                     {
@@ -131,6 +137,7 @@ namespace DenidimWeb.Data.Seeding
                         "Support | 2 months included | Then {support} a month.",
                         "Moving up | {move-up} | From a {before} website, within 12 months.",
                     },
+                    ExampleHeading = CustomerUsesIt,
                     ExampleName = "a wheel shop",
                     ExampleSteps = new[]
                     {
@@ -169,6 +176,7 @@ namespace DenidimWeb.Data.Seeding
                         "Monthly fee | None | You pay only for the domain, about £10 a year.",
                         "Towards a website | {price} off | If you take a website from us within 12 months.",
                     },
+                    ExampleHeading = CustomerUsesIt,
                     ExampleName = "a hair salon",
                     ExampleSteps = new[]
                     {
@@ -214,6 +222,8 @@ namespace DenidimWeb.Data.Seeding
             public string Lede { get; set; }
 
             public string[] Facts { get; set; }
+
+            public string ExampleHeading { get; set; }
 
             public string ExampleName { get; set; }
 

@@ -4,8 +4,8 @@
    stands on the ladder, and the call every page ends with (css/pages/service.css).
 
    The texts come from the service's row, so this one view is the page of every service. A block
-   the service has no text for is left off. What is written here are the headings of the blocks,
-   which are the same for every service. *@
+   the service has no text for is left off. What is written here are the headings of the blocks
+   that are the same for every service; the heading above the example is the service's own. *@
 <article class="service">
     @* The head. On a phone it is the whole first screen, so it says what the service is, what
        it costs and carries the button. *@
@@ -41,7 +41,7 @@
     {
         <section class="part">
             <header class="head">
-                <h2>How your customer uses it.</h2>
+                <h2>@this.Model.ExampleHeading</h2>
                 @if (this.Model.ExampleName != null)
                 {
                     <p class="mono">Example · @this.Model.ExampleName</p>

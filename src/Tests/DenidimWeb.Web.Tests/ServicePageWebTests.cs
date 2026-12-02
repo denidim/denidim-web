@@ -111,7 +111,8 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<p>Then " + Pound + "80 a month.</p>", main);
             Assert.Contains("<strong>" + Pound + "1,750</strong><p>From a " + Pound + "750 website, within 12 months.</p>", main);
 
-            // The example: three steps, each with its drawing.
+            // The example under its own heading: three steps, each with its drawing.
+            Assert.Contains("<h2>How your customer uses it.</h2>", main);
             Assert.Matches("Example . an alloy wheel workshop", main);
             Assert.Equal(3, Regex.Matches(main, "<svg class=\"draw\"").Count);
             Assert.Contains("<b>3</b><span>The workshop gets an email and sees the booking in its panel.</span>", main);

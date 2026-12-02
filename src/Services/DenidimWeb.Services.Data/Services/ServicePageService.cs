@@ -64,6 +64,7 @@ namespace DenidimWeb.Services.Data.Services
                 Count = shown.Count.ToString("00", CultureInfo.InvariantCulture),
                 Lede = PriceMarks.Fill(service.Lede, prices),
                 Facts = FactsOf(PriceMarks.Fill(service.Facts, prices)),
+                ExampleHeading = service.ExampleHeading,
                 ExampleName = service.ExampleName,
                 ExampleSteps = StepsOf(PriceMarks.Fill(service.ExampleSteps, prices)),
                 Included = PointsOf(PriceMarks.Fill(service.Included, prices), shown),

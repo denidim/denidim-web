@@ -29,7 +29,9 @@ namespace DenidimWeb.Web.ViewModels.Services
         // The facts in the strip under the first screen.
         public IReadOnlyList<ServiceFactViewModel> Facts { get; set; }
 
-        // Whose day the example follows, and its steps.
+        // The heading above the example, whose day the example follows, and its steps.
+        public string ExampleHeading { get; set; }
+
         public string ExampleName { get; set; }
 
         public IReadOnlyList<ServiceExampleStepViewModel> ExampleSteps { get; set; }
