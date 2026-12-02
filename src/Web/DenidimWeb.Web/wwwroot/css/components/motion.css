@@ -1,0 +1,116 @@
+/* Motion. Things arrive once: a part of a page fades up when it is scrolled to, and a drawing
+   plots itself line by line. All of it is an extra. A visitor who asked the system for less
+   motion gets none, and so does a browser that runs no scripts: the page is simply there.
+
+   What is on the screen when a page opens does not wait for a script. Its text stands still
+   (js/motion.js moves only what is further down), and the two things that do move there, the
+   dimension line under a headline and a drawing, are told how to start by this file alone.
+
+   The "motion-on" class is set by the script, and only when motion is welcome. The names it
+   uses: "rv" is a part that will fade up, "seen" is set when a part has been scrolled to.
+   --i is the place of a part among its neighbours, --step the pause between two of them,
+   --d the moment one line of a drawing starts. */
+
+/* One knob for the speed of all of it: 1 is brisk, a larger number is slower. */
+:root {
+    --motion-slow: 1.6;
+}
+
+/* A part of a page fades up. The hidden state has no transition of its own: it is switched on
+   by "seen", at the moment the part arrives. Otherwise hiding the part would itself be
+   animated. */
+.motion-on .rv:not(.seen) {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.motion-on .rv.seen {
+    transition:
+        opacity calc(0.6s * var(--motion-slow)) ease,
+        transform calc(0.7s * var(--motion-slow)) cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * var(--step, 70ms) * var(--motion-slow));
+}
+
+/* Steps arrive one after another, a little further apart than other neighbours. */
+.steps {
+    --step: 180ms;
+}
+
+/* The line the steps stand on is drawn from its start: left to right, and on a phone from the
+   top down. */
+.motion-on .steps::before {
+    transform-origin: 0 0;
+}
+
+.motion-on .steps:not(.seen)::before {
+    transform: scaleX(0);
+}
+
+.motion-on .steps.seen::before {
+    transition: transform calc(1.3s * var(--motion-slow)) cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+@media (max-width: 900px) {
+    .motion-on .steps:not(.seen)::before {
+        transform: scaleY(0);
+    }
+}
+
+/* A drawing plots itself: the lines first, then the filled blocks, the orange parts last. The
+   script gives every line its own length as a dash and pushes it out of sight ("ln"), and
+   marks what cannot be drawn as a line, a filled block or a letter, to fade in ("pop"). */
+.motion-on .draw .pop {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.motion-on .draw:not(.seen) .pop {
+    opacity: 0;
+}
+
+.motion-on .draw:not(.seen) .pop.accent {
+    transform: scale(0.6);
+}
+
+.motion-on .draw.seen .ln {
+    transition: stroke-dashoffset calc(0.9s * var(--motion-slow)) cubic-bezier(0.6, 0, 0.2, 1) var(--d, 0ms);
+}
+
+.motion-on .draw.seen .pop {
+    transition:
+        opacity calc(0.5s * var(--motion-slow)) ease var(--d, 0ms),
+        transform calc(0.5s * var(--motion-slow)) cubic-bezier(0.2, 1.5, 0.4, 1) var(--d, 0ms);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* A drawing waits out of sight until the script has made it ready ("ready"). Without this
+       a drawing on the first screen would show whole, vanish when the script takes its lines
+       away, and only then plot. Its place on the page is kept, so nothing shifts. */
+    .draw:not(.ready) {
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The dimension line under a headline opens from its middle, then its label appears. It
+       is always on the first screen, so it starts with the page and needs no script. */
+    .dim::after {
+        animation: dim-open calc(0.9s * var(--motion-slow)) cubic-bezier(0.6, 0, 0.2, 1) calc(0.5s * var(--motion-slow)) backwards;
+    }
+
+    .dim::before {
+        animation: dim-label calc(0.4s * var(--motion-slow)) ease calc(1.2s * var(--motion-slow)) backwards;
+    }
+}
+
+@keyframes dim-open {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes dim-label {
+    from {
+        opacity: 0;
+    }
+}

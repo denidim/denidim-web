@@ -55,6 +55,8 @@
     </div>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @* What moves on a page. A file of its own: the page works the same if it never arrives. *@
+    <script src="~/js/motion.js" asp-append-version="true"></script>
     @await this.RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
