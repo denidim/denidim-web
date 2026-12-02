@@ -29,6 +29,7 @@ namespace DenidimWeb.Data.Seeding
                               new RolesSeeder(),
                               new ServicesSeeder(),
                               new AddOnsSeeder(),
+                              new SupportLevelsSeeder(),
                           };
 
             foreach (ISeeder seeder in seeders)

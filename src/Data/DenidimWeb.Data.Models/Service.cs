@@ -34,6 +34,12 @@ namespace DenidimWeb.Data.Models
         // The price is where the service starts ("from £750"), not what every customer pays.
         public bool IsPriceFrom { get; set; }
 
+        // The level of monthly support that looks after what this service builds, once the
+        // months in the price are over. None for a service that leaves nothing to look after.
+        public int? SupportLevelId { get; set; }
+
+        public virtual SupportLevel SupportLevel { get; set; }
+
         // What a customer can add to it for a price of its own.
         public virtual ICollection<AddOn> AddOns { get; set; }
 

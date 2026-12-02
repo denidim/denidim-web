@@ -610,12 +610,57 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<int?>("SupportLevelId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Slug")
                         .IsUnique();
 
+                    b.HasIndex("SupportLevelId");
+
                     b.ToTable("Services");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.SupportLevel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPriceFrom")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupportLevels");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -823,6 +868,15 @@ namespace DenidimWeb.Data.Migrations
                     b.Navigation("Service");
                 });
 
+            modelBuilder.Entity("DenidimWeb.Data.Models.Service", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.SupportLevel", "SupportLevel")
+                        .WithMany("Services")
+                        .HasForeignKey("SupportLevelId");
+
+                    b.Navigation("SupportLevel");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("DenidimWeb.Data.Models.ApplicationRole", null)
@@ -960,6 +1014,11 @@ namespace DenidimWeb.Data.Migrations
                     b.Navigation("Faqs");
 
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.SupportLevel", b =>
+                {
+                    b.Navigation("Services");
                 });
 #pragma warning restore 612, 618
         }

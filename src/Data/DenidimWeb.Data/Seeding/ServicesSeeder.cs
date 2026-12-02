@@ -88,7 +88,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = "bespoke-booking-system",
+                    Slug = ServiceSlugs.CustomSystem,
                     Name = "Custom system",
                     MetaTitle = "Bespoke Booking and Job Systems from £5,000",
                     MetaDescription = "Booking, orders, invoices and reports in one program built around the way your firm works, from £5,000. A fixed price in writing before we start.",
