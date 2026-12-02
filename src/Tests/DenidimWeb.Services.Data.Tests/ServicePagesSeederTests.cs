@@ -49,6 +49,7 @@ namespace DenidimWeb.Services.Data.Tests
         [InlineData(ServiceSlugs.Website, null, ServiceSlugs.WebsiteWithBooking)]
         [InlineData(ServiceSlugs.OnlineShop, ServiceSlugs.Website, ServiceSlugs.CustomSystem)]
         [InlineData(ServiceSlugs.BusinessOnline, null, ServiceSlugs.Website)]
+        [InlineData(ServiceSlugs.CustomSystem, ServiceSlugs.WebsiteWithBooking, null)]
         public async Task APageStandsWhereItShouldOnTheLadder(string slug, string before, string after)
         {
             await this.SeedAsync();
@@ -87,13 +88,19 @@ namespace DenidimWeb.Services.Data.Tests
         [Fact]
         public void ASeededTextCarriesOnlyTheMarksThePageKnows()
         {
-            var known = new[] { PriceMarks.Price, PriceMarks.Support, PriceMarks.Before, PriceMarks.MoveUp };
+            var known = new[]
+            {
+                PriceMarks.Price, PriceMarks.Support, PriceMarks.Before, PriceMarks.MoveUp, PriceMarks.Description, PriceMarks.Hour,
+            };
 
             foreach (ServicePagesSeeder.ServicePage page in ServicePagesSeeder.All())
             {
+                // A block the page does not have is left out of the texts.
                 IEnumerable<string> texts = new[] { page.Lede, page.NotIncluded, page.LadderNote }
                     .Concat(page.Facts)
-                    .Concat(page.ExampleSteps)
+                    .Concat(page.ExampleSteps ?? Array.Empty<string>())
+                    .Concat(page.Examples ?? Array.Empty<string>())
+                    .Concat(page.Process ?? Array.Empty<string>())
                     .Concat(page.Included);
 
                 foreach (string text in texts)

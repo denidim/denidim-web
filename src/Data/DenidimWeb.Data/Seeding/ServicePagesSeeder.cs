@@ -202,6 +202,50 @@ namespace DenidimWeb.Data.Seeding
                     LadderNote = "Take a website from us within 12 months and the {price} comes off its price.",
                     StepAfter = ServiceSlugs.Website,
                 },
+                new ServicePage
+                {
+                    Slug = ServiceSlugs.CustomSystem,
+                    Lede = "A program built exactly around the way your firm works, for when a website with booking or an online shop is not enough. First a written description of the work, then a fixed price.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | Fixed, in writing, before we start.",
+                        "First step | {description} | A written description of the work. It comes off the price if you go ahead.",
+                        "Payment | In three parts | At the start, when a working version is shown, and at launch.",
+                        "After launch | 30 days of fixes | We fix errors at no charge.",
+                    },
+
+                    // No one example in steps: the service is a different job for every firm,
+                    // so the page shows three jobs of three sizes. Their sums are estimates
+                    // for a made-up job, written as numbers; only where the first one starts is
+                    // the service's own price.
+                    Examples = new[]
+                    {
+                        "A firm that keeps its orders in Excel | One program in place of the spreadsheets: customers, orders, who did what, and a report for the month. | {price} to £8,000",
+                        "A heating firm with four engineers on the road | The customer enters a postcode and sees only the days when an engineer is in that area. Each engineer opens the day's jobs on a phone and writes down what was done and the parts used. A year later the system reminds the customer that the boiler service is due. | £8,000 to £15,000",
+                        "Plumbing Handyman Surrey | The whole system of a working trade business: booking, payments, invoices, the order book and all the pages. | £15,000 to £30,000",
+                    },
+                    Process = new[]
+                    {
+                        "A paid description of the work | Two or three conversations and a document: what the system will do, how the screens look, the price and the time. It costs {description}, and that comes off the price if you go ahead.",
+                        "A fixed price in writing | One figure and the time it takes, before we start.",
+                        "Payment in three parts | At the start, when a working version is shown, and at launch.",
+                        "30 days of fixes | For 30 days after launch we fix errors at no charge.",
+                    },
+                    Included = new[]
+                    {
+                        "A database | Your customers, orders and jobs are kept in one place, not in separate files.",
+                        "A panel with a login for the staff | Each person signs in and sees what their work needs.",
+                        "Automated tests | Checks that run on every change, so a new function does not break an old one.",
+                        "The code, handed over to you | Once it is paid, the system is yours.",
+                        "Monthly support after launch | Hosting, backups and changes, {support} a month, agreed in writing together with the system. | " + ServiceSlugs.Support,
+                    },
+                    NotIncluded = "Not in it: anything that is not in the written description. A new request gets a price before we start it.",
+
+                    // The top of the ladder, reached from either branch, so its note names both
+                    // and no sum: the price of a system is not known before its description.
+                    LadderNote = "Move up from a website with booking or an online shop within 12 months and what you paid for it comes off the price.",
+                    StepBefore = ServiceSlugs.WebsiteWithBooking,
+                },
             };
         }
 

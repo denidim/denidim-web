@@ -32,7 +32,6 @@ namespace DenidimWeb.Web.Tests
             "/privacy",
             "/reviews",
             "/services",
-            "/services/bespoke-booking-system",
             "/services/local-seo",
             "/services/social-media-management",
             "/services/website-support",

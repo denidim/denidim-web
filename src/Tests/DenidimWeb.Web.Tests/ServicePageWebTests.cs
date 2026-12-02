@@ -183,6 +183,7 @@ namespace DenidimWeb.Web.Tests
         [InlineData("/services/small-business-website", "01", "A website for your small business.")]
         [InlineData("/services/online-shop", "03", "An online shop for your small business.")]
         [InlineData("/services/google-business-profile-setup", "05", "Your business online: Google profile, email and legal pages.")]
+        [InlineData("/services/bespoke-booking-system", "04", "A bespoke system, built around the way your firm works.")]
         public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
         {
             HttpClient client = this.server.CreateClient();
@@ -197,18 +198,47 @@ namespace DenidimWeb.Web.Tests
             Assert.DoesNotMatch("\\{[a-z-]+\\}", main);
         }
 
-        // A service whose page has no texts yet is in the lists, and its address answers "not
-        // found" until the texts are written. So does an address no service has.
-        [Theory]
-        [InlineData("/services/local-seo")]
-        [InlineData("/services/no-such-service")]
-        public async Task AnAddressWithNoPageBehindItAnswersNotFound(string address)
+        // The custom system is a different job for every firm: its page shows three jobs with
+        // their sums in place of one example, and how it is sold, with the price of the written
+        // description read from the service's row.
+        [Fact]
+        public async Task ThePageOfTheCustomSystemShowsItsExamplesAndHowItIsSold()
         {
             HttpClient client = this.server.CreateClient();
 
-            HttpResponseMessage response = await client.GetAsync(address);
+            var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync("/services/bespoke-booking-system")), "main");
+
+            Assert.Equal(3, Regex.Matches(Piece(main, "<ul class=\"cases\">", "</ul>"), "<li>").Count);
+            Assert.Contains("<span class=\"mono\">A firm that keeps its orders in Excel</span>", main);
+            Assert.Contains("<span class=\"price\">from " + Pound + "5,000 to " + Pound + "8,000</span>", main);
+
+            Assert.Equal(4, Regex.Matches(Piece(main, "<ol class=\"steps\">", "</ol>"), "<li>").Count);
+            Assert.Contains("It costs " + Pound + "500, and that comes off the price if you go ahead.", main);
+
+            // It has no example in steps, so the block of one is left off.
+            Assert.DoesNotContain("class=\"walk\"", main);
+
+            // The top of the ladder: a step before it and none after.
+            Assert.Matches("02 . The step before", main);
+            Assert.DoesNotContain("The step after", main);
+        }
+
+        // An address no service has answers "not found". So does the address of a service
+        // whose page has no texts, which the tests of the service look at.
+        [Fact]
+        public async Task AnAddressWithNoPageBehindItAnswersNotFound()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            HttpResponseMessage response = await client.GetAsync("/services/no-such-service");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        // The first piece of a page from one mark to the next, or nothing when it is not there.
+        private static string Piece(string html, string from, string to)
+        {
+            return Regex.Match(html, Regex.Escape(from) + ".*?" + Regex.Escape(to), RegexOptions.Singleline).Value;
         }
 
         // The words of a piece of a page as a reader gets them: no tags, one space between words.
