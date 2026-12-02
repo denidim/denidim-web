@@ -31,6 +31,8 @@ namespace DenidimWeb.Data
 
         public DbSet<Enquiry> Enquiries { get; set; }
 
+        public DbSet<Place> Places { get; set; }
+
         public DbSet<PortfolioProject> PortfolioProjects { get; set; }
 
         public DbSet<Sector> Sectors { get; set; }
