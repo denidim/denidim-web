@@ -1,0 +1,42 @@
+@* The drawing on the first screen of the home page: one website on a computer and on a phone,
+   with four numbered pins and a note for each (css/components/drawing.css and
+   css/pages/home.css). Where motion is welcome it plots itself, line by line (js/motion.js).
+
+   A shape with no class is a line. "wash" is a pale block that stands for a line of text,
+   "accent" is the button, "ground" hides what is drawn behind the phone. The four notes are
+   in the order of the numbers on the pins. *@
+<figure class="drawing">
+    <svg class="draw" viewBox="0 0 730 400" fill="none" stroke="currentColor" stroke-width="1.2" role="img" aria-label="Line drawing of a website on a desktop and on a phone">
+        <path d="M24 20H486M24 12v16M486 12v16" />
+        <text x="255" y="12" text-anchor="middle">DESKTOP</text>
+        <rect x="24" y="42" width="462" height="334" rx="5" />
+        <path d="M24 74H486" />
+        <circle cx="43" cy="58" r="3.5" /><circle cx="57" cy="58" r="3.5" /><circle cx="71" cy="58" r="3.5" />
+        <rect x="100" y="51" width="228" height="14" rx="7" />
+        <path d="M48 98h56M326 98h28M368 98h28M410 98h52" />
+        <rect class="wash" x="48" y="128" width="196" height="21" /><rect class="wash" x="48" y="157" width="150" height="21" />
+        <path d="M48 198h184M48 210h164M48 222h120" />
+        <rect class="accent" x="48" y="246" width="108" height="30" />
+        <rect x="276" y="122" width="186" height="154" /><path d="M276 122l186 154M462 122L276 276" />
+        <rect x="48" y="304" width="130" height="52" /><rect x="190" y="304" width="130" height="52" /><rect x="332" y="304" width="130" height="52" />
+        <rect class="ground" x="540" y="92" width="150" height="296" rx="18" />
+        <path d="M597 105h36" />
+        <rect class="wash" x="556" y="130" width="104" height="15" /><rect class="wash" x="556" y="151" width="76" height="15" />
+        <path d="M556 182h114M556 194h96" />
+        <rect class="accent" x="556" y="212" width="118" height="30" />
+        <rect x="556" y="258" width="118" height="68" /><path d="M556 258l118 68M674 258l-118 68" />
+        <rect x="556" y="342" width="118" height="28" />
+        <path d="M710 92v296M702 92h16M702 388h16" />
+        <text transform="translate(724 240) rotate(90)" text-anchor="middle">PHONE FIRST</text>
+        <g class="pin"><circle cx="328" cy="58" r="9.5" /><text x="328" y="62" text-anchor="middle">1</text></g>
+        <g class="pin"><circle cx="156" cy="261" r="9.5" /><text x="156" y="265" text-anchor="middle">2</text></g>
+        <g class="pin"><circle cx="462" cy="330" r="9.5" /><text x="462" y="334" text-anchor="middle">3</text></g>
+        <g class="pin"><circle cx="674" cy="356" r="9.5" /><text x="674" y="360" text-anchor="middle">4</text></g>
+    </svg>
+    <ol class="notes mono">
+        <li>Your own domain, in your name</li>
+        <li>One clear call to action</li>
+        <li>A page per service and area</li>
+        <li>Tap to call on every phone screen</li>
+    </ol>
+</figure>

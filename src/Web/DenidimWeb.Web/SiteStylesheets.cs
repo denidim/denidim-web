@@ -35,6 +35,8 @@ namespace DenidimWeb.Web
             "/css/components/steps.css",
             "/css/components/call.css",
             "/css/components/drawing.css",
+
+            "/css/pages/home.css",
         };
     }
 }

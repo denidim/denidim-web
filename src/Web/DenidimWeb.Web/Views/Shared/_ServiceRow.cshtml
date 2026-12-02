@@ -1,0 +1,10 @@
+@model ServiceRowViewModel
+@* One service in a list of services: its number, its name, one line about it and its price. *@
+<li>
+    <a href="@SiteAddresses.Service(this.Model.Slug)">
+        <span class="id mono">@this.Model.Number</span>
+        <h3>@this.Model.Name</h3>
+        <p>@this.Model.Summary</p>
+        <span class="price">@(this.Model.Price)@if (this.Model.PricePeriod != null) {<small>@this.Model.PricePeriod</small>}</span>
+    </a>
+</li>

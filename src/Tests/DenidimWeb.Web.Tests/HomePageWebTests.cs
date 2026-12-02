@@ -2,14 +2,27 @@ namespace DenidimWeb.Web.Tests
 {
     using System.Net;
     using System.Net.Http;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
+
+    using DenidimWeb.Data;
+    using DenidimWeb.Data.Models;
+
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.DependencyInjection;
 
     using Xunit;
 
-    // The home page through the whole stack: the layout, the page's title and address, and what
-    // every answer of the site carries.
+    // The home page through the whole stack: the layout, the page's title and address, what the
+    // page shows from the database, and what every answer of the site carries.
     public class HomePageWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
+        // The pound sign and the multiplication sign by their numbers: typed as the signs, a
+        // wrong file encoding would damage them here and in the page alike, and the two would
+        // still match.
+        private const char Pound = (char)163;
+        private const char Times = (char)215;
+
         private readonly SqliteWebApplicationFactory server;
 
         public HomePageWebTests(SqliteWebApplicationFactory server)
@@ -18,20 +31,37 @@ namespace DenidimWeb.Web.Tests
         }
 
         [Fact]
-        public async Task TheHomePageOpensAndNamesTheBusiness()
+        public async Task TheHomePageOpensWithItsHeadlineAndItsTitle()
         {
             HttpClient client = this.server.CreateClient();
 
             HttpResponseMessage response = await client.GetAsync("/");
-            var html = await response.Content.ReadAsStringAsync();
+            var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Contains("<h1>Denidim Web Services</h1>", html);
 
-            // The home page's title says it all and takes no ending. The mark in front of it is
-            // this host's: a test host is a copy, never the live site.
-            Assert.Contains("<title>[DEVELOPMENT] Denidim Web Services</title>", html);
+            // One main heading, and it says what is sold: a search engine takes it as what the
+            // page is about.
+            Assert.Single(Regex.Matches(html, "<h1[ >]"));
+            Assert.Equal("Websites, built properly. Owned outright.", TextOf(PageParts.Of(html, "h1")));
+
+            // The title ends with the business's short name. The mark in front of it is this
+            // host's: a test host is a copy, never the live site.
+            Assert.Contains("<title>[DEVELOPMENT] Web Design for UK Businesses, from " + Pound + "750 - Denidim Web</title>", html);
             Assert.Contains("class=\"environment-strip\"", html);
+        }
+
+        // The lines a search result shows under the title.
+        [Fact]
+        public async Task TheHomePageGivesASearchEngineItsDescription()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+
+            Assert.Contains(
+                "<meta name=\"description\" content=\"Websites from " + Pound + "750, booking systems, online shops and custom software for UK businesses. One fixed price in writing. Once it is paid, everything is yours.\" />",
+                html);
         }
 
         // One address per page for a search engine, whatever a link added to it.
@@ -43,6 +73,68 @@ namespace DenidimWeb.Web.Tests
             var html = await client.GetStringAsync("/?utm_source=somewhere");
 
             Assert.Contains("<link rel=\"canonical\" href=\"http://localhost/\" />", html);
+        }
+
+        // A row is the way from the home page to a service's own page, for a visitor and for a
+        // search engine alike.
+        [Fact]
+        public async Task TheHomePageListsTheEightServicesWithTheirPricesAndTheirPages()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(await client.GetStringAsync("/"), "main");
+
+            foreach (var slug in new[]
+            {
+                "small-business-website",
+                "website-with-booking-and-quotes",
+                "online-shop",
+                "bespoke-booking-system",
+                "google-business-profile-setup",
+                "website-support",
+                "local-seo",
+                "social-media-management",
+            })
+            {
+                Assert.Contains("href=\"/services/" + slug + "\"", main);
+            }
+
+            Assert.Contains("<h3>Website for a small firm</h3>", main);
+            Assert.Contains("<span class=\"price\">from " + Pound + "750</span>", main);
+            Assert.Contains("<span class=\"price\">" + Pound + "350</span>", main);
+            Assert.Matches("<span class=\"price\">from " + Pound + "35\\s*<small>a month</small>\\s*</span>", main);
+
+            // The second button on the first screen leads down to this list.
+            Assert.Contains("href=\"#services\"", main);
+            Assert.Contains("id=\"services\"", main);
+        }
+
+        // The page's sentences name prices. Typed into the page, they would go on saying the
+        // old price after it was changed in the admin panel.
+        [Fact]
+        public async Task APriceChangedInTheDatabaseChangesInThePagesSentences()
+        {
+            // A host of its own: the change must not reach the other tests of this class.
+            using var own = new SqliteWebApplicationFactory();
+            HttpClient client = own.CreateClient();
+
+            using (IServiceScope scope = own.Services.CreateScope())
+            {
+                ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                Service website = await database.Services.SingleAsync(x => x.Slug == ServiceSlugs.Website);
+                website.Price = 900;
+
+                await database.SaveChangesAsync();
+            }
+
+            var main = PageParts.Of(await client.GetStringAsync("/"), "main");
+
+            Assert.Contains("Websites from " + Pound + "900, booking systems", main);
+            Assert.Contains("3 " + Times + " " + Pound + "300", main);
+            Assert.Contains("For a " + Pound + "900 website.", main);
+            Assert.Contains("you pay " + Pound + "1,600, not " + Pound + "2,500.", main);
+            Assert.DoesNotContain(Pound + "750", main);
         }
 
         [Theory]
@@ -76,6 +168,12 @@ namespace DenidimWeb.Web.Tests
             var afterAccepting = await response.Content.ReadAsStringAsync();
 
             Assert.DoesNotContain("id=\"cookieConsent\"", afterAccepting);
+        }
+
+        // The words of a piece of a page as a reader gets them: no tags, one space between words.
+        private static string TextOf(string html)
+        {
+            return Regex.Replace(Regex.Replace(html, "<[^>]+>", " "), "\\s+", " ").Trim();
         }
     }
 }

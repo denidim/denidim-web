@@ -1,0 +1,18 @@
+@model ServiceListViewModel
+@* The services as rows, in their two groups (css/components/schedule.css). A row is a link to
+   the service's own page. *@
+<p class="group mono"><span>What we build</span><span>One-off price, fixed</span></p>
+<ol class="rows">
+    @foreach (ServiceRowViewModel service in this.Model.Built)
+    {
+        <partial name="_ServiceRow" model="service" />
+    }
+</ol>
+
+<p class="group mono"><span>What we do every month</span><span>Price a month</span></p>
+<ol class="rows">
+    @foreach (ServiceRowViewModel service in this.Model.Monthly)
+    {
+        <partial name="_ServiceRow" model="service" />
+    }
+</ol>

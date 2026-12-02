@@ -15,10 +15,12 @@ namespace DenidimWeb.Web.Tests
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Services;
 
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc.Testing;
     using Microsoft.AspNetCore.TestHost;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
 
     using Xunit;
 
@@ -67,14 +69,19 @@ namespace DenidimWeb.Web.Tests
         [Fact]
         public async Task APageIsStillShownWhenTheServicesCannotBeRead()
         {
-            using WebApplicationFactory<Program> broken = this.server.WithWebHostBuilder(builder => builder.ConfigureTestServices(
-                services => services.AddTransient<IServicesService, ServicesThatCannotBeRead>()));
+            // Not a developer's machine: there a failure shows the developer's own page of
+            // details, and a visitor never sees that one.
+            using WebApplicationFactory<Program> broken = this.server.WithWebHostBuilder(builder => builder
+                .UseEnvironment(Environments.Staging)
+                .ConfigureTestServices(services => services.AddTransient<IServicesService, ServicesThatCannotBeRead>()));
             HttpClient client = broken.CreateClient();
 
+            // The home page lists the services itself, so without them it cannot be drawn. What
+            // comes in its place is the site's own page that says something broke, in the frame.
             HttpResponseMessage home = await client.GetAsync("/");
             var foot = PageParts.Of(await home.Content.ReadAsStringAsync(), "footer");
 
-            Assert.Equal(HttpStatusCode.OK, home.StatusCode);
+            Assert.Equal(HttpStatusCode.InternalServerError, home.StatusCode);
             Assert.DoesNotContain("href=\"/services/", foot);
             Assert.Contains("href=\"mailto:" + GlobalConstants.ContactEmail + "\"", foot);
 

@@ -5,6 +5,9 @@ namespace DenidimWeb.Common
         // The business's name, as the pages, the page titles and the emails write it.
         public const string SystemName = "Denidim Web Services";
 
+        // The name in short, for where the full one has no room: the end of a long page title.
+        public const string ShortName = "Denidim Web";
+
         // The live site's address, with no slash at the end. For what has to name the live site
         // whichever copy of the code is running.
         public const string SiteUrl = "https://denidimweb.co.uk";

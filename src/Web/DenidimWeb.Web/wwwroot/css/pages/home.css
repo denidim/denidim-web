@@ -1,0 +1,132 @@
+/* The first screen of the home page (Views/Home/Index.cshtml): the headline with the
+   dimension line under it, then the opening lines and the buttons beside the drawing. What the
+   page shares with other pages has stylesheets of its own under components/. */
+.hero {
+    padding: 72px 0 64px;
+}
+
+/* The largest headline on the site, in three short lines. */
+.hero h1 {
+    margin-top: 26px;
+    font-size: clamp(3.25rem, 7.6vw, 6.875rem);
+    line-height: 0.95;
+}
+
+/* The dimension line under the last line of the headline, as on a drawing: a mark at each end,
+   a line between them and, in its middle, what is being measured. The words come from the
+   "data-dim" attribute. They repeat what the page says in full further down, so nothing is
+   lost where they are not read out. */
+.dim {
+    position: relative;
+    display: inline-block;
+}
+
+.dim::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -30px;
+    height: 15px;
+    border: solid var(--colour-accent);
+    border-width: 0 1.5px;
+    background: linear-gradient(var(--colour-accent), var(--colour-accent)) center / 100% 1.5px no-repeat;
+}
+
+.dim::before {
+    content: attr(data-dim);
+    position: absolute;
+    left: 50%;
+    bottom: -31px;
+    z-index: 1;
+    transform: translateX(-50%);
+    padding: 0 14px;
+    background: var(--colour-background);
+    color: var(--colour-accent);
+    font: 500 0.71875rem/1.5 var(--font-mono);
+    letter-spacing: 0.09em;
+    white-space: nowrap;
+}
+
+/* The opening lines with the buttons on the left, the drawing on the right. */
+.split {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 72px;
+    align-items: start;
+    margin-top: 92px;
+}
+
+.lede {
+    max-width: 30em;
+    color: var(--colour-text);
+    font-size: 1.3125rem;
+    line-height: 1.5;
+}
+
+.lede strong {
+    color: var(--colour-ink);
+    font-weight: 600;
+}
+
+.cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.note {
+    margin-top: 18px;
+    color: var(--colour-text-muted);
+}
+
+/* The four notes under the drawing. Each is numbered by the stylesheet, and its number is the
+   one on a pin in the drawing. */
+.notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 28px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-text-muted);
+    counter-reset: note;
+}
+
+.notes li {
+    display: flex;
+    gap: 10px;
+    counter-increment: note;
+}
+
+.notes li::before {
+    content: counter(note);
+    color: var(--colour-accent);
+}
+
+/* On a phone the drawing goes under the buttons, and the headline is the size of any other
+   page's. */
+@media (max-width: 900px) {
+    .hero {
+        padding: 48px 0;
+    }
+
+    .hero h1 {
+        font-size: clamp(2.125rem, 9.6vw, 3.75rem);
+    }
+
+    .split {
+        grid-template-columns: 1fr;
+        gap: 44px;
+        margin-top: 76px;
+    }
+
+    .lede {
+        font-size: 1.125rem;
+    }
+
+    .notes {
+        grid-template-columns: 1fr;
+    }
+}

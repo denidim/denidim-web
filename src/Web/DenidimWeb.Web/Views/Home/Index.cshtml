@@ -1,5 +1,74 @@
-@* The frame of the home page. Its sections and its text come with the design. *@
-<section class="page-section">
-    <h1>@GlobalConstants.SystemName</h1>
-    <p>This site is being built.</p>
+@model HomePageViewModel
+@* The home page, from the top: the first screen, four facts in one strip, the services with
+   their prices, how the work goes, and the call for the free homepage concept.
+
+   Its words are written here. What comes from the model is the list of services and every
+   price a sentence names: a price changed in the admin panel then changes on this page too. *@
+
+@* The first screen (css/pages/home.css). On a phone it has to say what is sold, what it costs
+   and carry the button, so the price is in the first words under the headline. *@
+<section class="hero">
+    <p class="tag mono">Websites and systems for UK businesses</p>
+    <h1>
+        Websites,<br />
+        built properly.<br />
+        <span class="dim" data-dim="YOURS: CODE · DOMAIN · CONTENT">Owned outright.</span>
+    </h1>
+
+    <div class="split">
+        <div>
+            <p class="lede">Websites from @this.Model.Prices.Website, booking systems, online shops and custom software for small businesses. <strong>One fixed price, in writing, before any work starts.</strong> Once it is paid, everything is yours.</p>
+            <div class="cta">
+                <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
+                <a class="btn ghost" href="#services">See the prices</a>
+            </div>
+            <p class="note mono">Your homepage, designed in 24 hours · no cost, no obligation</p>
+        </div>
+
+        <partial name="_HeroDrawing" />
+    </div>
+</section>
+
+@* Four facts in one strip (css/components/title-block.css). *@
+<ul class="block">
+    <li><span class="mono">Price</span><strong>Fixed, in writing</strong><p>Agreed before any work starts.</p></li>
+    <li><span class="mono">Payment</span><strong>50/50 or 3 × @this.Model.Prices.WebsiteInThree</strong><p>For a @this.Model.Prices.Website website. Bigger jobs in stages.</p></li>
+    <li><span class="mono">Ownership</span><strong>100% yours</strong><p>Code, domain and content, once paid.</p></li>
+    <li><span class="mono">Support</span><strong>2 months included</strong><p>Then from @this.Model.Prices.Support a month.</p></li>
+</ul>
+
+<section class="part" id="services">
+    <header class="head">
+        <h2>Services and prices.</h2>
+        <p class="mono">Schedule of works</p>
+    </header>
+
+    <partial name="_ServiceList" model="this.Model.Services" />
+
+    <p class="fine">Moving up costs the difference. Start with a website, move up to booking within 12 months and you pay @this.Model.Prices.MoveUpToBooking, not @this.Model.Prices.WebsiteWithBooking.</p>
+</section>
+
+@* How the work goes (css/components/steps.css). *@
+<section class="part" id="process">
+    <header class="head">
+        <h2>How it goes.</h2>
+        <p class="mono">Four steps</p>
+    </header>
+
+    <ol class="steps">
+        <li><h3>A free homepage concept</h3><p>Tell us about your firm. Within 24 hours you see your homepage, designed. No cost, no obligation.</p></li>
+        <li><h3>A fixed price, in writing</h3><p>One figure and what it covers, before any work starts. A change is quoted before it is made.</p></li>
+        <li><h3>We build it</h3><p>We write the texts from your answers to a short questionnaire. Two rounds of changes to the design.</p></li>
+        <li><h3>Launch and two months of support</h3><p>Hosting and support are in the price for two months. After that from @this.Model.Prices.Support a month.</p></li>
+    </ol>
+</section>
+
+@* The call at the end of the page (css/components/call.css). *@
+<section class="call">
+    <div>
+        <span class="mono">Websites from @this.Model.Prices.Website</span>
+        <h2>See your homepage before you pay anything.</h2>
+        <p>Three short questions about your firm. Your homepage is designed within 24 hours. If it is not for you, that is the end of it.</p>
+    </div>
+    <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
 </section>
