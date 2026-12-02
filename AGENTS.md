@@ -95,6 +95,12 @@ type(scope): short imperative title
    attribute. An exception carries a comment that says why.
 7. **An address is written once.** Where a stored page's slug sits in its address is in
    `SiteAddresses`. A view links to the page through it and does not spell the address out.
+8. **A price is written once.** A page shows a price through `PriceText`, and a price that a
+   sentence names comes from the model (`ServicePricesViewModel`), worked out from the
+   services' prices. No price is typed into a view.
+9. **What is on the screen when a page opens does not wait for a script.** Its text stands
+   still. `motion.js` moves only what is further down the page, and a visitor who asked the
+   system for less motion gets none.
 
 ---
 
