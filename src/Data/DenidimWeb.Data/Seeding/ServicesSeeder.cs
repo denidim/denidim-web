@@ -18,9 +18,9 @@ namespace DenidimWeb.Data.Seeding
     internal class ServicesSeeder : ISeeder
     {
         // The services the add-ons are tied to (AddOnsSeeder).
-        internal const string Website = "small-business-website";
-        internal const string WebsiteWithBooking = "website-with-booking-and-quotes";
-        internal const string OnlineShop = "online-shop";
+        internal const string Website = ServiceSlugs.Website;
+        internal const string WebsiteWithBooking = ServiceSlugs.WebsiteWithBooking;
+        internal const string OnlineShop = ServiceSlugs.OnlineShop;
 
         public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
         {
@@ -111,7 +111,7 @@ namespace DenidimWeb.Data.Seeding
                 },
                 new Service
                 {
-                    Slug = "website-support",
+                    Slug = ServiceSlugs.Support,
                     Name = "Monthly support",
                     MetaTitle = "Website Support Packages from £35 a Month",
                     MetaDescription = "Hosting, backups, updates, monitoring and small changes done within two working days, from £35 a month. Stop with 30 days' notice and the site stays yours.",
