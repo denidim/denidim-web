@@ -75,7 +75,7 @@ type(scope): short imperative title
 - Small commits, one concern each, in the order the work was built, so that someone reading the
   history can follow it step by step.
 - No `Co-Authored-By` trailer and no tool or vendor attribution in a commit or a pull request.
-- Run the Release build and the tests first (Sections 7 and 10).
+- Run the Release build and the tests first (Sections 8 and 11).
 
 ---
 
@@ -128,7 +128,55 @@ type(scope): short imperative title
 
 ---
 
-## 7. C# and StyleCop
+## 7. Forms and validation
+
+What a person types is checked three times, by the same rules each time. In the browser, so
+that a mistake shows before the form is sent. On the server, which is the check that counts:
+a browser's check can be switched off. In the database, which refuses what a mistake in the
+code let through.
+
+1. **The limits and the messages of a model are written once,** in a class of constants named
+   after it in `DenidimWeb.Common` (`EnquiryRules`): each length, each pattern and each
+   message a person may read. The model and every input model of its forms take them from
+   there. No number and no message is typed into an attribute.
+2. **A form has an input model of its own.** It is never bound to a model of the database:
+   that would let a visitor set a field the page does not show. What only the server may set
+   is left out of the input model.
+3. **A field with a known shape has an attribute of its own,** with its pattern, its message
+   and a test of what it accepts and what it refuses: an email address, a UK phone number, a
+   postcode, a person's name. The earlier project has these (Section 12): take them before
+   writing a new one. A pattern has to mean the same in .NET and in a browser: `[0-9]`, not
+   `\d`.
+4. **The browser checks by the same attributes,** through the `data-val` attributes the tag
+   helpers write from them. No rule is written a second time in a script.
+5. **A rule that needs the database is checked in a service:** an address that is taken, an
+   hour that is gone. The service says what was wrong, and the controller puts the message
+   under the field it belongs to. The controller only asks whether the form is valid, calls
+   the service and returns the form or a redirect.
+6. **The database holds the same limits.** `[Required]` and `[MaxLength]` on a model take the
+   model's constants. A rule on a value (a price is never below zero) is a check constraint
+   in the model's configuration, with its migration (Section 10), in SQL that PostgreSQL and
+   Sqlite both read: the tests run on Sqlite.
+7. **A form that is wrong comes back as it was typed,** on the same page, with nothing lost.
+   Each message stands under its field, says in plain words what to do, and is tied to the
+   field for a screen reader (`aria-describedby`, `aria-invalid`). The page opens at the
+   first wrong field. A message that belongs to no field stands at the top of the form. A
+   person the form guard stopped gets the same: the form as typed, with
+   `FormNames.ChallengeFailedMessage`.
+8. **A form that is right is answered with a redirect,** so that a refresh of the page sends
+   nothing a second time. The same message sent twice is thanked twice and saved once.
+9. **A form is easy to fill in.** Each field has a label that stays on the screen, and the
+   `type`, `autocomplete` and `inputmode` that make a phone show the right keyboard and offer
+   the name, the email address and the phone number itself. A field that may stay empty says
+   "optional". A form asks only for what the work needs.
+10. **A form works without a script.** What the server answers is the whole of its behaviour.
+    The browser's check and any motion come on top (Section 6, rule 9).
+11. **Every form has a full-stack test** that sends it wrong and finds, in the page that comes
+    back, what was typed and the message under its field.
+
+---
+
+## 8. C# and StyleCop
 
 StyleCop analyzers run on every build (`src/Directory.Build.props`). A Release build treats a
 warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with none.
@@ -142,7 +190,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 8. Packages
+## 9. Packages
 
 1. **Central Package Management.** Versions go in `src/Directory.Packages.props`. A `.csproj`
    names a package with no `Version`.
@@ -156,7 +204,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 9. The database
+## 10. The database
 
 - **PostgreSQL**, through `Npgsql`. On a developer's machine it runs in Docker
   (`docker-compose.dev.yml`); `README.md` has the steps.
@@ -200,7 +248,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 10. Testing
+## 11. Testing
 
 | Layer | Where | How |
 |---|---|---|
@@ -216,7 +264,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 11. Code carried over from another project
+## 12. Code carried over from another project
 
 The form protection, the email sender, the status pages, the sitemap and the start-up come from
 an earlier project of the developer's. When more is carried over, take the code and leave what
@@ -225,7 +273,7 @@ data. Read every carried-over comment and message as if it were new.
 
 ---
 
-## 12. Documents and writing to the developer
+## 13. Documents and writing to the developer
 
 - Documents and code comments are in English. The chat with the developer is in Bulgarian, plain
   and short, with the verdict first.
