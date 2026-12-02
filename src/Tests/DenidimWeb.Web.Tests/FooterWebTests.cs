@@ -13,6 +13,7 @@ namespace DenidimWeb.Web.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
+    using DenidimWeb.Web.ViewModels.Services;
 
     using Microsoft.AspNetCore.Mvc.Testing;
     using Microsoft.AspNetCore.TestHost;
@@ -90,6 +91,16 @@ namespace DenidimWeb.Web.Tests
         private sealed class ServicesThatCannotBeRead : IServicesService
         {
             public Task<IReadOnlyList<PageLinkViewModel>> GetLinksAsync()
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
+
+            public Task<ServiceListViewModel> GetListAsync()
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
+
+            public Task<ServicePricesViewModel> GetPricesAsync()
             {
                 throw new InvalidOperationException("The database does not answer.");
             }

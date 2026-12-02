@@ -10,11 +10,16 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
+    using DenidimWeb.Web.ViewModels.Services;
 
     using Xunit;
 
     public sealed class ServicesServiceTests : IDisposable
     {
+        // The pound sign by its number: typed as the sign, a wrong file encoding would damage
+        // it here and in the code alike, and the two would still match.
+        private const char Pound = (char)163;
+
         private readonly TestDatabase database = new TestDatabase();
 
         public void Dispose()
@@ -27,42 +32,181 @@ namespace DenidimWeb.Services.Data.Tests
         [Fact]
         public async Task TheLinksAreTheServicesThatAreShownInTheirOrder()
         {
-            using (ApplicationDbContext context = this.database.NewContext())
-            {
-                context.Services.AddRange(
-                    Service("Online shop", order: 3),
-                    Service("Hidden", order: 1, visible: false),
-                    Service("Website", order: 2),
-                    Service("Taken down", order: 0, deleted: true),
-                    Service("Local SEO", order: 7));
-                await context.SaveChangesAsync();
-            }
+            await this.AddAsync(
+                Service("Online shop", order: 3),
+                Service("Hidden", order: 1, visible: false),
+                Service("Website", order: 2),
+                Service("Taken down", order: 0, deleted: true),
+                Service("Local SEO", order: 7));
 
             using ApplicationDbContext fresh = this.database.NewContext();
-            var service = new ServicesService(new EfDeletableEntityRepository<Service>(fresh));
 
-            IReadOnlyList<PageLinkViewModel> links = await service.GetLinksAsync();
+            IReadOnlyList<PageLinkViewModel> links = await NewService(fresh).GetLinksAsync();
 
             Assert.Equal(new[] { "Website", "Online shop", "Local SEO" }, links.Select(x => x.Name));
             Assert.Equal(new[] { "website", "online-shop", "local-seo" }, links.Select(x => x.Slug));
         }
 
-        private static Service Service(string name, int order, bool visible = true, bool deleted = false)
+        [Fact]
+        public async Task TheListHasTheServicesThatAreShownInTheirTwoGroups()
+        {
+            await this.AddAsync(
+                Service("Local SEO", order: 7, group: ServiceGroup.Monthly),
+                Service("Online shop", order: 3),
+                Service("Hidden", order: 1, visible: false),
+                Service("Website", order: 2),
+                Service("Taken down", order: 0, deleted: true),
+                Service("Support", order: 6, group: ServiceGroup.Monthly));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServiceListViewModel list = await NewService(fresh).GetListAsync();
+
+            Assert.Equal(new[] { "Website", "Online shop" }, list.Built.Select(x => x.Name));
+            Assert.Equal(new[] { "Support", "Local SEO" }, list.Monthly.Select(x => x.Name));
+        }
+
+        // One service's line names another by its number ("Everything in 01, plus"), so the
+        // numbers run through both groups and a hidden service leaves no gap in them.
+        [Fact]
+        public async Task ARowsNumberIsItsPlaceAmongTheServicesThatAreShown()
+        {
+            await this.AddAsync(
+                Service("Website", order: 1),
+                Service("Hidden", order: 2, visible: false),
+                Service("Online shop", order: 3),
+                Service("Support", order: 6, group: ServiceGroup.Monthly));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServiceListViewModel list = await NewService(fresh).GetListAsync();
+
+            Assert.Equal(new[] { "01", "02" }, list.Built.Select(x => x.Number));
+            Assert.Equal(new[] { "03" }, list.Monthly.Select(x => x.Number));
+        }
+
+        [Fact]
+        public async Task ARowCarriesTheLineUnderTheNameAndThePriceAsThePageWritesIt()
+        {
+            await this.AddAsync(
+                Service("Website", order: 1, price: 750, priceFrom: true),
+                Service("Business online", order: 5, price: 350),
+                Service("Support", order: 6, group: ServiceGroup.Monthly, price: 35, priceFrom: true),
+                Service("Local SEO", order: 7, group: ServiceGroup.Monthly, price: 240));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServiceListViewModel list = await NewService(fresh).GetListAsync();
+
+            ServiceRowViewModel website = list.Built[0];
+            Assert.Equal("website", website.Slug);
+            Assert.Equal("What Website gives.", website.Summary);
+            Assert.Equal("from " + Pound + "750", website.Price);
+            Assert.Null(website.PricePeriod);
+
+            Assert.Equal(Pound + "350", list.Built[1].Price);
+
+            Assert.Equal("from " + Pound + "35", list.Monthly[0].Price);
+            Assert.Equal("a month", list.Monthly[0].PricePeriod);
+            Assert.Equal(Pound + "240", list.Monthly[1].Price);
+        }
+
+        // "Moving up costs the difference": a customer who has a website and moves up to one
+        // with booking pays the second price less the first, not the second in full.
+        [Fact]
+        public async Task ThePricesAPageNamesAreWorkedOutFromTheServicesOwnPrices()
+        {
+            await this.AddAsync(
+                Service("Website", order: 1, price: 750, slug: ServiceSlugs.Website),
+                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking),
+                Service("Support", order: 6, price: 35, slug: ServiceSlugs.Support));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServicePricesViewModel prices = await NewService(fresh).GetPricesAsync();
+
+            Assert.Equal(Pound + "750", prices.Website);
+            Assert.Equal(Pound + "250", prices.WebsiteInThree);
+            Assert.Equal(Pound + "2,500", prices.WebsiteWithBooking);
+            Assert.Equal(Pound + "1,750", prices.MoveUpToBooking);
+            Assert.Equal(Pound + "35", prices.Support);
+        }
+
+        // The reason the prices are worked out and not typed: one changed in the admin panel
+        // changes in every sentence that names it or is worked out from it.
+        [Fact]
+        public async Task APriceThatIsChangedChangesEveryPriceWorkedOutFromIt()
+        {
+            await this.AddAsync(
+                Service("Website", order: 1, price: 900, slug: ServiceSlugs.Website),
+                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking),
+                Service("Support", order: 6, price: 40, slug: ServiceSlugs.Support));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServicePricesViewModel prices = await NewService(fresh).GetPricesAsync();
+
+            Assert.Equal(Pound + "900", prices.Website);
+            Assert.Equal(Pound + "300", prices.WebsiteInThree);
+            Assert.Equal(Pound + "1,600", prices.MoveUpToBooking);
+            Assert.Equal(Pound + "40", prices.Support);
+        }
+
+        // A page's sentence cannot leave its price out. If hiding a service took its price
+        // away, the home page would fail for every visitor the moment a service was hidden.
+        [Fact]
+        public async Task ThePricesAreReadFromAServiceThatIsHiddenOrDeletedToo()
+        {
+            await this.AddAsync(
+                Service("Website", order: 1, price: 750, slug: ServiceSlugs.Website),
+                Service("Booking", order: 2, price: 2500, slug: ServiceSlugs.WebsiteWithBooking, visible: false),
+                Service("Support", order: 6, price: 35, slug: ServiceSlugs.Support, deleted: true));
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            ServicePricesViewModel prices = await NewService(fresh).GetPricesAsync();
+
+            Assert.Equal(Pound + "1,750", prices.MoveUpToBooking);
+            Assert.Equal(Pound + "35", prices.Support);
+        }
+
+        private static ServicesService NewService(ApplicationDbContext context)
+        {
+            return new ServicesService(new EfDeletableEntityRepository<Service>(context));
+        }
+
+        private static Service Service(
+            string name,
+            int order,
+            bool visible = true,
+            bool deleted = false,
+            ServiceGroup group = ServiceGroup.Built,
+            int price = 100,
+            bool priceFrom = false,
+            string slug = null)
         {
             return new Service
             {
-                Slug = name.ToLowerInvariant().Replace(' ', '-'),
+                Slug = slug ?? name.ToLowerInvariant().Replace(' ', '-'),
                 Name = name,
                 MetaTitle = name,
                 MetaDescription = name,
                 Heading = name,
-                Summary = name,
-                Group = ServiceGroup.Built,
-                Price = 100,
+                Summary = "What " + name + " gives.",
+                Group = group,
+                Price = price,
+                IsPriceFrom = priceFrom,
                 DisplayOrder = order,
                 IsVisible = visible,
                 IsDeleted = deleted,
             };
+        }
+
+        private async Task AddAsync(params Service[] services)
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+            context.Services.AddRange(services);
+            await context.SaveChangesAsync();
         }
     }
 }
