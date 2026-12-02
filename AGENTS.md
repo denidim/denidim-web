@@ -69,13 +69,31 @@ type(scope): short imperative title
 ```
 
 - Conventional Commits, a title and bullets, no prose paragraphs.
-- Small commits, one concern each.
+- Small commits, one concern each, in the order the work was built, so that someone reading the
+  history can follow it step by step.
 - No `Co-Authored-By` trailer and no tool or vendor attribution in a commit or a pull request.
-- Run the Release build and the tests first (Sections 6 and 9).
+- Run the Release build and the tests first (Sections 7 and 10).
 
 ---
 
-## 6. C# and StyleCop
+## 6. Architecture
+
+1. **A controller is thin.** It takes the request, calls a service and returns a view or a
+   redirect. No business rule and no database call in a controller.
+2. **A view only shows a ready view model.** It makes no query, reads no file and works nothing
+   out: a label, a class or a sum is ready before the view is drawn.
+3. **A rule lives in a service**, behind an interface, with a test. What is only display lives in
+   the view model or in one helper, never copied from view to view.
+4. **A service reaches the database only through a repository.**
+5. **Page data goes in the model, not in `ViewData`.** What the layout needs to know about a
+   page (its title, its description, its address) is set in one call, `SetPageMeta`.
+6. **Styles are in `wwwroot/css` and scripts in `wwwroot/js`.** No `<style>` or `<script>` block
+   and no inline handler in a view. A value from the server reaches a script through a `data-`
+   attribute. An exception carries a comment that says why.
+
+---
+
+## 7. C# and StyleCop
 
 StyleCop analyzers run on every build (`src/Directory.Build.props`). A Release build treats a
 warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with none.
@@ -89,7 +107,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 7. Packages
+## 8. Packages
 
 1. **Central Package Management.** Versions go in `src/Directory.Packages.props`. A `.csproj`
    names a package with no `Version`.
@@ -103,7 +121,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 8. The database
+## 9. The database
 
 - **PostgreSQL**, through `Npgsql`. On a developer's machine it runs in Docker
   (`docker-compose.dev.yml`); `README.md` has the steps.
@@ -118,7 +136,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 9. Testing
+## 10. Testing
 
 | Layer | Where | How |
 |---|---|---|
@@ -134,7 +152,7 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 ---
 
-## 10. Code carried over from another project
+## 11. Code carried over from another project
 
 The form protection, the email sender, the status pages, the sitemap and the start-up come from
 an earlier project of the developer's. When more is carried over, take the code and leave what
@@ -143,7 +161,7 @@ data. Read every carried-over comment and message as if it were new.
 
 ---
 
-## 11. Documents and writing to the developer
+## 12. Documents and writing to the developer
 
 - Documents and code comments are in English. The chat with the developer is in Bulgarian, plain
   and short, with the verdict first.
