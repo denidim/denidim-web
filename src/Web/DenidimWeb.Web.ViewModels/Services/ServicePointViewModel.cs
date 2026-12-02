@@ -16,8 +16,8 @@ namespace DenidimWeb.Web.ViewModels.Services
 
         public string LinkNumber { get; set; }
 
-        // What the customer chooses between, when the point is one of a few. Empty for a plain
-        // point.
+        // The parts of the point, each shown in a box of its own under it: what the customer
+        // chooses between, or what is done in which month. Empty for a plain point.
         public IReadOnlyList<ServiceChoiceViewModel> Choices { get; set; }
     }
 }

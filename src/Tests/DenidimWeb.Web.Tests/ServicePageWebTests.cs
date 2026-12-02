@@ -185,6 +185,7 @@ namespace DenidimWeb.Web.Tests
         [InlineData("/services/google-business-profile-setup", "05", "Your business online: Google profile, email and legal pages.")]
         [InlineData("/services/bespoke-booking-system", "04", "A bespoke system, built around the way your firm works.")]
         [InlineData("/services/website-support", "06", "Monthly website support and maintenance.")]
+        [InlineData("/services/local-seo", "07", "Local SEO for trades and local firms.")]
         public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
         {
             HttpClient client = this.server.CreateClient();
@@ -244,6 +245,21 @@ namespace DenidimWeb.Web.Tests
 
             // A service done every month stands on no ladder.
             Assert.DoesNotContain("class=\"ladder\"", main);
+        }
+
+        // What is done in the first month and what in the months after it, each in a box of
+        // its own under the point.
+        [Theory]
+        [InlineData("/services/local-seo", "Month 1", "Months 2 to 6")]
+        public async Task AMonthlyServiceShowsWhatIsDoneWhen(string address, string first, string then)
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync(address)), "main");
+
+            Assert.Contains("<h2>How it works for you.</h2>", main);
+            Assert.Contains("<span class=\"mono\">" + first + "</span>", main);
+            Assert.Contains("<span class=\"mono\">" + then + "</span>", main);
         }
 
         // An address no service has answers "not found". So does the address of a service

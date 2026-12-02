@@ -194,7 +194,8 @@
     white-space: nowrap;
 }
 
-/* A point that is one of a few to choose from: the choices side by side, each in a box. */
+/* A point with parts: what there is to choose from, or what is done in which month. The parts
+   stand side by side under the point, each in a box. */
 .either {
     display: grid;
     grid-auto-flow: column;

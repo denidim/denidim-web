@@ -32,7 +32,6 @@ namespace DenidimWeb.Web.Tests
             "/privacy",
             "/reviews",
             "/services",
-            "/services/local-seo",
             "/services/social-media-management",
             "/terms",
             "/web-design/surrey",
