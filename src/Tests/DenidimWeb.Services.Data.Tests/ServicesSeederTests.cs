@@ -53,7 +53,21 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(new[] { 750m, 2500m, 3000m, 5000m, 350m, 35m, 240m, 180m }, services.Select(x => x.Price));
             Assert.Equal(5, services.Count(x => x.Group == ServiceGroup.Built));
             Assert.All(services, x => Assert.True(x.IsVisible));
-            Assert.Equal("Small Business Website from " + Pound + "750, Pay Once and Own It", services[0].MetaTitle);
+            Assert.Equal("Small Business Website {price}, Pay Once and Own It", services[0].MetaTitle);
+        }
+
+        // A title is the first thing a search result shows. With the number typed into it, it
+        // would go on saying the old price after the price was changed in the admin panel.
+        [Fact]
+        public void EverySeededTitleAndDescriptionNamesThePriceByItsMarkAndNotAsANumber()
+        {
+            foreach (Service service in ServicesSeeder.All())
+            {
+                Assert.Contains(PriceMarks.Price, service.MetaTitle);
+                Assert.Contains(PriceMarks.Price, service.MetaDescription);
+                Assert.DoesNotContain(Pound, service.MetaTitle);
+                Assert.DoesNotContain(Pound, service.MetaDescription);
+            }
         }
 
         // The tests run on Sqlite, which keeps a text of any length. PostgreSQL refuses one
