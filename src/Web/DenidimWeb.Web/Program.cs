@@ -10,6 +10,7 @@ namespace DenidimWeb.Web
     using DenidimWeb.Data.Seeding;
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Services.Data.Portfolio;
+    using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Services.Messaging;
     using DenidimWeb.Web.Services.Forms;
 
@@ -193,6 +194,7 @@ namespace DenidimWeb.Web
             });
             services.AddTransient<IEnquiriesService, EnquiriesService>();
             services.AddTransient<IPortfolioService, PortfolioService>();
+            services.AddTransient<IServicesService, ServicesService>();
 
             // Abuse protection on the public forms. The clock is a service so a test can set the
             // time a form was shown and the time it came back.
