@@ -35,6 +35,15 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("from " + Pound + "750", PriceText.From(750));
         }
 
+        // A service, an add-on and a level of support each keep a price the same way. One
+        // place decides what "the price is where it starts" looks like on a page.
+        [Fact]
+        public void APriceIsWrittenAsItsRowKeepsIt()
+        {
+            Assert.Equal("from " + Pound + "600", PriceText.Of(600, isFrom: true));
+            Assert.Equal(Pound + "350", PriceText.Of(350, isFrom: false));
+        }
+
         // A server set up in another language writes 2500 as "2.500" or "2 500" when asked for
         // a number in its own way. A price on the site must not depend on that.
         [Fact]

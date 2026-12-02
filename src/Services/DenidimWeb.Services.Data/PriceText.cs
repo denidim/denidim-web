@@ -23,5 +23,11 @@ namespace DenidimWeb.Services.Data
         {
             return "from " + Pounds(amount);
         }
+
+        // A price as its row keeps it: the amount, and whether that is only where it starts.
+        public static string Of(decimal amount, bool isFrom)
+        {
+            return isFrom ? From(amount) : Pounds(amount);
+        }
     }
 }

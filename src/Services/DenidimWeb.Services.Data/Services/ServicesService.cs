@@ -63,7 +63,7 @@ namespace DenidimWeb.Services.Data.Services
                     Name = service.Name,
                     Slug = service.Slug,
                     Summary = service.Summary,
-                    Price = service.IsPriceFrom ? PriceText.From(service.Price) : PriceText.Pounds(service.Price),
+                    Price = PriceText.Of(service.Price, service.IsPriceFrom),
                     PricePeriod = isMonthly ? PriceText.AMonth : null,
                 };
 
