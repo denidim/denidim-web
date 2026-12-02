@@ -1,0 +1,17 @@
+@model IReadOnlyList<SupportLevelViewModel>
+@* The levels of the monthly support, side by side, each with what a month of it costs
+   (css/components/cases.css). The price is written here and not through _ServicePrice, which
+   shows a service: a level is not one. *@
+<ul class="cases">
+    @foreach (SupportLevelViewModel level in this.Model)
+    {
+        <li>
+            <h3>@level.Name</h3>
+            @if (level.Includes != null)
+            {
+                <p>@level.Includes</p>
+            }
+            <span class="price">@level.Price<small>@level.PricePeriod</small></span>
+        </li>
+    }
+</ul>

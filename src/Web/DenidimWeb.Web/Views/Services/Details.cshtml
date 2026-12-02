@@ -88,9 +88,8 @@
         </section>
     }
 
-    @* The levels of the monthly support, side by side, each with what a month of it costs.
-       The price is written here and not through _ServicePrice, which shows a service: a level
-       is not one. *@
+    @* The levels of the monthly support, side by side, each with what a month of it costs
+       (_SupportLevels.cshtml). *@
     @if (this.Model.SupportLevels.Count > 0)
     {
         <section class="part">
@@ -99,19 +98,7 @@
                 <p class="mono">By what we look after</p>
             </header>
 
-            <ul class="cases">
-                @foreach (SupportLevelViewModel level in this.Model.SupportLevels)
-                {
-                    <li>
-                        <h3>@level.Name</h3>
-                        @if (level.Includes != null)
-                        {
-                            <p>@level.Includes</p>
-                        }
-                        <span class="price">@level.Price<small>@level.PricePeriod</small></span>
-                    </li>
-                }
-            </ul>
+            <partial name="_SupportLevels" model="this.Model.SupportLevels" />
         </section>
     }
 
