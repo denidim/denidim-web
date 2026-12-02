@@ -17,13 +17,14 @@
     border-top: 1px solid var(--colour-line);
 }
 
+/* A small copy of the site's filled button (buttons.css), sized for one line. */
 .cookie-notice-ok {
-    padding: 0.25rem 0.875rem;
-    font: inherit;
-    font-weight: 700;
+    padding: 0.5rem 0.875rem;
+    font: 500 0.71875rem/1 var(--font-mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
     color: var(--colour-on-accent);
     background: var(--colour-accent);
     border: 0;
-    border-radius: 0.25rem;
     cursor: pointer;
 }

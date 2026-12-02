@@ -27,6 +27,7 @@ namespace DenidimWeb.Web
             "/css/components/environment-strip.css",
             "/css/components/cookie-notice.css",
             "/css/components/forms.css",
+            "/css/components/buttons.css",
         };
     }
 }
