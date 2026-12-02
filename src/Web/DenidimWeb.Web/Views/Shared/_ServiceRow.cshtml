@@ -5,6 +5,6 @@
         <span class="id mono">@this.Model.Number</span>
         <h3>@this.Model.Name</h3>
         <p>@this.Model.Summary</p>
-        <span class="price">@(this.Model.Price)@if (this.Model.PricePeriod != null) {<small>@this.Model.PricePeriod</small>}</span>
+        <partial name="_ServicePrice" model="this.Model" />
     </a>
 </li>

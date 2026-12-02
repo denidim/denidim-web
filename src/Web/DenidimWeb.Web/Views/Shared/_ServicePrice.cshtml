@@ -1,0 +1,4 @@
+@model ServiceRowViewModel
+@* The price of a service, as every page shows it: the price and, for a service done every
+   month, "a month" after it (css/components/schedule.css). *@
+<span class="price">@(this.Model.Price)@if (this.Model.PricePeriod != null) {<small>@this.Model.PricePeriod</small>}</span>
