@@ -56,6 +56,12 @@ namespace DenidimWeb.Data.Models
         [MaxLength(1000)]
         public string Facts { get; set; }
 
+        // The heading above the example, as in "How your customer uses it.". It is a text of
+        // the service and not of the page, because who the example follows differs: the
+        // customer's customer for a website, the owner for the monthly support.
+        [MaxLength(100)]
+        public string ExampleHeading { get; set; }
+
         // Whose day the example on the page follows, as in "an alloy wheel workshop".
         [MaxLength(100)]
         public string ExampleName { get; set; }
@@ -64,9 +70,35 @@ namespace DenidimWeb.Data.Models
         [MaxLength(1500)]
         public string ExampleSteps { get; set; }
 
+        // For a service that is a different job for every customer: a few jobs it could be,
+        // one per line, "whose | what we build | about what it costs". Not the steps above,
+        // which follow one example from its start to its end.
+        //
+        // The sums in the third part are estimates for a made-up job and are written as
+        // numbers. Only where the first one starts is the service's own price, and carries
+        // its mark.
+        [MaxLength(1500)]
+        public string Examples { get; set; }
+
+        // How the service is sold, when that takes more than a price and a start: its steps
+        // in order, one per line, "title | text".
+        [MaxLength(1500)]
+        public string Process { get; set; }
+
+        // In pounds: what the written description of the work costs, for a service that is
+        // sold by one. Null for a service that needs none. A text names it by its mark,
+        // {description}.
+        public decimal? DescriptionPrice { get; set; }
+
+        // In pounds: what an hour of work outside the service costs, for a service that is
+        // charged by the month and has such work. A text names it by its mark, {hour}.
+        public decimal? HourPrice { get; set; }
+
         // "What is in it", one point per line: "title | text". A third part is the slug of the
         // service the point leads to. A line that starts with a label in square brackets,
-        // "[Either] title | text", is one of a few to choose from under the point above it.
+        // "[Either] title | text", is a part of the point above it and is shown in a box of
+        // its own under that point: one of a few to choose from ("Either", "Or"), or what is
+        // done when ("Month 1", "Every month").
         [MaxLength(3000)]
         public string Included { get; set; }
 

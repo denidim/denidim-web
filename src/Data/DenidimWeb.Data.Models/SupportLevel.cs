@@ -20,6 +20,12 @@ namespace DenidimWeb.Data.Models
         [MaxLength(100)]
         public string Name { get; set; }
 
+        // What a month of the level covers, in a sentence or two. The page of the monthly
+        // support shows it under the level's name. A level with no text is shown with its
+        // name and its price alone.
+        [MaxLength(500)]
+        public string Includes { get; set; }
+
         // In pounds, for one month.
         public decimal Price { get; set; }
 

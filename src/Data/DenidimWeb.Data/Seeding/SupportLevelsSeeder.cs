@@ -32,6 +32,7 @@ namespace DenidimWeb.Data.Seeding
                 new SupportLevel
                 {
                     Name = "A small website",
+                    Includes = "Hosting, the security certificate, backups, updates and monitoring, with up to 2 small changes a month.",
                     Price = 35,
                     IsPriceFrom = false,
                     Services = { services[ServiceSlugs.Website] },
@@ -39,6 +40,7 @@ namespace DenidimWeb.Data.Seeding
                 new SupportLevel
                 {
                     Name = "A website with booking or a shop",
+                    Includes = "Everything in the level for a small website, plus a backup of the database every day and up to 8 small changes a month.",
                     Price = 80,
                     IsPriceFrom = false,
                     Services = { services[ServiceSlugs.WebsiteWithBooking], services[ServiceSlugs.OnlineShop] },
@@ -46,6 +48,7 @@ namespace DenidimWeb.Data.Seeding
                 new SupportLevel
                 {
                     Name = "A custom system",
+                    Includes = "Agreed in writing together with the system.",
                     Price = 150,
                     IsPriceFrom = true,
                     Services = { services[ServiceSlugs.CustomSystem] },
