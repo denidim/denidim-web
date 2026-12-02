@@ -51,6 +51,39 @@
     color: var(--colour-text);
 }
 
+/* Lines of the schedule that are not services, such as the add-ons in the list of prices: what
+   it is, what it goes with and its price. A line has no number and no page of its own, so it
+   is no link and does not answer to the pointer. */
+.lines li {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 170px;
+    gap: 32px;
+    align-items: baseline;
+    padding: 22px 20px 22px 0;
+    border-top: 1px solid var(--colour-line);
+}
+
+.lines li:last-child {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+/* A line's name is a sentence more often than a word or two, so it is set smaller than the
+   name of a service. */
+.lines h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.lines p {
+    color: var(--colour-text);
+}
+
+.lines p .mono {
+    margin-right: 8px;
+    color: var(--colour-text-muted);
+}
+
 /* A price, wherever a page shows one in the open: in the orange, in the font of the labels. */
 .price {
     color: var(--colour-accent);
@@ -85,6 +118,18 @@
     .rows p {
         grid-column: 1 / -1;
         grid-row: 3;
+    }
+
+    /* A line is its name with the price beside it, then what it goes with. */
+    .lines li {
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+        padding: 20px 0;
+    }
+
+    .lines p {
+        grid-column: 1 / -1;
+        grid-row: 2;
     }
 }
 

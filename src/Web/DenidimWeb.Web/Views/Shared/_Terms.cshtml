@@ -1,7 +1,8 @@
 @model ServicePricesViewModel
 @* The four facts that hold whatever is bought, in one strip (css/components/title-block.css):
-   the price, how it is paid, whose the work is and the support that comes with it. They are
-   written here once, so two pages that show them cannot come to say different things. *@
+   the price, how it is paid, whose the work is and the support that comes with it. The home
+   page and the list of prices show them. They are written here once, so the two pages cannot
+   come to say different things. *@
 <ul class="block">
     <li><span class="mono">Price</span><strong>Fixed, in writing</strong><p>Agreed before any work starts.</p></li>
     <li><span class="mono">Payment</span><strong>50/50 or 3 × @this.Model.WebsiteInThree</strong><p>For a @this.Model.Website website. Bigger jobs in stages.</p></li>

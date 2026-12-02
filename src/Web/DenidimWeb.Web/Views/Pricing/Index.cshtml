@@ -1,0 +1,96 @@
+@model PricingPageViewModel
+@* The list of prices, from the top: the head, the services with their prices, the levels of
+   the monthly support, the add-ons, how a price is agreed and paid, and the call every page
+   ends with.
+
+   Its words are written here. Every price comes from the model, the ones in the lists and the
+   ones a sentence names: a price changed in the admin panel then changes on this page too. A
+   list that is empty is left off with its heading. *@
+
+@* The head. On a phone it is the whole first screen, so it says what the page lists and where
+   the prices start. *@
+<header class="page-head">
+    <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForPricing()" />
+    <p class="tag mono">Pricing · fixed, in writing</p>
+    <h1>Website prices, in one list.</h1>
+    <p class="lede">Every service and every add-on, each with its price. A website starts at @this.Model.Prices.Website. <strong>The price in your offer is fixed, in writing, before any work starts.</strong></p>
+    <div class="cta">
+        <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
+        @if (this.Model.AddOns.Count > 0)
+        {
+            <a class="btn ghost" href="#add-ons">See the add-ons</a>
+        }
+    </div>
+</header>
+
+<section class="part">
+    <header class="head">
+        <h2>The services.</h2>
+        <p class="mono">Schedule of works</p>
+    </header>
+
+    <partial name="_ServiceList" model="this.Model.Services" />
+
+    @if (this.Model.Prices.Description != null)
+    {
+        <p class="fine">A custom system starts with a written description of the work. It costs @this.Model.Prices.Description, and that comes off the price if you go ahead.</p>
+    }
+</section>
+
+@if (this.Model.SupportLevels.Count > 0)
+{
+    <section class="part">
+        <header class="head">
+            <h2>Monthly support, by level.</h2>
+            <p class="mono">By what we look after</p>
+        </header>
+
+        <partial name="_SupportLevels" model="this.Model.SupportLevels" />
+
+        <p class="fine">
+            Two months of support are in the price of every website and shop we build.
+            @if (this.Model.Prices.Hour != null)
+            {
+                <text>Extra work is @this.Model.Prices.Hour an hour.</text>
+            }
+        </p>
+    </section>
+}
+
+@* The add-ons, a line each: what it is, the services it can be added to and its price
+   (css/components/schedule.css). *@
+@if (this.Model.AddOns.Count > 0)
+{
+    <section class="part" id="add-ons">
+        <header class="head">
+            <h2>Add-ons.</h2>
+            <p class="mono">Add them when you need them</p>
+        </header>
+
+        <ul class="lines">
+            @foreach (AddOnViewModel addOn in this.Model.AddOns)
+            {
+                <li>
+                    <h3>@addOn.Name</h3>
+                    <p><span class="mono">For</span> @addOn.GoesWith</p>
+                    <span class="price">@addOn.Price</span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@* How a price is agreed and paid: the four facts the home page shows (_Terms.cshtml), and
+   what moving up to a bigger service costs. *@
+<section class="part">
+    <header class="head">
+        <h2>How you pay.</h2>
+        <p class="mono">With every price</p>
+    </header>
+
+    <partial name="_Terms" model="this.Model.Prices" />
+
+    <p class="fine">Moving up costs the difference. Start with a website and move up within 12 months: you pay @this.Model.Prices.MoveUpToBooking for a website with booking, or @this.Model.Prices.MoveUpToShop for an online shop.</p>
+</section>
+
+<partial name="_Call" model="this.Model.Call" />

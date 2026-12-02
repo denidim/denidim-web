@@ -10,6 +10,15 @@ namespace DenidimWeb.Web.Tests
     public class SiteBreadcrumbsTests
     {
         [Fact]
+        public void TheTrailOfTheListOfPricesIsTheHomePageAndThenTheListItself()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForPricing();
+
+            Assert.Equal(new[] { "Home", "Pricing" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
+        [Fact]
         public void TheTrailOfTheListOfServicesIsTheHomePageAndThenTheListItself()
         {
             IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForServices();
