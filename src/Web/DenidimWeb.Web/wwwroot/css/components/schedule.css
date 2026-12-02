@@ -1,0 +1,102 @@
+/* The schedule: the services as rows, like the list of works on a drawing (_ServiceList.cshtml).
+   A group has a line of two labels above it. A row is one link: a number, the name, a line of
+   text and the price. */
+.group {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 14px;
+    color: var(--colour-text-muted);
+}
+
+.rows + .group {
+    margin-top: 64px;
+}
+
+.rows a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px 1.15fr 2fr 170px;
+    gap: 32px;
+    align-items: baseline;
+    padding: 28px 20px 28px 0;
+    border-top: 1px solid var(--colour-line);
+}
+
+.rows li:last-child a {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+/* Under the pointer a row gets a trace of orange and an orange edge. */
+.rows a:hover {
+    background: var(--colour-accent-wash);
+}
+
+.rows a:hover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    bottom: -1px;
+    width: 3px;
+    background: var(--colour-accent);
+}
+
+.rows .id {
+    color: var(--colour-text-muted);
+}
+
+.rows p {
+    max-width: 36em;
+    color: var(--colour-text);
+}
+
+/* A price, wherever a page shows one in the open: in the orange, in the font of the labels. */
+.price {
+    color: var(--colour-accent);
+    font: 500 1.0625rem/1 var(--font-mono);
+    white-space: nowrap;
+    text-align: right;
+}
+
+/* What follows the price of a service done every month: "a month". */
+.price small {
+    margin-left: 4px;
+    color: var(--colour-text-muted);
+    font-size: 0.75rem;
+}
+
+/* On a phone a row is the number, then the name with the price beside it, then the text. */
+@media (max-width: 900px) {
+    .rows a {
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+        padding: 24px 0;
+    }
+
+    .rows .id {
+        grid-column: 1 / -1;
+    }
+
+    .rows h3 {
+        font-size: 1.4375rem;
+    }
+
+    .rows p {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+}
+
+/* It also steps to the right, unless the visitor asked the system for less motion: then it
+   gets the colours and stays where it is. */
+@media (prefers-reduced-motion: no-preference) {
+    .rows a {
+        transition: background 0.2s, padding 0.2s;
+    }
+
+    .rows a:hover {
+        padding-left: 20px;
+        padding-right: 0;
+    }
+}

@@ -1,0 +1,75 @@
+/* Steps in order: a line with a numbered circle on it for each step, and the step's name and
+   text under its circle. The numbers are counted by the stylesheet, so a step added to the
+   list numbers itself. */
+.steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 32px;
+    padding-top: 52px;
+    counter-reset: step;
+}
+
+.steps::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 14px;
+    height: 1px;
+    background: var(--colour-drawing);
+    opacity: 0.5;
+}
+
+.steps li {
+    position: relative;
+    counter-increment: step;
+}
+
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: -52px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border: 1.5px solid var(--colour-accent);
+    border-radius: 50%;
+    background: var(--colour-background);
+    color: var(--colour-accent);
+    font: 500 0.75rem/1 var(--font-mono);
+}
+
+.steps h3 {
+    margin-bottom: 10px;
+}
+
+.steps p {
+    color: var(--colour-text);
+    font-size: 1rem;
+}
+
+/* On a phone the line runs down the left side and the steps follow one under another. */
+@media (max-width: 900px) {
+    .steps {
+        grid-template-columns: 1fr;
+        gap: 34px;
+        padding: 0 0 0 48px;
+    }
+
+    .steps::before {
+        left: 14px;
+        right: auto;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        height: auto;
+    }
+
+    .steps li::before {
+        top: 0;
+        left: -48px;
+    }
+}

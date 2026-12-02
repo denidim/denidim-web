@@ -1,0 +1,55 @@
+/* The title block: a few facts side by side in one strip, like the box in the corner of a
+   drawing that says what the sheet is. Each fact is a small label, the fact itself and one
+   line under it. */
+.block {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.block li {
+    padding: 22px 24px 26px;
+    border-left: 1px solid var(--colour-line);
+}
+
+.block li:first-child {
+    border-left: 0;
+}
+
+.block .mono {
+    color: var(--colour-text-muted);
+}
+
+.block strong {
+    display: block;
+    margin: 12px 0 6px;
+    font: 600 1.5625rem/1.1 var(--font-body);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+.block p {
+    color: var(--colour-text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+
+/* On a phone the four stand two by two. */
+@media (max-width: 900px) {
+    .block {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .block li:nth-child(3) {
+        border-left: 0;
+    }
+
+    .block li:nth-child(n+3) {
+        border-top: 1px solid var(--colour-line);
+    }
+
+    .block strong {
+        font-size: 1.3125rem;
+    }
+}

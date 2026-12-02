@@ -11,6 +11,9 @@
     --colour-background: #0a1020;
     --colour-surface: #0e1730;
 
+    /* The surface a little see-through, for a box that lies on the grid and lets it show. */
+    --colour-surface-soft: rgba(14, 23, 48, 0.7);
+
     /* Three tones of text: what must stand out, what is read, what only labels. */
     --colour-ink: #e8ecf5;
     --colour-text: #c3cbdc;
@@ -24,6 +27,14 @@
 
     --colour-accent: #ff6a1a;
     --colour-on-accent: #0a1020;
+
+    /* The accent thinned out: a trace of it under a row the pointer is on, and a little more
+       as the glow at the side of a box that asks for something. */
+    --colour-accent-wash: rgba(255, 106, 26, 0.06);
+    --colour-accent-glow: rgba(255, 106, 26, 0.1);
+
+    /* The pale blue of a drawing as a filled shape: a block of text in a drawn screen. */
+    --colour-drawing-wash: rgba(134, 169, 255, 0.17);
 
     --colour-warning: #ffc46b;
     --colour-warning-surface: #3a2a08;

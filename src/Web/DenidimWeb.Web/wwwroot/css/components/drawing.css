@@ -1,0 +1,47 @@
+/* A line drawing: a picture made of thin pale lines, as on a blueprint. The drawing itself is
+   an SVG written in the page, and it takes its colours from here.
+
+   A shape is a line unless it is marked: "wash" is a pale filled block (a line of text in a
+   drawn screen), "accent" is the one orange thing (the button), "ground" is filled with the
+   page's own colour so it covers what is drawn behind it. A "pin" is a numbered circle that
+   points at a part of the drawing.
+
+   The sizes of the letters are in the drawing's own units, not in rem: they are part of the
+   picture and grow and shrink with it. */
+.drawing svg {
+    display: block;
+    width: 100%;
+    color: var(--colour-drawing);
+}
+
+.drawing .wash {
+    fill: var(--colour-drawing-wash);
+    stroke: none;
+}
+
+.drawing .accent {
+    fill: var(--colour-accent);
+    stroke: none;
+}
+
+.drawing .ground {
+    fill: var(--colour-background);
+}
+
+.drawing text {
+    fill: var(--colour-text-muted);
+    stroke: none;
+    font: 500 10px var(--font-mono);
+    letter-spacing: 0.12em;
+}
+
+.drawing .pin circle {
+    fill: var(--colour-background);
+    stroke: var(--colour-accent);
+}
+
+.drawing .pin text {
+    fill: var(--colour-accent);
+    font-size: 10.5px;
+    letter-spacing: 0;
+}
