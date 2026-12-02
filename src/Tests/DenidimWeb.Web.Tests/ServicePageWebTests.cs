@@ -186,6 +186,7 @@ namespace DenidimWeb.Web.Tests
         [InlineData("/services/bespoke-booking-system", "04", "A bespoke system, built around the way your firm works.")]
         [InlineData("/services/website-support", "06", "Monthly website support and maintenance.")]
         [InlineData("/services/local-seo", "07", "Local SEO for trades and local firms.")]
+        [InlineData("/services/social-media-management", "08", "Social media for local firms.")]
         public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
         {
             HttpClient client = this.server.CreateClient();
@@ -251,6 +252,7 @@ namespace DenidimWeb.Web.Tests
         // its own under the point.
         [Theory]
         [InlineData("/services/local-seo", "Month 1", "Months 2 to 6")]
+        [InlineData("/services/social-media-management", "Month 1", "Every month")]
         public async Task AMonthlyServiceShowsWhatIsDoneWhen(string address, string first, string then)
         {
             HttpClient client = this.server.CreateClient();

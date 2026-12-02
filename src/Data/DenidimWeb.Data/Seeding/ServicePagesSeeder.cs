@@ -312,6 +312,34 @@ namespace DenidimWeb.Data.Seeding
                     },
                     NotIncluded = "Not in it: the money for adverts, and social media, which is a service of its own.",
                 },
+                new ServicePage
+                {
+                    Slug = ServiceSlugs.SocialMedia,
+                    Lede = "For a local firm with no time for Facebook and Instagram: tidy pages, 8 posts every month that you approve first, and a calendar for your local groups.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | A month.",
+                        "Posts | 8 a month | On Facebook and Instagram, each with a picture and text.",
+                        "Local groups | Up to 20 | A calendar by day, with ready text.",
+                        "Contract | At least 3 months | The pages and the plan are set up in the first.",
+                    },
+                    ExampleHeading = WorksForYou,
+                    ExampleName = "an alloy wheel workshop",
+                    ExampleSteps = new[]
+                    {
+                        "The wheel workshop has no time for Facebook. We tidy its pages and publish 8 posts every month.",
+                        "We give it a calendar: which local groups, on which day and with what text to post an advert.",
+                        "The owner only copies and posts, two minutes a day.",
+                    },
+                    Included = new[]
+                    {
+                        "8 posts every month | On the two networks, each with a picture and text. You see them beforehand and approve them.",
+                        "The work, month by month | The pages and the plan for the groups are set up in the first month.",
+                        "[Month 1] Set-up | Tidy Facebook and Instagram pages, and a plan for the local groups: up to 20 groups for your areas, the rules of each, a calendar by day and ready text.",
+                        "[Every month] Posts and calendar | 8 posts, an updated calendar for the groups and a short report.",
+                    },
+                    NotIncluded = "Not in it: posting in the groups, which you do from your own profile, following the calendar; replying to comments and messages; video and photography; and paid adverts.",
+                },
             };
         }
 
