@@ -7,5 +7,10 @@ namespace DenidimWeb.Web.ViewModels.Services
         public string Name { get; set; }
 
         public string Price { get; set; }
+
+        // The services it can be added to, by their names, as the list of prices writes them:
+        // "Website with booking and quotes, Online shop". Null on the page of a service, which
+        // lists only its own add-ons.
+        public string GoesWith { get; set; }
     }
 }

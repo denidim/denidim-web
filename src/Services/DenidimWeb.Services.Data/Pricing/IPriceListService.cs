@@ -12,5 +12,9 @@ namespace DenidimWeb.Services.Data.Pricing
         // The levels of the monthly support, in their order, each with what a month of it
         // covers and what a month costs.
         Task<IReadOnlyList<SupportLevelViewModel>> GetSupportLevelsAsync();
+
+        // The add-ons that are shown, in their order, each with its price and the services it
+        // can be added to.
+        Task<IReadOnlyList<AddOnViewModel>> GetAddOnsAsync();
     }
 }

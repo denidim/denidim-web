@@ -350,7 +350,9 @@ namespace DenidimWeb.Services.Data.Tests
             using ApplicationDbContext context = this.database.NewContext();
 
             var rows = new EfDeletableEntityRepository<Service>(context);
-            var priceList = new PriceListService(new EfDeletableEntityRepository<SupportLevel>(context));
+            var priceList = new PriceListService(
+                new EfDeletableEntityRepository<SupportLevel>(context),
+                new EfDeletableEntityRepository<AddOn>(context));
 
             return await new ServicePageService(new ServicesService(rows), priceList, rows).GetAsync(slug);
         }

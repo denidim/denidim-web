@@ -16,10 +16,14 @@ namespace DenidimWeb.Services.Data.Pricing
     public class PriceListService : IPriceListService
     {
         private readonly IDeletableEntityRepository<SupportLevel> supportLevels;
+        private readonly IDeletableEntityRepository<AddOn> addOns;
 
-        public PriceListService(IDeletableEntityRepository<SupportLevel> supportLevels)
+        public PriceListService(
+            IDeletableEntityRepository<SupportLevel> supportLevels,
+            IDeletableEntityRepository<AddOn> addOns)
         {
             this.supportLevels = supportLevels;
+            this.addOns = addOns;
         }
 
         public async Task<IReadOnlyList<SupportLevelViewModel>> GetSupportLevelsAsync()
@@ -37,6 +41,31 @@ namespace DenidimWeb.Services.Data.Pricing
                     Includes = string.IsNullOrEmpty(x.Includes) ? null : x.Includes,
                     Price = PriceText.Of(x.Price, x.IsPriceFrom),
                     PricePeriod = PriceText.AMonth,
+                })
+                .ToList();
+        }
+
+        public async Task<IReadOnlyList<AddOnViewModel>> GetAddOnsAsync()
+        {
+            // An add-on is read with the services it goes with that are shown, in the order
+            // the services are sold in.
+            List<AddOn> shown = await this.addOns
+                .AllAsNoTracking()
+                .Where(x => x.IsVisible)
+                .Include(x => x.Services.Where(service => service.IsVisible).OrderBy(service => service.DisplayOrder))
+                .OrderBy(x => x.DisplayOrder)
+                .ThenBy(x => x.Id)
+                .ToListAsync();
+
+            // One that is left with no service has nothing to be added to, so it is not on
+            // the list.
+            return shown
+                .Where(x => x.Services.Count > 0)
+                .Select(x => new AddOnViewModel
+                {
+                    Name = x.Name,
+                    Price = PriceText.Of(x.Price, x.IsPriceFrom, x.PriceNote),
+                    GoesWith = string.Join(", ", x.Services.Select(service => service.Name)),
                 })
                 .ToList();
         }

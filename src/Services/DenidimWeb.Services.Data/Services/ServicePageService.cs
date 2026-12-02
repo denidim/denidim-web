@@ -225,14 +225,10 @@ namespace DenidimWeb.Services.Data.Services
 
         private static AddOnViewModel AddOnOf(AddOn addOn)
         {
-            string price = PriceText.Of(addOn.Price, addOn.IsPriceFrom);
-
             return new AddOnViewModel
             {
                 Name = addOn.Name,
-
-                // "£60 for each 20": what the price buys, when that is not the whole add-on.
-                Price = string.IsNullOrEmpty(addOn.PriceNote) ? price : price + " " + addOn.PriceNote,
+                Price = PriceText.Of(addOn.Price, addOn.IsPriceFrom, addOn.PriceNote),
             };
         }
 

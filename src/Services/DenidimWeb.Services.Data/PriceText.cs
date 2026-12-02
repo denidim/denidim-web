@@ -29,5 +29,14 @@ namespace DenidimWeb.Services.Data
         {
             return isFrom ? From(amount) : Pounds(amount);
         }
+
+        // A price with what it buys written after it, "£60 for each 20", for a price that is
+        // not for the whole thing. With no note it is the price alone.
+        public static string Of(decimal amount, bool isFrom, string note)
+        {
+            string price = Of(amount, isFrom);
+
+            return string.IsNullOrEmpty(note) ? price : price + " " + note;
+        }
     }
 }

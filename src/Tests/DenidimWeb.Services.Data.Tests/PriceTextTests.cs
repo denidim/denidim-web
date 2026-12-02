@@ -44,6 +44,16 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(Pound + "350", PriceText.Of(350, isFrom: false));
         }
 
+        // "£60 for each 20": the price of an add-on that is sold by the piece. Every page that
+        // lists the add-on writes it this way.
+        [Fact]
+        public void APriceThatIsNotForTheWholeThingSaysWhatItBuys()
+        {
+            Assert.Equal(Pound + "60 for each 20", PriceText.Of(60, isFrom: false, note: "for each 20"));
+            Assert.Equal("from " + Pound + "600", PriceText.Of(600, isFrom: true, note: null));
+            Assert.Equal(Pound + "350", PriceText.Of(350, isFrom: false, note: string.Empty));
+        }
+
         // A server set up in another language writes 2500 as "2.500" or "2 500" when asked for
         // a number in its own way. A price on the site must not depend on that.
         [Fact]
