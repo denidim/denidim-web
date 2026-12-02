@@ -12,7 +12,7 @@ tests beside them.
 |---|---|
 | `src/DenidimWeb.Common` | Constants shared by every project |
 | `src/Data/DenidimWeb.Data.Common` | Base models and the repository interfaces |
-| `src/Data/DenidimWeb.Data.Models` | The models: the pages kept in the database (services, kinds of business, places, example sites), add-ons, reviews, questions, enquiries, accounts |
+| `src/Data/DenidimWeb.Data.Models` | The models: the pages kept in the database (services, kinds of business, places, example sites), add-ons, levels of support, reviews, questions, enquiries, accounts |
 | `src/Data/DenidimWeb.Data` | The database context, the migrations, the repositories, the seeding |
 | `src/Services/DenidimWeb.Services.Data` | The services the controllers call |
 | `src/Services/DenidimWeb.Services.Messaging` | Sending email |

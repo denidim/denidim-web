@@ -97,10 +97,20 @@ type(scope): short imperative title
    `SiteAddresses`. A view links to the page through it and does not spell the address out.
 8. **A price is written once.** A page shows a price through `PriceText`, and a price that a
    sentence names comes from the model (`ServicePricesViewModel`), worked out from the
-   services' prices. No price is typed into a view.
+   services' prices. No price is typed into a view. A text kept in the database names one of
+   our prices by its mark, such as `{price}`, never as a number: the page writes the price
+   over the mark (`PriceMarks`). A price with a pound sign in such a text is somebody else's,
+   as in an example.
 9. **What is on the screen when a page opens does not wait for a script.** Its text stands
    still. `motion.js` moves only what is further down the page, and a visitor who asked the
    system for less motion gets none.
+10. **A page below the home page starts with its head and its breadcrumbs.** The head
+    (`page-head.css`) says what the page is, what the thing costs and carries the button: on a
+    phone it is the whole first screen. The trail of each kind of page is written once, in
+    `SiteBreadcrumbs`.
+11. **A drawing is a view of its own.** The words beside it are data; the picture is a file,
+    found by a rule and not named in the database (`ServiceDrawings`). A page shows the words
+    alone when the file is not there.
 
 ---
 
@@ -146,9 +156,14 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   main heading, order and whether it shows. A slug is unique in its table and does not change
   once the page is public. A page's own blocks of text are added to its model when the page
   is built, not before.
+- **A block of a page is one text column**, so that it is one field in the admin panel. A
+  list holds one point per line, with the parts of a point parted by `|` (`PageLines`); the
+  model's comment says what the parts are. A block left empty is left off the page, and a
+  service with no lede has no page: its address answers "not found".
 - **A seeder adds only what is missing and never writes over a row.** It runs on every start
   of the site, and the rows are meant to be changed in the admin panel: a seeder that wrote
-  its own values again would undo those changes on the next deploy.
+  its own values again would undo those changes on the next deploy. The texts of a page are
+  added once, to a row whose page has none.
 - **An enquiry holds a person's details.** It has no "deleted" mark: deleted means gone. Do not
   log what a visitor typed, and do not add a place that keeps it without saying so in the plan.
 
