@@ -1,5 +1,7 @@
 namespace DenidimWeb.Data
 {
+    using DenidimWeb.Data.Seeding;
+
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
@@ -26,6 +28,9 @@ namespace DenidimWeb.Data
 
             var builder = new DbContextOptionsBuilder<ApplicationDbContext>();
             builder.UseNpgsql(connectionString);
+
+            // "dotnet ef database update" seeds the database as the site's start does.
+            builder.UseApplicationSeeding();
 
             return new ApplicationDbContext(builder.Options);
         }

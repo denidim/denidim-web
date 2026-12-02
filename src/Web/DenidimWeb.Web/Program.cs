@@ -60,6 +60,7 @@ namespace DenidimWeb.Web
                 }
 
                 options.UseNpgsql(connectionString);
+                options.UseApplicationSeeding();
             });
 
             // Accounts for the admin panel. AddIdentity, not AddDefaultIdentity: it brings the
@@ -238,7 +239,9 @@ namespace DenidimWeb.Web
                 return next(context);
             });
 
-            // Bring the database up to date and seed it on start-up.
+            // Bring the database up to date on start-up. Migrate() and EnsureCreated() also seed
+            // it: the seeding is attached to the database where it is registered above
+            // (UseApplicationSeeding), and EF runs it when either is done.
             using (IServiceScope serviceScope = app.Services.CreateScope())
             {
                 ApplicationDbContext dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -255,8 +258,6 @@ namespace DenidimWeb.Web
                 {
                     dbContext.Database.EnsureCreated();
                 }
-
-                new ApplicationDbContextSeeder().SeedAsync(dbContext, serviceScope.ServiceProvider).GetAwaiter().GetResult();
             }
 
             if (app.Environment.IsDevelopment())

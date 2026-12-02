@@ -5,6 +5,7 @@ namespace DenidimWeb.Web.Tests
     using System.Linq;
 
     using DenidimWeb.Data;
+    using DenidimWeb.Data.Seeding;
     using DenidimWeb.Web.Services.Forms;
 
     using Microsoft.AspNetCore.Hosting;
@@ -60,7 +61,7 @@ namespace DenidimWeb.Web.Tests
                 RemoveDbContextRegistrations(services);
 
                 this.connection.Open();
-                services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(this.connection));
+                services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(this.connection).UseApplicationSeeding());
             });
         }
 

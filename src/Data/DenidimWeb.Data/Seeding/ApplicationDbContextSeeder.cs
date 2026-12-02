@@ -1,42 +1,47 @@
 namespace DenidimWeb.Data.Seeding
 {
-    using System;
-    using System.Collections.Generic;
+    using System.Threading;
     using System.Threading.Tasks;
 
-    using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Logging;
+    using Microsoft.EntityFrameworkCore;
 
-    // Runs each time the site starts, so every seeder adds only what is not there yet.
-    public class ApplicationDbContextSeeder : ISeeder
+    // Every seeder, in the order they run. EF calls it after it has brought the database up to
+    // date (SeedingOptions), on every start of the site, so every seeder adds only what is not
+    // there yet.
+    //
+    // What each seeder adds is saved before the next one runs: the add-ons and the levels of
+    // support read the services.
+    internal static class ApplicationDbContextSeeder
     {
-        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
+        private static readonly ISeeder[] Seeders =
         {
-            if (dbContext == null)
+            new RolesSeeder(),
+            new ServicesSeeder(),
+            new AddOnsSeeder(),
+            new SupportLevelsSeeder(),
+        };
+
+        // The second value says whether EF changed the database just before. Every seeder looks
+        // at what is there instead, so it is not read.
+        public static void Seed(DbContext context, bool storeManagementPerformed)
+        {
+            var dbContext = (ApplicationDbContext)context;
+
+            foreach (ISeeder seeder in Seeders)
             {
-                throw new ArgumentNullException(nameof(dbContext));
+                seeder.Seed(dbContext);
+                dbContext.SaveChanges();
             }
+        }
 
-            if (serviceProvider == null)
+        public static async Task SeedAsync(DbContext context, bool storeManagementPerformed, CancellationToken cancellationToken)
+        {
+            var dbContext = (ApplicationDbContext)context;
+
+            foreach (ISeeder seeder in Seeders)
             {
-                throw new ArgumentNullException(nameof(serviceProvider));
-            }
-
-            ILogger logger = serviceProvider.GetService<ILoggerFactory>().CreateLogger(typeof(ApplicationDbContextSeeder));
-
-            var seeders = new List<ISeeder>
-                          {
-                              new RolesSeeder(),
-                              new ServicesSeeder(),
-                              new AddOnsSeeder(),
-                              new SupportLevelsSeeder(),
-                          };
-
-            foreach (ISeeder seeder in seeders)
-            {
-                await seeder.SeedAsync(dbContext, serviceProvider);
-                await dbContext.SaveChangesAsync();
-                logger.LogInformation("Seeder {Seeder} done.", seeder.GetType().Name);
+                await seeder.SeedAsync(dbContext, cancellationToken);
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
         }
     }

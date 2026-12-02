@@ -1,8 +1,8 @@
 namespace DenidimWeb.Data.Seeding
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
     using System.Threading.Tasks;
 
     using DenidimWeb.Data.Models;
@@ -16,16 +16,18 @@ namespace DenidimWeb.Data.Seeding
     // way the add-ons are (AddOnsSeeder), with its number written beside it.
     internal class SupportLevelsSeeder : ISeeder
     {
-        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
+        public void Seed(ApplicationDbContext dbContext)
         {
-            List<string> taken = await dbContext.SupportLevels
-                .IgnoreQueryFilters()
-                .Select(x => x.Code)
-                .ToListAsync();
+            List<string> taken = Taken(dbContext).ToList();
+            Dictionary<string, Service> services = Services(dbContext).ToDictionary(x => x.Slug);
 
-            Dictionary<string, Service> services = await dbContext.Services
-                .IgnoreQueryFilters()
-                .ToDictionaryAsync(x => x.Slug);
+            dbContext.SupportLevels.AddRange(Missing(taken, services));
+        }
+
+        public async Task SeedAsync(ApplicationDbContext dbContext, CancellationToken cancellationToken = default)
+        {
+            List<string> taken = await Taken(dbContext).ToListAsync(cancellationToken);
+            Dictionary<string, Service> services = await Services(dbContext).ToDictionaryAsync(x => x.Slug, cancellationToken);
 
             dbContext.SupportLevels.AddRange(Missing(taken, services));
         }
@@ -71,6 +73,18 @@ namespace DenidimWeb.Data.Seeding
                     Services = { services[ServiceSlugs.CustomSystem] },
                 },
             };
+        }
+
+        // The codes that are taken, a deleted level's included.
+        private static IQueryable<string> Taken(ApplicationDbContext dbContext)
+        {
+            return dbContext.SupportLevels.IgnoreQueryFilters().Select(x => x.Code);
+        }
+
+        // A deleted service is read too, so that the list can still name it.
+        private static IQueryable<Service> Services(ApplicationDbContext dbContext)
+        {
+            return dbContext.Services.IgnoreQueryFilters();
         }
     }
 }

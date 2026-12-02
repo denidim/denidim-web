@@ -187,10 +187,10 @@ namespace DenidimWeb.Services.Data.Tests
         {
             using ApplicationDbContext context = this.database.NewContext();
 
-            await new ServicesSeeder().SeedAsync(context, null);
+            await new ServicesSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
 
-            await new SupportLevelsSeeder().SeedAsync(context, null);
+            await new SupportLevelsSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
         }
     }

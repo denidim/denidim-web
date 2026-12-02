@@ -1,8 +1,8 @@
 namespace DenidimWeb.Data.Seeding
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
     using System.Threading.Tasks;
 
     using DenidimWeb.Data.Models;
@@ -24,40 +24,58 @@ namespace DenidimWeb.Data.Seeding
     // services).
     internal class ServicesSeeder : ISeeder
     {
-        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
+        // The ladder has a loop: the website leads to the website with booking, which stands on
+        // the website. EF cannot insert two rows that point at each other in one save, so the
+        // services are saved first and their steps after. The two saves are one transaction, so
+        // that a start stopped between them leaves no service without its steps.
+        //
+        // EF runs the seeding inside a transaction of its own, except after Migrate has just
+        // applied migrations: it commits them before it seeds. So the two saves join EF's
+        // transaction when there is one, and get one of their own when there is not. A second
+        // transaction on the same connection would be refused.
+        public void Seed(ApplicationDbContext dbContext)
         {
-            // A deleted service counts as there. Its address is still taken, and a service that
-            // was taken down on purpose is not brought back by the next start.
-            List<string> taken = await dbContext.Services
-                .IgnoreQueryFilters()
-                .Select(x => x.Slug)
-                .ToListAsync();
-
-            List<Service> added = Missing(taken);
+            List<Service> added = Missing(Taken(dbContext).ToList());
             if (added.Count == 0)
             {
                 return;
             }
 
-            // The ladder has a loop: the website leads to the website with booking, which stands
-            // on the website. EF cannot insert two rows that point at each other in one save, so
-            // the services are saved first and their steps after. The two saves are one
-            // transaction, so that a start stopped between them leaves no service without its
-            // steps.
-            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync();
+            using IDbContextTransaction own = dbContext.Database.CurrentTransaction == null
+                ? dbContext.Database.BeginTransaction()
+                : null;
 
             dbContext.Services.AddRange(added);
-            await dbContext.SaveChangesAsync();
+            dbContext.SaveChanges();
 
-            // A deleted service is read too: a new one may still name it as its step.
-            Dictionary<string, Service> services = await dbContext.Services
-                .IgnoreQueryFilters()
-                .ToDictionaryAsync(x => x.Slug);
+            WriteSteps(added, Services(dbContext).ToDictionary(x => x.Slug));
+            dbContext.SaveChanges();
 
-            WriteSteps(added, services);
-            await dbContext.SaveChangesAsync();
+            own?.Commit();
+        }
 
-            await transaction.CommitAsync();
+        public async Task SeedAsync(ApplicationDbContext dbContext, CancellationToken cancellationToken = default)
+        {
+            List<Service> added = Missing(await Taken(dbContext).ToListAsync(cancellationToken));
+            if (added.Count == 0)
+            {
+                return;
+            }
+
+            await using IDbContextTransaction own = dbContext.Database.CurrentTransaction == null
+                ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+                : null;
+
+            dbContext.Services.AddRange(added);
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            WriteSteps(added, await Services(dbContext).ToDictionaryAsync(x => x.Slug, cancellationToken));
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            if (own != null)
+            {
+                await own.CommitAsync(cancellationToken);
+            }
         }
 
         // The services of the list whose slug is not taken, each with the texts of its page.
@@ -211,6 +229,19 @@ namespace DenidimWeb.Data.Seeding
                     IsVisible = true,
                 },
             };
+        }
+
+        // A deleted service counts as there. Its address is still taken, and a service that was
+        // taken down on purpose is not brought back by the next start.
+        private static IQueryable<string> Taken(ApplicationDbContext dbContext)
+        {
+            return dbContext.Services.IgnoreQueryFilters().Select(x => x.Slug);
+        }
+
+        // A deleted service is read too: a new one may still name it as its step.
+        private static IQueryable<Service> Services(ApplicationDbContext dbContext)
+        {
+            return dbContext.Services.IgnoreQueryFilters();
         }
     }
 }

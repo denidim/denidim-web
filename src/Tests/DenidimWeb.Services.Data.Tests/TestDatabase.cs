@@ -14,6 +14,9 @@ namespace DenidimWeb.Services.Data.Tests
     //
     // A test writes through one context and reads back through a fresh one (NewContext), so it
     // checks what reached the database and not what the first context still remembers.
+    //
+    // The seeding is not attached: the database starts empty, and a test calls the seeders it
+    // needs by hand. The seeding as EF runs it is tested on its own (SeedingTests).
     internal sealed class TestDatabase : IDisposable
     {
         // Held open for the lifetime of the test class: an in-memory database exists only as

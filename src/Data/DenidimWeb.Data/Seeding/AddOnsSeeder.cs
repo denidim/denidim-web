@@ -1,8 +1,8 @@
 namespace DenidimWeb.Data.Seeding
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
     using System.Threading.Tasks;
 
     using DenidimWeb.Data.Models;
@@ -21,16 +21,18 @@ namespace DenidimWeb.Data.Seeding
     // The numbers go up in tens to leave room between two add-ons.
     internal class AddOnsSeeder : ISeeder
     {
-        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
+        public void Seed(ApplicationDbContext dbContext)
         {
-            List<string> taken = await dbContext.AddOns
-                .IgnoreQueryFilters()
-                .Select(x => x.Code)
-                .ToListAsync();
+            List<string> taken = Taken(dbContext).ToList();
+            Dictionary<string, Service> services = Services(dbContext).ToDictionary(x => x.Slug);
 
-            Dictionary<string, Service> services = await dbContext.Services
-                .IgnoreQueryFilters()
-                .ToDictionaryAsync(x => x.Slug);
+            dbContext.AddOns.AddRange(Missing(taken, services));
+        }
+
+        public async Task SeedAsync(ApplicationDbContext dbContext, CancellationToken cancellationToken = default)
+        {
+            List<string> taken = await Taken(dbContext).ToListAsync(cancellationToken);
+            Dictionary<string, Service> services = await Services(dbContext).ToDictionaryAsync(x => x.Slug, cancellationToken);
 
             dbContext.AddOns.AddRange(Missing(taken, services));
         }
@@ -161,6 +163,18 @@ namespace DenidimWeb.Data.Seeding
                     Services = { booking, shop },
                 },
             };
+        }
+
+        // The codes that are taken, a deleted add-on's included.
+        private static IQueryable<string> Taken(ApplicationDbContext dbContext)
+        {
+            return dbContext.AddOns.IgnoreQueryFilters().Select(x => x.Code);
+        }
+
+        // A deleted service is read too, so that the list can still name it.
+        private static IQueryable<Service> Services(ApplicationDbContext dbContext)
+        {
+            return dbContext.Services.IgnoreQueryFilters();
         }
     }
 }

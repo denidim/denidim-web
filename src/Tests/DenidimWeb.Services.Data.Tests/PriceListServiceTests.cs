@@ -128,7 +128,7 @@ namespace DenidimWeb.Services.Data.Tests
 
             foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder() })
             {
-                await seeder.SeedAsync(context, null);
+                await seeder.SeedAsync(context);
                 await context.SaveChangesAsync();
             }
         }

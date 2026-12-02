@@ -1,10 +1,16 @@
 namespace DenidimWeb.Data.Seeding
 {
-    using System;
+    using System.Threading;
     using System.Threading.Tasks;
 
-    public interface ISeeder
+    // One kind of row the database starts with. EF calls the seeding the way the database was
+    // asked for: Migrate and EnsureCreated call the first path, MigrateAsync and
+    // EnsureCreatedAsync the second, so a seeder has both. What it adds is worked out in one
+    // place, and the two paths differ only in how they read.
+    internal interface ISeeder
     {
-        Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider);
+        void Seed(ApplicationDbContext dbContext);
+
+        Task SeedAsync(ApplicationDbContext dbContext, CancellationToken cancellationToken = default);
     }
 }

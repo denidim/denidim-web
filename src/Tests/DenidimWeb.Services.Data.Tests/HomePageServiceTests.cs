@@ -92,7 +92,7 @@ namespace DenidimWeb.Services.Data.Tests
         private async Task SeedAsync()
         {
             using ApplicationDbContext context = this.database.NewContext();
-            await new ServicesSeeder().SeedAsync(context, null);
+            await new ServicesSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
         }
     }
