@@ -1,0 +1,126 @@
+namespace DenidimWeb.Data.Seeding
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+
+    using DenidimWeb.Data.Models;
+
+    using Microsoft.EntityFrameworkCore;
+
+    // The texts of the services' own pages, and each service's place on the ladder. Runs after
+    // ServicesSeeder.
+    //
+    // A page's texts are added once, to a service whose page has none. A service that has a
+    // lede is left as it is, whatever its other blocks hold: from then on its texts are changed
+    // in the admin panel, and a block emptied there on purpose must not be filled again by the
+    // next start of the site.
+    //
+    // A text names one of our prices by its mark, such as {price}, never as a number (PriceMarks
+    // in the services). A price with a pound sign in these texts is somebody else's: what the
+    // firm in the example charges, or what a domain costs.
+    internal class ServicePagesSeeder : ISeeder
+    {
+        public async Task SeedAsync(ApplicationDbContext dbContext, IServiceProvider serviceProvider)
+        {
+            // A deleted service is read too: another service may still name it as its step.
+            Dictionary<string, Service> services = await dbContext.Services
+                .IgnoreQueryFilters()
+                .ToDictionaryAsync(x => x.Slug);
+
+            foreach (ServicePage page in All())
+            {
+                if (!services.TryGetValue(page.Slug, out Service service) || !string.IsNullOrEmpty(service.Lede))
+                {
+                    continue;
+                }
+
+                service.Lede = page.Lede;
+                service.Facts = Lines(page.Facts);
+                service.ExampleName = page.ExampleName;
+                service.ExampleSteps = Lines(page.ExampleSteps);
+                service.Included = Lines(page.Included);
+                service.NotIncluded = page.NotIncluded;
+                service.LadderNote = page.LadderNote;
+                service.StepBefore = Step(services, page.StepBefore);
+                service.StepAfter = Step(services, page.StepAfter);
+            }
+        }
+
+        internal static IReadOnlyList<ServicePage> All()
+        {
+            return new[]
+            {
+                new ServicePage
+                {
+                    Slug = ServiceSlugs.WebsiteWithBooking,
+                    Lede = "Everything in a website, plus online booking or a quote calculator, up to 15 pages and a panel where you see every booking.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | Fixed, in writing, before we start.",
+                        "Time | 3 to 4 weeks | After we have the texts and the photos.",
+                        "Support | 2 months included | Then {support} a month.",
+                        "Moving up | {move-up} | From a {before} website, within 12 months.",
+                    },
+                    ExampleName = "an alloy wheel workshop",
+                    ExampleSteps = new[]
+                    {
+                        "The customer picks \"Wheel repair\", enters 4 wheels of 18 inches and sees \"from £240\".",
+                        "They tap \"Book a slot\" and pick Thursday at 10:00. An hour that is taken cannot be booked twice.",
+                        "The workshop gets an email and sees the booking in its panel.",
+                    },
+                    Included = new[]
+                    {
+                        "Everything in a website | A custom design with your logo and colours, an enquiry form with spam protection, texts written by us, set-up for Google, email on your domain and the legal pages. | " + ServiceSlugs.Website,
+                        "Up to 15 pages | A page for each service and for each area you work in.",
+                        "Booking or a quote calculator | One of the two is in the price.",
+                        "[Either] Booking | The customer picks a service, a day and a free hour. Both sides get an email, and one hour cannot be booked twice.",
+                        "[Or] A quote calculator | The customer answers 3 to 5 questions, sees a price and sends an enquiry with it.",
+                        "A panel for the owner | The list of bookings and their status, your working hours and days off, and the prices in the calculator.",
+                        "Two months of hosting and support | After that {support} a month, with a backup of the database every day and up to 8 small changes a month.",
+                    },
+                    NotIncluded = "Also not in it: a custom logo, photography and the domain, about £10 a year in your own name.",
+                    LadderNote = "Start with a website and move up within 12 months: you pay only the difference, {move-up}.",
+                    StepBefore = ServiceSlugs.Website,
+                    StepAfter = ServiceSlugs.CustomSystem,
+                },
+            };
+        }
+
+        // A list is kept as one text, a point to a line.
+        private static string Lines(string[] points)
+        {
+            return string.Join("\n", points);
+        }
+
+        private static Service Step(Dictionary<string, Service> services, string slug)
+        {
+            return slug != null && services.TryGetValue(slug, out Service step) ? step : null;
+        }
+
+        // The texts of one service's page, as this file holds them.
+        internal sealed class ServicePage
+        {
+            public string Slug { get; set; }
+
+            public string Lede { get; set; }
+
+            public string[] Facts { get; set; }
+
+            public string ExampleName { get; set; }
+
+            public string[] ExampleSteps { get; set; }
+
+            public string[] Included { get; set; }
+
+            public string NotIncluded { get; set; }
+
+            public string LadderNote { get; set; }
+
+            // The slugs of its two neighbours on the ladder.
+            public string StepBefore { get; set; }
+
+            public string StepAfter { get; set; }
+        }
+    }
+}

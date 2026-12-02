@@ -30,6 +30,7 @@ namespace DenidimWeb.Data.Seeding
                               new ServicesSeeder(),
                               new AddOnsSeeder(),
                               new SupportLevelsSeeder(),
+                              new ServicePagesSeeder(),
                           };
 
             foreach (ISeeder seeder in seeders)
