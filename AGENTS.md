@@ -103,7 +103,9 @@ type(scope): short imperative title
    as in an example. One more kind is written as a number: the sum of a made-up job on the
    page of a service that is a different job every time ("£8,000 to £15,000"). It is an
    estimate and no price of the list; only where the first of them starts is the service's
-   own price, and carries its mark.
+   own price, and carries its mark. What has a price and is not a service, the levels of
+   support and the add-ons, is read in one place (`PriceListService`), whichever page shows
+   it.
 9. **What is on the screen when a page opens does not wait for a script.** Its text stands
    still. `motion.js` moves only what is further down the page, and a visitor who asked the
    system for less motion gets none.
@@ -118,6 +120,11 @@ type(scope): short imperative title
     view has gets a new block, with a column of its own, and the view leaves it off for the
     others: the three jobs and the steps of the sale of the custom system, the levels of the
     monthly support. A second view for one service is not the way.
+13. **A page that is one of its kind keeps its words in its view.** The home page, the list
+    of services and the list of prices have no row in the database. Their title and
+    description are put together in the page's own service, and every price in them comes
+    from the model. A block two of them show is a view of its own (`_ServiceList`, `_Terms`,
+    `_SupportLevels`), never copied.
 
 ---
 
