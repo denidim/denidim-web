@@ -14,8 +14,9 @@ namespace DenidimWeb.Web.Tests
 
     using Xunit;
 
-    // The page of a service through the whole stack, on the one service whose page has its
-    // texts: the website with booking and quotes.
+    // The page of a service through the whole stack. Looked at closely on the service it was
+    // first built on, the website with booking and quotes; the others that have their texts
+    // are opened on the same page further down.
     public class ServicePageWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
         private const string Address = "/services/website-with-booking-and-quotes";
@@ -180,6 +181,7 @@ namespace DenidimWeb.Web.Tests
         [Theory]
         [InlineData("/services/small-business-website", "01", "A website for your small business.")]
         [InlineData("/services/online-shop", "03", "An online shop for your small business.")]
+        [InlineData("/services/google-business-profile-setup", "05", "Your business online: Google profile, email and legal pages.")]
         public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
         {
             HttpClient client = this.server.CreateClient();

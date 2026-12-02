@@ -158,6 +158,40 @@ namespace DenidimWeb.Data.Seeding
                     StepBefore = ServiceSlugs.Website,
                     StepAfter = ServiceSlugs.CustomSystem,
                 },
+                new ServicePage
+                {
+                    Slug = ServiceSlugs.BusinessOnline,
+                    Lede = "For a firm that already has a website: your Google Business Profile made or tidied, email on your own domain and the legal pages. Every account is in your name.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | One price, paid once.",
+                        "Time | 1 to 2 weeks | Google takes a few days to confirm the profile.",
+                        "Monthly fee | None | You pay only for the domain, about £10 a year.",
+                        "Towards a website | {price} off | If you take a website from us within 12 months.",
+                    },
+                    ExampleName = "a hair salon",
+                    ExampleSteps = new[]
+                    {
+                        "Someone searches Google Maps for a hair salon nearby and finds the salon, with its opening hours and photos.",
+                        "They write to bookings@ on the salon's own domain. The mail arrives in the owner's usual mailbox.",
+                        "The owner replies from the same address, and we have checked that the reply does not land in Spam.",
+                    },
+                    Included = new[]
+                    {
+                        "A Google profile for your firm | Made or tidied: name, services, areas, opening hours and photos.",
+                        "Your domain, set up properly | If you have none, we help you buy it in your own name.",
+                        "Email on your domain | Up to three addresses, for example info@ and bookings@. The mail arrives in your own mailbox and you reply from the same address. No monthly fee.",
+                        "A check for Spam | We check that your mail does not land in Spam.",
+                        "Three legal pages | Privacy, terms and cookies, from a template, fitted to your firm.",
+                        "One page of guidance | Where everything is. Every account is in your name.",
+                    },
+                    NotIncluded = "Not in it: the fee for the domain, about £10 a year; a phone number; a logo and a name for the firm; monthly SEO; and legal advice. The legal pages are from a template and do not replace a solicitor.",
+
+                    // It is inside every website, so it is no step of its own below one. A firm
+                    // that buys it alone can go on to a website, and what it paid here comes off.
+                    LadderNote = "Take a website from us within 12 months and the {price} comes off its price.",
+                    StepAfter = ServiceSlugs.Website,
+                },
             };
         }
 

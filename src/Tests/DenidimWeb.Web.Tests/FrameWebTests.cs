@@ -33,7 +33,6 @@ namespace DenidimWeb.Web.Tests
             "/reviews",
             "/services",
             "/services/bespoke-booking-system",
-            "/services/google-business-profile-setup",
             "/services/local-seo",
             "/services/social-media-management",
             "/services/website-support",
