@@ -47,6 +47,7 @@ namespace DenidimWeb.Services.Data.Tests
         // page at a time. One set wrong sends the ladder on that page to the wrong service.
         [Theory]
         [InlineData(ServiceSlugs.Website, null, ServiceSlugs.WebsiteWithBooking)]
+        [InlineData(ServiceSlugs.OnlineShop, ServiceSlugs.Website, ServiceSlugs.CustomSystem)]
         public async Task APageStandsWhereItShouldOnTheLadder(string slug, string before, string after)
         {
             await this.SeedAsync();

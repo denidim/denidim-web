@@ -120,6 +120,44 @@ namespace DenidimWeb.Data.Seeding
                     StepBefore = ServiceSlugs.Website,
                     StepAfter = ServiceSlugs.CustomSystem,
                 },
+                new ServicePage
+                {
+                    Slug = ServiceSlugs.OnlineShop,
+                    Lede = "Everything in a website, plus a catalogue, a basket and card payment, and a panel where you add products and see every order.",
+                    Facts = new[]
+                    {
+                        "Price | {price} | Fixed, in writing, before we start.",
+                        "Time | 5 to 6 weeks | After we have the texts and the photos.",
+                        "Support | 2 months included | Then {support} a month.",
+                        "Moving up | {move-up} | From a {before} website, within 12 months.",
+                    },
+                    ExampleName = "a wheel shop",
+                    ExampleSteps = new[]
+                    {
+                        "The customer picks a set of wheels and puts it in the basket.",
+                        "They pay by card and get an email with the order.",
+                        "The owner sees the order in the panel and marks it as sent.",
+                    },
+                    Included = new[]
+                    {
+                        "Everything in a website | A custom design with your logo and colours, an enquiry form with spam protection, texts written by us, set-up for Google, email on your domain and the legal pages. | " + ServiceSlugs.Website,
+                        "A catalogue | Categories, and a page for each product with photos, price and stock.",
+                        "A basket and card payment | The customer puts products in a basket and pays by card.",
+                        "Emails for every order | A confirmation to the customer and a notice to the shop.",
+                        "Delivery | Up to three ways of delivery with fixed prices, for example courier and collection.",
+                        "A panel for the owner | Add and change products, prices and stock, see the orders and change their status.",
+                        "Your first 20 products | We enter them. You add the rest from the panel.",
+                        "One hour of training | For the owner, on the panel.",
+                        "Two months of hosting and support | After that {support} a month, with a backup of the database every day and up to 8 small changes a month.",
+                    },
+                    NotIncluded = "Also not in it: photography of the products, a custom logo, the domain, about £10 a year in your own name, and Stripe's fee on each card payment, which the shop pays.",
+
+                    // The ladder's branch: the shop stands on the website, beside the website
+                    // with booking, and leads to the same step above.
+                    LadderNote = "Start with a website and move up within 12 months: you pay only the difference, {move-up}.",
+                    StepBefore = ServiceSlugs.Website,
+                    StepAfter = ServiceSlugs.CustomSystem,
+                },
             };
         }
 

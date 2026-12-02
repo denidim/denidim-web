@@ -179,6 +179,7 @@ namespace DenidimWeb.Web.Tests
         // step, would stay on the page for a visitor to read.
         [Theory]
         [InlineData("/services/small-business-website", "01", "A website for your small business.")]
+        [InlineData("/services/online-shop", "03", "An online shop for your small business.")]
         public async Task EveryServiceWithItsTextsOpensOnTheSamePage(string address, string number, string heading)
         {
             HttpClient client = this.server.CreateClient();
