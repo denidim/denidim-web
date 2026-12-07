@@ -43,8 +43,10 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(8, rows.Count(x => x.StartsWith("service ", StringComparison.Ordinal)));
             Assert.Equal(11, rows.Count(x => x.StartsWith("add-on ", StringComparison.Ordinal)));
             Assert.Equal(3, rows.Count(x => x.StartsWith("level ", StringComparison.Ordinal)));
+            Assert.Equal(8, rows.Count(x => x.StartsWith("kind ", StringComparison.Ordinal)));
             Assert.Equal(new[] { "role Administrator ADMINISTRATOR" }, rows.Where(x => x.StartsWith("role ", StringComparison.Ordinal)));
             Assert.Contains("service website-with-booking-and-quotes, page, before small-business-website, after bespoke-booking-system", rows);
+            Assert.Contains("kind garages, page, starts website-with-booking-and-quotes, google-business-profile-setup,local-seo,small-business-website,website-with-booking-and-quotes", rows);
         }
 
         // The two paths are written apart, so one could add what the other does not.
@@ -111,12 +113,22 @@ namespace DenidimWeb.Services.Data.Tests
                 .ToList()
                 .Select(x => "level " + x.Code + " " + x.DisplayOrder + " " + Slugs(x.Services));
 
+            IEnumerable<string> sectors = context.Sectors
+                .IgnoreQueryFilters()
+                .Include(x => x.StartService)
+                .Include(x => x.Services)
+                .ToList()
+                .Select(x => "kind " + x.Slug
+                    + (string.IsNullOrEmpty(x.Lede) ? ", no page" : ", page")
+                    + ", starts " + (x.StartService?.Slug ?? "-")
+                    + ", " + Slugs(x.Services));
+
             IEnumerable<string> roles = context.Roles
                 .IgnoreQueryFilters()
                 .ToList()
                 .Select(x => "role " + x.Name + " " + x.NormalizedName);
 
-            return services.Concat(addOns).Concat(levels).Concat(roles)
+            return services.Concat(addOns).Concat(levels).Concat(sectors).Concat(roles)
                 .OrderBy(x => x, StringComparer.Ordinal)
                 .ToList();
         }

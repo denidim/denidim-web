@@ -9,8 +9,8 @@ namespace DenidimWeb.Data.Seeding
     // date (SeedingOptions), on every start of the site, so every seeder adds only what is not
     // there yet.
     //
-    // What each seeder adds is saved before the next one runs: the add-ons and the levels of
-    // support read the services.
+    // What each seeder adds is saved before the next one runs: the add-ons, the levels of
+    // support and the kinds of business read the services.
     internal static class ApplicationDbContextSeeder
     {
         private static readonly ISeeder[] Seeders =
@@ -19,6 +19,7 @@ namespace DenidimWeb.Data.Seeding
             new ServicesSeeder(),
             new AddOnsSeeder(),
             new SupportLevelsSeeder(),
+            new SectorsSeeder(),
         };
 
         // The second value says whether EF changed the database just before. Every seeder looks
