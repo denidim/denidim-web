@@ -40,7 +40,6 @@ namespace DenidimWeb.Web.Tests
             "/websites-for/salons",
             "/websites-for/shops",
             "/websites-for/tradesmen",
-            "/work",
         };
 
         private readonly SqliteWebApplicationFactory server;

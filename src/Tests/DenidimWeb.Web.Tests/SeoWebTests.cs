@@ -20,7 +20,7 @@ namespace DenidimWeb.Web.Tests
         // The pages with an address of their own in the code. A page kept in the database
         // joins the list when the sitemap is built from the data.
         [Fact]
-        public async Task TheSitemapListsTheHomePageTheServicesAndThePrices()
+        public async Task TheSitemapListsTheHomePageTheServicesThePricesAndTheExampleSites()
         {
             HttpClient client = this.server.CreateClient();
 
@@ -32,6 +32,7 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<loc>http://localhost/</loc>", xml);
             Assert.Contains("<loc>http://localhost/services</loc>", xml);
             Assert.Contains("<loc>http://localhost/pricing</loc>", xml);
+            Assert.Contains("<loc>http://localhost/work</loc>", xml);
         }
 
         [Fact]

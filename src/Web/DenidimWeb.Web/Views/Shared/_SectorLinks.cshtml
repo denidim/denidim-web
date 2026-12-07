@@ -1,0 +1,14 @@
+@model IReadOnlyList<PageLinkViewModel>
+@* The line of the kinds of business that have a page, each a link to it
+   (css/components/sector-links.css). Plain links, not a filter: each kind leads to its own
+   page, and no script runs. A line with no kind is left off. *@
+@if (this.Model.Count > 0)
+{
+    <nav class="kinds mono" aria-label="Websites for">
+        <span>Websites for:</span>
+        @foreach (PageLinkViewModel sector in this.Model)
+        {
+            <a href="@SiteAddresses.Sector(sector.Slug)">@sector.Name</a>
+        }
+    </nav>
+}

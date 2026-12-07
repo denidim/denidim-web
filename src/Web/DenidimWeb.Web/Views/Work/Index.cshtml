@@ -1,0 +1,28 @@
+@model WorkPageViewModel
+@* The list of the example sites, from the top: the head, the line of the kinds of business,
+   a card for every example that is shown, the small print about the examples, and the call
+   every page ends with.
+
+   Its words are written here. The cards and the kinds come from the model. *@
+
+@* The head. On a phone it is the whole first screen, so it says what the page holds. *@
+<header class="page-head">
+    <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForWork()" />
+    <h1>Websites you can open and try.</h1>
+    <p class="lede">One of these is a real firm's system, in use every day. The rest are examples: firms we invented, on sites that work. Tap in a price, book an hour, fill a basket. Then picture your own name on it.</p>
+</header>
+
+<section class="part">
+    <partial name="_SectorLinks" model="this.Model.Sectors" />
+
+    <div class="works">
+        @foreach (ExampleCardViewModel card in this.Model.Cards)
+        {
+            <partial name="_ExampleCard" model="card" />
+        }
+    </div>
+
+    <partial name="_ExamplesSmallPrint" />
+</section>
+
+<partial name="_Call" model="this.Model.Call" />
