@@ -14,6 +14,11 @@ namespace DenidimWeb.Data.Configurations
             // deleted one included.
             builder.HasIndex(e => e.Slug).IsUnique();
 
+            // The service the kind starts with has no list on its side: no page asks a service
+            // which kinds start with it. Its list of kinds is the pairs below, a different
+            // thing.
+            builder.HasOne(e => e.StartService).WithMany().HasForeignKey(e => e.StartServiceId);
+
             // One kind of business is suited by several services and one service suits several
             // kinds. The table between the two holds a row for each pair, with its name and
             // its two columns set here.

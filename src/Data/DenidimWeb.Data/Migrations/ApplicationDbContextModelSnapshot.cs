@@ -520,6 +520,10 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Lede")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
                     b.Property<string>("MetaDescription")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -538,15 +542,28 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Needs")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)");
+
+                    b.Property<string>("NeedsHeading")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int?>("StartServiceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("StartServiceId");
 
                     b.ToTable("Sectors");
                 });
@@ -942,6 +959,15 @@ namespace DenidimWeb.Data.Migrations
                     b.Navigation("PortfolioProject");
 
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.Sector", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.Service", "StartService")
+                        .WithMany()
+                        .HasForeignKey("StartServiceId");
+
+                    b.Navigation("StartService");
                 });
 
             modelBuilder.Entity("DenidimWeb.Data.Models.Service", b =>
