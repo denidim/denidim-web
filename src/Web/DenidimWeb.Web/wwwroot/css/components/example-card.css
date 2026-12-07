@@ -1,6 +1,6 @@
 /* The card of an example site (_ExampleCard.cshtml), the same on every page that shows the
-   examples, and the list the cards stand in: three to a row on a wide screen, one under
-   another on a phone.
+   examples, and the list the cards stand in: three to a row on a wide screen, two when there
+   are two, one under another on a phone.
 
    On top, the site's first screen on a computer with its phone in front, both on the grid of
    the drawing sheet. Below, the words, with the two links at the foot of the card whatever the
@@ -190,6 +190,15 @@
 .ex.live + .ex:last-child p {
     max-width: 26em;
     font-size: 1.0625rem;
+}
+
+/* Two cards share the row half and half: a service or a kind of business with two examples.
+   In thirds, a third of the row would stand empty beside them. A card that takes the whole row
+   (above) still does. Only on a wide screen: on a phone every card is a row of its own. */
+@media (min-width: 901px) {
+    .works:has(> .ex:nth-child(2):last-child) {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 /* On a phone the cards stand one under another, and a card across the whole row has its
