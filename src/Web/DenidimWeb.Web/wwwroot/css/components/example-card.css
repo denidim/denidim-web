@@ -140,27 +140,37 @@
     box-shadow: 0 1px 0 var(--colour-ink);
 }
 
-/* The site in daily use takes the whole row: the words on the left, the pictures on the
-   right. */
-.ex.live {
+/* A card that takes the whole row, the words on the left and the pictures on the right: the
+   site in daily use, a card alone in its list (a kind of business with one example), and the
+   one card after the site in daily use (a kind with two). Two thirds of a row left empty
+   beside a card would look like a card gone missing. */
+.ex.live,
+.ex:only-child,
+.ex.live + .ex:last-child {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 5fr 7fr;
 }
 
-.ex.live .shot {
+.ex.live .shot,
+.ex:only-child .shot,
+.ex.live + .ex:last-child .shot {
     order: 2;
     padding: 44px 56px 0;
     border-bottom: 0;
     border-left: 1px solid var(--colour-line);
 }
 
-.ex.live .shot .p {
+.ex.live .shot .p,
+.ex:only-child .shot .p,
+.ex.live + .ex:last-child .shot .p {
     right: 52px;
     width: 19%;
 }
 
-.ex.live .cap {
+.ex.live .cap,
+.ex:only-child .cap,
+.ex.live + .ex:last-child .cap {
     padding: 40px;
 }
 
@@ -168,44 +178,58 @@
     color: var(--colour-accent);
 }
 
-.ex.live h3 {
+.ex.live h3,
+.ex:only-child h3,
+.ex.live + .ex:last-child h3 {
     margin: 18px 0 10px;
     font-size: 2.375rem;
 }
 
-.ex.live p {
+.ex.live p,
+.ex:only-child p,
+.ex.live + .ex:last-child p {
     max-width: 26em;
     font-size: 1.0625rem;
 }
 
-/* On a phone the cards stand one under another, and the site in daily use has its pictures
-   on top as the others do. */
+/* On a phone the cards stand one under another, and a card across the whole row has its
+   pictures on top as the others do. */
 @media (max-width: 900px) {
     .works {
         grid-template-columns: 1fr;
     }
 
-    .ex.live {
+    .ex.live,
+    .ex:only-child,
+    .ex.live + .ex:last-child {
         display: flex;
     }
 
-    .ex.live .shot {
+    .ex.live .shot,
+    .ex:only-child .shot,
+    .ex.live + .ex:last-child .shot {
         order: 0;
         padding: 28px 28px 0;
         border-left: 0;
         border-bottom: 1px solid var(--colour-line);
     }
 
-    .ex.live .shot .p {
+    .ex.live .shot .p,
+    .ex:only-child .shot .p,
+    .ex.live + .ex:last-child .shot .p {
         right: 22px;
         width: 22%;
     }
 
-    .ex.live .cap {
+    .ex.live .cap,
+    .ex:only-child .cap,
+    .ex.live + .ex:last-child .cap {
         padding: 22px 24px 26px;
     }
 
-    .ex.live h3 {
+    .ex.live h3,
+    .ex:only-child h3,
+    .ex.live + .ex:last-child h3 {
         font-size: 1.75rem;
     }
 }

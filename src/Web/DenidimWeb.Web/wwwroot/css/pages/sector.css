@@ -1,0 +1,62 @@
+/* The page of one kind of business (Views/Sectors/Details.cshtml): the price in the head, and
+   what a site for the kind has to do. The cards of its examples and the rows of its services
+   are the components' own. */
+
+/* The page of a service says its price again in the strip of facts under the head, so there
+   the line in the head is for a phone only. This page has no such strip: the line stays on a
+   wide screen too, the name of the service before its price. */
+.sector .page-price {
+    display: block;
+    color: var(--colour-text-muted);
+}
+
+.sector .page-price .mono {
+    margin-right: 14px;
+}
+
+/* What a site for the kind has to do: a point to a row, its number, its title and its text in
+   three columns, as the rows of the services stand. */
+.needs {
+    counter-reset: point;
+}
+
+.needs li {
+    display: grid;
+    grid-template-columns: 44px 1.1fr 2fr;
+    gap: 32px;
+    align-items: baseline;
+    padding: 28px 0;
+    border-top: 1px solid var(--colour-line);
+    counter-increment: point;
+}
+
+.needs li:last-child {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.needs li::before {
+    content: "0" counter(point);
+    color: var(--colour-accent);
+    font: 500 0.75rem/1 var(--font-mono);
+    letter-spacing: 0.09em;
+}
+
+.needs h3 {
+    font: 600 1.5rem/1.15 var(--font-body);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+.needs p {
+    max-width: 36em;
+    color: var(--colour-text);
+}
+
+/* On a phone the number, the title and the text stand one under another. */
+@media (max-width: 900px) {
+    .needs li {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 24px 0;
+    }
+}
