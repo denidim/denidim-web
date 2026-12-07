@@ -10,6 +10,10 @@ namespace DenidimWeb.Services.Data.Portfolio
         // Every example site that is shown, as a card, in the order the cards stand in.
         Task<IReadOnlyList<ExampleCardViewModel>> GetCardsAsync();
 
+        // The card of the example whose page's address ends in this slug. Null when there is
+        // no such example, or it is hidden or deleted.
+        Task<ExampleCardViewModel> GetCardAsync(string slug);
+
         // The cards of the examples shown under one kind of business, named by its slug.
         Task<IReadOnlyList<ExampleCardViewModel>> GetCardsForSectorAsync(string sectorSlug);
 

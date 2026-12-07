@@ -40,6 +40,13 @@ namespace DenidimWeb.Services.Data.Portfolio
             return this.CardsAsync(this.Visible());
         }
 
+        public async Task<ExampleCardViewModel> GetCardAsync(string slug)
+        {
+            IReadOnlyList<ExampleCardViewModel> cards = await this.CardsAsync(this.Visible().Where(x => x.Slug == slug));
+
+            return cards.SingleOrDefault();
+        }
+
         public Task<IReadOnlyList<ExampleCardViewModel>> GetCardsForSectorAsync(string sectorSlug)
         {
             string wanted = sectorSlug?.Trim();

@@ -61,6 +61,26 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Empty(underNothing);
         }
 
+        // The page of an example is built on its card. A hidden example has no page, and
+        // neither has a slug no example has.
+        [Fact]
+        public async Task OneCardIsFoundByItsSlugOnlyWhileItsExampleIsShown()
+        {
+            await this.SaveAsync(
+                Project("Garage", order: 1),
+                Project("Hidden", order: 2, visible: false));
+
+            IPortfolioService service = this.Service(out ApplicationDbContext context);
+            ExampleCardViewModel garage = await service.GetCardAsync("garage");
+            ExampleCardViewModel hidden = await service.GetCardAsync("hidden");
+            ExampleCardViewModel unknown = await service.GetCardAsync("no-such-site");
+            context.Dispose();
+
+            Assert.Equal("Garage", garage.Name);
+            Assert.Null(hidden);
+            Assert.Null(unknown);
+        }
+
         // The page of a service shows the examples of that service and no other.
         [Fact]
         public async Task AServiceNamedShowsOnlyTheExamplesThatShowIt()

@@ -1,0 +1,146 @@
+@model ExamplePageViewModel
+@* The page of one example site, from the top: the head with what a site like it costs and the
+   button that opens it, its first screen on a computer and on a phone, what to try first, what
+   it does, what a customer's own site would have, what it would cost and whom it was made for,
+   the note that an example is invented, and the call every page ends with
+   (css/pages/example.css).
+
+   The texts come from the example's row, so this one view is the page of every example. A
+   block with no text is left off: the site in daily use has nothing to try first, no "when it
+   is yours" and no note. What is written here are the headings and the buttons, the same for
+   every example. *@
+<article class="example">
+    @* The head. On a phone it is the whole first screen, so it says what the site is, what a
+       site like it costs and carries the button that opens it. *@
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForExample(this.Model.Example.Name)" />
+        <p class="tag mono">@this.Model.Tag</p>
+        <h1>@this.Model.Heading</h1>
+        <p class="lede">@this.Model.Lede</p>
+        @if (this.Model.PriceNote != null)
+        {
+            <p class="page-price">@this.Model.PriceNote</p>
+        }
+        <div class="cta">
+            <a class="btn" href="@this.Model.Example.Url">@(this.Model.Example.IsExample ? "Open the site" : "See it live") <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
+        </div>
+    </header>
+
+    @* Its first screen on a computer and on a phone, measured as a drawing is. They stand
+       straight under the head, so they load at once. A phone takes the small files
+       (WorkPictures). *@
+    <figure class="pair">
+        <span class="measure m-d" aria-hidden="true"><span class="mono">Computer</span></span>
+        <span class="measure m-p" aria-hidden="true"><span class="mono">Phone</span></span>
+        <img class="d"
+             src="@this.Model.Example.DesktopImagePath"
+             srcset="@WorkPictures.Small(this.Model.Example.DesktopImagePath) @(WorkPictures.DesktopSmallWidth)w, @this.Model.Example.DesktopImagePath @(WorkPictures.DesktopWidth)w"
+             sizes="(max-width: 900px) calc(100vw - 72px), 870px"
+             width="@WorkPictures.DesktopWidth"
+             height="@WorkPictures.DesktopHeight"
+             alt="The home page of @this.Model.Example.Name on a computer.">
+        <img class="p"
+             src="@this.Model.Example.MobileImagePath"
+             srcset="@WorkPictures.Small(this.Model.Example.MobileImagePath) @(WorkPictures.PhoneSmallWidth)w, @this.Model.Example.MobileImagePath @(WorkPictures.PhoneWidth)w"
+             sizes="(max-width: 900px) 30vw, 200px"
+             width="@WorkPictures.PhoneWidth"
+             height="@WorkPictures.PhoneHeight"
+             alt="The home page of @this.Model.Example.Name on a phone.">
+    </figure>
+
+    @* What to try first once the site is open. *@
+    @if (this.Model.Example.TryThis != null)
+    {
+        <div class="first">
+            <span class="mono">Try this first</span>
+            <p>@this.Model.Example.TryThis</p>
+            <a class="btn ghost" href="@this.Model.Example.Url">Open the site <span aria-hidden="true">→</span></a>
+        </div>
+    }
+
+    @if (this.Model.Does.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>What it does.</h2>
+            </header>
+
+            <ol class="does">
+                @foreach (PagePointViewModel point in this.Model.Does)
+                {
+                    <li><h3>@point.Title</h3><p>@point.Text</p></li>
+                }
+            </ol>
+        </section>
+    }
+
+    @* What a customer's own site would have, with what it would cost beside it, and whom it
+       was made for: its kinds of business and its service, each a link to its page. *@
+    <section class="part">
+        <div class="cols">
+            @if (this.Model.WhenYours.Count > 0)
+            {
+                <div>
+                    <header class="head">
+                        <h2>When it is yours.</h2>
+                    </header>
+
+                    <ul class="yours">
+                        @foreach (PagePointViewModel point in this.Model.WhenYours)
+                        {
+                            <li><h3>@point.Title</h3><p>@point.Text</p></li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <aside class="cost-box">
+                <h2>What it would cost.</h2>
+                @if (this.Model.Costs.Count > 0)
+                {
+                    <ul>
+                        @foreach (PriceRowViewModel row in this.Model.Costs)
+                        {
+                            <li>
+                                @if (row.Slug != null)
+                                {
+                                    <a href="@SiteAddresses.Service(row.Slug)">@row.Name</a>
+                                }
+                                else
+                                {
+                                    <span>@row.Name</span>
+                                }
+                                <span class="price">@row.Price</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (this.Model.PriceNote != null)
+                {
+                    <p class="sum">@this.Model.PriceNote</p>
+                }
+                <div class="made">
+                    <span class="mono">Made for</span>
+                    <div>
+                        @foreach (PageLinkViewModel sector in this.Model.Example.Sectors)
+                        {
+                            <a href="@SiteAddresses.Sector(sector.Slug)">@sector.Name</a>
+                        }
+                        @if (this.Model.Example.Service != null)
+                        {
+                            <a href="@SiteAddresses.Service(this.Model.Example.Service.Slug)">@this.Model.Example.Service.Name</a>
+                        }
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        @if (this.Model.Example.IsExample)
+        {
+            <p class="example-note">@this.Model.Example.Name is an example. It is not a real business: its people, its prices and its reviews are invented, and it takes no order, no booking and no payment.</p>
+        }
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>
