@@ -75,24 +75,11 @@ namespace DenidimWeb.Services.Data.Portfolio
                 Heading = PriceMarks.Fill(project.Heading, prices),
                 Lede = PriceMarks.Fill(project.Lede, prices),
                 PriceNote = PriceMarks.Fill(project.PriceNote, prices),
-                Does = PointsOf(PriceMarks.Fill(project.Does, prices)),
-                WhenYours = PointsOf(PriceMarks.Fill(project.WhenYours, prices)),
+                Does = PageLines.Points(PriceMarks.Fill(project.Does, prices)),
+                WhenYours = PageLines.Points(PriceMarks.Fill(project.WhenYours, prices)),
                 Costs = CostsOf(project),
                 Call = new CallViewModel { Label = "Websites from " + listPrices.Website },
             };
-        }
-
-        // "title | text", a point to a line.
-        private static List<PagePointViewModel> PointsOf(string text)
-        {
-            return PageLines.Of(text)
-                .Select(PageLines.Parts)
-                .Select(parts => new PagePointViewModel
-                {
-                    Title = PageLines.Part(parts, 0),
-                    Text = PageLines.Part(parts, 1),
-                })
-                .ToList();
         }
 
         // The service the example is priced by, then each add-on it shows, with the price of

@@ -4,6 +4,8 @@ namespace DenidimWeb.Services.Data
     using System.Collections.Generic;
     using System.Linq;
 
+    using DenidimWeb.Web.ViewModels;
+
     // How a list is read out of one text of a page kept in the database: a point to a line, and
     // the parts of a point parted by "|". One text and not a table of its own for every list, so
     // that a block of a page is one field in the admin panel.
@@ -35,6 +37,20 @@ namespace DenidimWeb.Services.Data
         public static string Part(string[] parts, int index)
         {
             return index < parts.Length && parts[index].Length > 0 ? parts[index] : null;
+        }
+
+        // The points of a list whose lines are "title | text", the commonest kind, which more
+        // than one kind of page shows.
+        public static List<PagePointViewModel> Points(string text)
+        {
+            return Of(text)
+                .Select(Parts)
+                .Select(parts => new PagePointViewModel
+                {
+                    Title = Part(parts, 0),
+                    Text = Part(parts, 1),
+                })
+                .ToList();
         }
     }
 }
