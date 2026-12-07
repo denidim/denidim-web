@@ -3,7 +3,6 @@ namespace DenidimWeb.Services.Data.Portfolio
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Portfolio;
 
     public interface IPortfolioService
@@ -16,8 +15,5 @@ namespace DenidimWeb.Services.Data.Portfolio
 
         // The cards of the examples that show one service, named by its slug.
         Task<IReadOnlyList<ExampleCardViewModel>> GetCardsForServiceAsync(string serviceSlug);
-
-        // The kinds of business that have at least one project to show, in their own order.
-        Task<IReadOnlyList<PageLinkViewModel>> GetSectorsAsync();
     }
 }

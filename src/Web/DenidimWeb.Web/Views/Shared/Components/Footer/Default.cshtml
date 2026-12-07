@@ -3,8 +3,8 @@
    in one line, then every page a visitor or a search engine may want, in four lists, then the
    legal line.
 
-   The list of services comes from the database. The list of kinds of business is still written
-   out here: it moves to the database when those pages are built and have rows there. *@
+   The lists of services and of kinds of business come from the database. A kind is listed only
+   while it has a page: an example to show and a lede (SectorPageRule). *@
 <footer class="foot">
     <div class="foot-cols">
         <div class="foot-lead">
@@ -25,13 +25,10 @@
         <nav aria-labelledby="foot-websites-for">
             <h2 class="mono" id="foot-websites-for">Websites for</h2>
             <ul>
-                <li><a href="/websites-for/tradesmen">Tradesmen</a></li>
-                <li><a href="/websites-for/plumbers">Plumbers and heating</a></li>
-                <li><a href="/websites-for/carpet-cleaners">Carpet cleaners</a></li>
-                <li><a href="/websites-for/salons">Nail and beauty salons</a></li>
-                <li><a href="/websites-for/shops">Shops</a></li>
-                <li><a href="/websites-for/artists">Artists</a></li>
-                <li><a href="/websites-for/consultancies">Consultancies</a></li>
+                @foreach (PageLinkViewModel sector in this.Model.Sectors)
+                {
+                    <li><a href="@SiteAddresses.Sector(sector.Slug)">@sector.Name</a></li>
+                }
             </ul>
         </nav>
         <nav aria-labelledby="foot-company">

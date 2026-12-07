@@ -6,11 +6,13 @@ namespace DenidimWeb.Web.Tests
     using System.Net;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using DenidimWeb.Common;
     using DenidimWeb.Data;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Sectors;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Services;
@@ -24,7 +26,8 @@ namespace DenidimWeb.Web.Tests
 
     using Xunit;
 
-    // The list of services in the foot of every page, which comes from the database.
+    // The lists of services and of kinds of business in the foot of every page, which come from
+    // the database.
     public class FooterWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
         private readonly SqliteWebApplicationFactory server;
@@ -63,6 +66,52 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<a href=\"/services/local-seo\">Local SEO</a>", foot);
         }
 
+        // The kinds of business were written out in the view, and Garages was left off when its
+        // example was added. From the database the list follows the kinds as they are: a kind
+        // hidden in the admin panel goes, a renamed one changes, and the rest stay in their
+        // order.
+        [Fact]
+        public async Task TheFooterListsTheKindsOfBusinessAsTheDatabaseHasThem()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var foot = PageParts.Of(await client.GetStringAsync("/"), "footer");
+
+            Assert.Equal(
+                new[]
+                {
+                    "/websites-for/tradesmen",
+                    "/websites-for/plumbers",
+                    "/websites-for/garages",
+                    "/websites-for/carpet-cleaners",
+                    "/websites-for/salons",
+                    "/websites-for/shops",
+                    "/websites-for/artists",
+                    "/websites-for/consultancies",
+                },
+                Regex.Matches(foot, "href=\"(/websites-for/[^\"]*)\"").Select(match => match.Groups[1].Value));
+            Assert.Contains("<a href=\"/websites-for/garages\">Garages</a>", foot);
+
+            using (IServiceScope scope = this.server.Services.CreateScope())
+            {
+                ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                Sector artists = await database.Sectors.SingleAsync(x => x.Slug == SectorSlugs.Artists);
+                artists.IsVisible = false;
+
+                Sector salons = await database.Sectors.SingleAsync(x => x.Slug == SectorSlugs.Salons);
+                salons.Name = "Salons";
+
+                await database.SaveChangesAsync();
+            }
+
+            var after = PageParts.Of(await client.GetStringAsync("/"), "footer");
+
+            Assert.DoesNotContain("/websites-for/artists", after);
+            Assert.Contains("<a href=\"/websites-for/salons\">Salons</a>", after);
+            Assert.Contains("<a href=\"/websites-for/garages\">Garages</a>", after);
+        }
+
         // The footer is on every page, the status pages among them. If reading the services
         // could fail a page, a database that is down would take the page that says so down with
         // it, and the visitor would get the browser's blank error screen.
@@ -92,6 +141,33 @@ namespace DenidimWeb.Web.Tests
 
             Assert.Equal(HttpStatusCode.NotFound, notFound.StatusCode);
             Assert.Contains("href=\"/pricing\"", PageParts.Of(await notFound.Content.ReadAsStringAsync(), "footer"));
+        }
+
+        // The kinds are read on their own. If only they fail, the page and the rest of its
+        // footer are shown, without the kinds.
+        [Fact]
+        public async Task APageIsStillShownWhenTheKindsCannotBeRead()
+        {
+            using WebApplicationFactory<Program> broken = this.server.WithWebHostBuilder(builder => builder
+                .UseEnvironment(Environments.Staging)
+                .ConfigureTestServices(services => services.AddTransient<ISectorsService, SectorsThatCannotBeRead>()));
+            HttpClient client = broken.CreateClient();
+
+            HttpResponseMessage pricing = await client.GetAsync("/pricing");
+            var foot = PageParts.Of(await pricing.Content.ReadAsStringAsync(), "footer");
+
+            Assert.Equal(HttpStatusCode.OK, pricing.StatusCode);
+            Assert.DoesNotContain("href=\"/websites-for/", foot);
+            Assert.Contains("href=\"/services/local-seo\"", foot);
+        }
+
+        // Stands for a database that does not answer.
+        private sealed class SectorsThatCannotBeRead : ISectorsService
+        {
+            public Task<IReadOnlyList<PageLinkViewModel>> GetLinksAsync()
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
         }
 
         // Stands for a database that does not answer.

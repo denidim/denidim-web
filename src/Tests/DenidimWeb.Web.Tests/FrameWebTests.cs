@@ -35,6 +35,7 @@ namespace DenidimWeb.Web.Tests
             "/websites-for/artists",
             "/websites-for/carpet-cleaners",
             "/websites-for/consultancies",
+            "/websites-for/garages",
             "/websites-for/plumbers",
             "/websites-for/salons",
             "/websites-for/shops",

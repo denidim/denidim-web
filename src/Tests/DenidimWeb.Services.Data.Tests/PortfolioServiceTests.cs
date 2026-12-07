@@ -9,7 +9,6 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Services.Data.Portfolio;
-    using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Portfolio;
 
     using Xunit;
@@ -245,35 +244,9 @@ namespace DenidimWeb.Services.Data.Tests
 
             IPortfolioService service = this.Service(out ApplicationDbContext fresh);
             IReadOnlyList<ExampleCardViewModel> shown = await service.GetCardsAsync();
-            IReadOnlyList<PageLinkViewModel> sectors = await service.GetSectorsAsync();
             fresh.Dispose();
 
             Assert.Equal(new[] { "Plumber" }, shown.Select(x => x.Name));
-            Assert.Equal(new[] { "Trades" }, sectors.Select(x => x.Name));
-        }
-
-        // A kind of business is offered only when choosing it would show something, and only
-        // when its own page is shown. Each comes with the slug its page's address ends in.
-        [Fact]
-        public async Task TheKindsOfBusinessAreThoseWithSomethingToShowInTheirOwnOrder()
-        {
-            Sector trades = Sector("Trades", order: 2);
-            Sector shops = Sector("Shops", order: 1);
-            Sector salons = Sector("Salons", order: 3);
-            Sector hidden = Sector("Artists", order: 4, visible: false);
-
-            await this.SaveAsync(
-                Project("Plumber", order: 1, sectors: new[] { trades }),
-                Project("Salon", order: 2, visible: false, sectors: new[] { salons }),
-                Project("Wheel shop", order: 3, sectors: new[] { shops }),
-                Project("Painter", order: 4, sectors: new[] { hidden }),
-                Project("Electrician", order: 5, sectors: new[] { trades }));
-
-            IReadOnlyList<PageLinkViewModel> sectors = await this.Service(out ApplicationDbContext context).GetSectorsAsync();
-            context.Dispose();
-
-            Assert.Equal(new[] { "Shops", "Trades" }, sectors.Select(x => x.Name));
-            Assert.Equal(new[] { "shops", "trades" }, sectors.Select(x => x.Slug));
         }
 
         // A kind with its page: shown, with a lede.

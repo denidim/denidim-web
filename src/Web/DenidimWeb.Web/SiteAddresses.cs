@@ -15,9 +15,18 @@ namespace DenidimWeb.Web
         // The list of all the services, and what the address of each service starts with.
         public const string Services = "/services";
 
+        // What the address of the page of each kind of business starts with. There is no page
+        // at this address itself: no page lists the kinds.
+        public const string SectorsStart = "/websites-for";
+
         public static string Service(string slug)
         {
             return Services + "/" + slug;
+        }
+
+        public static string Sector(string slug)
+        {
+            return SectorsStart + "/" + slug;
         }
     }
 }

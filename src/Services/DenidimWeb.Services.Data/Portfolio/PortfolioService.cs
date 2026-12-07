@@ -54,21 +54,6 @@ namespace DenidimWeb.Services.Data.Portfolio
             return this.CardsAsync(this.Visible().Where(x => x.Services.Any(service => service.Slug == wanted)));
         }
 
-        public async Task<IReadOnlyList<PageLinkViewModel>> GetSectorsAsync()
-        {
-            return await this.sectors
-                .AllAsNoTracking()
-                .Where(x => x.IsVisible && x.PortfolioProjects.Any(project => project.IsVisible))
-                .OrderBy(x => x.DisplayOrder)
-                .ThenBy(x => x.Name)
-                .Select(x => new PageLinkViewModel
-                {
-                    Name = x.Name,
-                    Slug = x.Slug,
-                })
-                .ToListAsync();
-        }
-
         // The service an example is priced by: of the services it shows that are built and
         // shown, the dearest. Most examples show one. A monthly service is never the price of a
         // site. None when no service fits.
