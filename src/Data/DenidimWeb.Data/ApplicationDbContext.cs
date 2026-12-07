@@ -37,6 +37,8 @@ namespace DenidimWeb.Data
 
         public DbSet<PortfolioProject> PortfolioProjects { get; set; }
 
+        public DbSet<PortfolioProjectAddOn> PortfolioProjectAddOns { get; set; }
+
         public DbSet<Review> Reviews { get; set; }
 
         public DbSet<Sector> Sectors { get; set; }

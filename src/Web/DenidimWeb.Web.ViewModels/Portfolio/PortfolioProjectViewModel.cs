@@ -18,6 +18,6 @@ namespace DenidimWeb.Web.ViewModels.Portfolio
 
         public string MobileImagePath { get; set; }
 
-        public bool IsConceptDemo { get; set; }
+        public bool IsExample { get; set; }
     }
 }

@@ -49,7 +49,7 @@ namespace DenidimWeb.Services.Data.Portfolio
                     Url = x.Url,
                     DesktopImagePath = x.DesktopImagePath,
                     MobileImagePath = x.MobileImagePath,
-                    IsConceptDemo = x.IsConceptDemo,
+                    IsExample = x.IsExample,
                 })
                 .ToListAsync();
         }

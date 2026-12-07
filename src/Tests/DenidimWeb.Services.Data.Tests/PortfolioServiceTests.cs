@@ -76,7 +76,7 @@ namespace DenidimWeb.Services.Data.Tests
                 Url = "https://garage.example.com",
                 DesktopImagePath = "/images/portfolio/garage-desktop.webp",
                 MobileImagePath = "/images/portfolio/garage-mobile.webp",
-                IsConceptDemo = true,
+                IsExample = true,
                 DisplayOrder = 1,
                 IsVisible = true,
             });
@@ -92,7 +92,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("https://garage.example.com", project.Url);
             Assert.Equal("/images/portfolio/garage-desktop.webp", project.DesktopImagePath);
             Assert.Equal("/images/portfolio/garage-mobile.webp", project.MobileImagePath);
-            Assert.True(project.IsConceptDemo);
+            Assert.True(project.IsExample);
         }
 
         [Fact]

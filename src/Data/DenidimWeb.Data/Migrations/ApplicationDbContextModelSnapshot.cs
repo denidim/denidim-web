@@ -369,19 +369,27 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Does")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)");
+
                     b.Property<string>("Heading")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
-                    b.Property<bool>("IsConceptDemo")
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsDeleted")
+                    b.Property<bool>("IsExample")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Lede")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
 
                     b.Property<string>("MetaDescription")
                         .IsRequired()
@@ -409,6 +417,10 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<int?>("PlaceId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("PriceNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -418,9 +430,17 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<string>("TryThis")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("Url")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<string>("WhenYours")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)");
 
                     b.HasKey("Id");
 
@@ -430,6 +450,27 @@ namespace DenidimWeb.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("PortfolioProjects");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProjectAddOn", b =>
+                {
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AddOnId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProjectId", "AddOnId");
+
+                    b.HasIndex("AddOnId");
+
+                    b.ToTable("PortfolioProjectAddOns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PortfolioProjectAddOns_Count", "\"Count\" >= 1");
+                        });
                 });
 
             modelBuilder.Entity("DenidimWeb.Data.Models.Review", b =>
@@ -940,6 +981,25 @@ namespace DenidimWeb.Data.Migrations
                     b.Navigation("Place");
                 });
 
+            modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProjectAddOn", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.AddOn", "AddOn")
+                        .WithMany()
+                        .HasForeignKey("AddOnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DenidimWeb.Data.Models.PortfolioProject", "Project")
+                        .WithMany("AddOns")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AddOn");
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("DenidimWeb.Data.Models.Review", b =>
                 {
                     b.HasOne("DenidimWeb.Data.Models.Place", "Place")
@@ -1120,6 +1180,8 @@ namespace DenidimWeb.Data.Migrations
 
             modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProject", b =>
                 {
+                    b.Navigation("AddOns");
+
                     b.Navigation("Reviews");
                 });
 
