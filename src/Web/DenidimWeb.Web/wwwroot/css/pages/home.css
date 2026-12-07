@@ -1,7 +1,8 @@
-/* The first screen of the home page (Views/Home/Index.cshtml): the headline with the
-   dimension line under it, then the opening lines and the buttons beside the drawing. What the
-   page shares with other pages has stylesheets of its own under components/: the opening lines
-   and the row of buttons are in page-head.css. */
+/* The home page (Views/Home/Index.cshtml): its first screen, the headline with the dimension
+   line under it, then the opening lines and the buttons beside the drawing; and the example
+   sites, which on a phone stand in a row that is swiped. What the page shares with other pages
+   has stylesheets of its own under components/: the opening lines and the row of buttons are in
+   page-head.css, the card of an example in example-card.css. */
 .hero {
     padding: 72px 0 64px;
 }
@@ -88,6 +89,18 @@
     color: var(--colour-accent);
 }
 
+/* The link under the example sites, to the list of them all. */
+.more {
+    display: inline-block;
+    margin-top: 28px;
+    box-shadow: 0 1px 0 var(--colour-accent);
+    color: var(--colour-ink);
+}
+
+.more:hover {
+    box-shadow: 0 1px 0 var(--colour-ink);
+}
+
 /* On a phone the drawing goes under the buttons, and the headline is the size of any other
    page's. */
 @media (max-width: 900px) {
@@ -107,5 +120,34 @@
 
     .notes {
         grid-template-columns: 1fr;
+    }
+
+    /* The example sites stand in one row that is swiped sideways, with no script. The row runs
+       to the edges of the screen, and the next card shows at the right, so it is plain there
+       is more. Every card takes one place in the row, the site in daily use too. */
+    .works.swipe {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 86%;
+        gap: 14px;
+        overflow-x: auto;
+        margin: 0 calc(-1 * var(--page-gutter));
+        padding: 0 var(--page-gutter) 6px;
+        scroll-padding: 0 var(--page-gutter);
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .works.swipe .ex {
+        grid-column: auto;
+        scroll-snap-align: start;
+    }
+
+    /* The cards of the row do not fade up (motion.js). A card fades up once enough of it is on
+       the screen, and the one at the right shows too little of itself: it would stay blank,
+       and the hint that the row goes on would be missing. */
+    .motion-on .works.swipe .ex.rv:not(.seen) {
+        opacity: 1;
+        transform: none;
     }
 }

@@ -1,5 +1,6 @@
 namespace DenidimWeb.Web.Tests
 {
+    using System;
     using System.Net;
     using System.Net.Http;
     using System.Text.RegularExpressions;
@@ -103,9 +104,53 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<span class=\"price\">from " + Pound + "750</span>", main);
             Assert.Contains("<span class=\"price\">" + Pound + "350</span>", main);
             Assert.Matches("<span class=\"price\">from " + Pound + "35\\s*<small>a month</small>\\s*</span>", main);
+        }
 
-            // The second button on the first screen leads down to this list.
-            Assert.Contains("href=\"#services\"", main);
+        // The examples are where a visitor arrives: the second button of the first screen leads
+        // down to them, each card leads to its own page, and the link under them to the list.
+        [Fact]
+        public async Task TheHomePageShowsTheExampleSitesAndItsSecondButtonLeadsToThem()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(await client.GetStringAsync("/"), "main");
+
+            Assert.Contains("<a class=\"btn ghost\" href=\"#work\">See the sites</a>", main);
+            Assert.DoesNotContain("See the prices", main);
+
+            var section = Regex.Match(main, "<section class=\"part\" id=\"work\">.*?</section>", RegexOptions.Singleline).Value;
+            Assert.Contains("<h2>Sites you can open and try.</h2>", section);
+            Assert.Contains("<p class=\"mono\">Work · 7 sheets</p>", section);
+            Assert.Contains("<div class=\"works swipe\">", section);
+            Assert.Equal(7, Regex.Matches(section, "<a href=\"/work/[a-z-]+\">About this site</a>").Count);
+            Assert.Matches("<a class=\"more mono\" href=\"/work\">All example sites ", section);
+            Assert.Contains("an example takes no order, no booking and no payment.", section);
+
+            // The section stands between the strip of four facts and the services.
+            Assert.True(main.IndexOf("id=\"work\"", StringComparison.Ordinal) < main.IndexOf("id=\"services\"", StringComparison.Ordinal));
+        }
+
+        // With no example to show, the section is left off and the button leads to the prices,
+        // so that it never points at a part of the page that is not there.
+        [Fact]
+        public async Task WithNoExampleTheSecondButtonLeadsToThePrices()
+        {
+            // A host of its own: the change must not reach the other tests of this class.
+            using var own = new SqliteWebApplicationFactory();
+            HttpClient client = own.CreateClient();
+
+            using (IServiceScope scope = own.Services.CreateScope())
+            {
+                ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                await database.PortfolioProjects.ForEachAsync(x => x.IsVisible = false);
+                await database.SaveChangesAsync();
+            }
+
+            var main = PageParts.Of(await client.GetStringAsync("/"), "main");
+
+            Assert.Contains("<a class=\"btn ghost\" href=\"#services\">See the prices</a>", main);
+            Assert.DoesNotContain("id=\"work\"", main);
             Assert.Contains("id=\"services\"", main);
         }
 

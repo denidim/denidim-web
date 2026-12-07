@@ -1,10 +1,11 @@
 @model HomePageViewModel
-@* The home page, from the top: the first screen, four facts in one strip, the services with
-   their prices, how the work goes, and the call for the free homepage concept, which every
-   page ends with (_Call.cshtml).
+@* The home page, from the top: the first screen, four facts in one strip, the example sites,
+   the services with their prices, how the work goes, and the call for the free homepage
+   concept, which every page ends with (_Call.cshtml).
 
-   Its words are written here. What comes from the model is the list of services and every
-   price a sentence names: a price changed in the admin panel then changes on this page too. *@
+   Its words are written here. What comes from the model is the cards of the examples, the list
+   of services and every price a sentence names: a price changed in the admin panel then
+   changes on this page too. *@
 
 @* The first screen (css/pages/home.css). On a phone it has to say what is sold, what it costs
    and carry the button, so the price is in the first words under the headline. *@
@@ -21,7 +22,16 @@
             <p class="lede">Websites from @this.Model.Prices.Website, booking systems, online shops and custom software for small businesses. <strong>One fixed price, in writing, before any work starts.</strong> Once it is paid, everything is yours.</p>
             <div class="cta">
                 <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
-                <a class="btn ghost" href="#services">See the prices</a>
+                @* The second button leads down to the example sites, or to the prices while
+                   there is no example to show. *@
+                @if (this.Model.Cards.Count > 0)
+                {
+                    <a class="btn ghost" href="#work">See the sites</a>
+                }
+                else
+                {
+                    <a class="btn ghost" href="#services">See the prices</a>
+                }
             </div>
             <p class="note mono">Your homepage, designed in 24 hours · no cost, no obligation</p>
         </div>
@@ -32,6 +42,29 @@
 
 @* Four facts in one strip (_Terms.cshtml). *@
 <partial name="_Terms" model="this.Model.Prices" />
+
+@* The example sites, as every list shows them (_ExampleCard.cshtml). On a phone they stand in
+   one row that is swiped sideways (css/pages/home.css). Left off while there is none. *@
+@if (this.Model.Cards.Count > 0)
+{
+    <section class="part" id="work">
+        <header class="head">
+            <h2>Sites you can open and try.</h2>
+            <p class="mono">Work · @this.Model.Sheets</p>
+        </header>
+
+        <div class="works swipe">
+            @foreach (ExampleCardViewModel card in this.Model.Cards)
+            {
+                <partial name="_ExampleCard" model="card" />
+            }
+        </div>
+
+        <a class="more mono" href="@SiteAddresses.Work">All example sites <span aria-hidden="true">→</span></a>
+
+        <partial name="_ExamplesSmallPrint" />
+    </section>
+}
 
 <section class="part" id="services">
     <header class="head">
