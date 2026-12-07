@@ -30,7 +30,7 @@
 
     // The parts that fade up, and the parts that are only told they have been seen (their own
     // rules in motion.css do the rest).
-    const reveal = '.block > li, .head, .group, .rows > li, .part > .fine, .steps > li, .walk > figure, .scope-in > li, .scope-out, .ladder > li, .call, .foot';
+    const reveal = '.block > li, .head, .group, .rows > li, .part > .fine, .steps > li, .walk > figure, .scope-in > li, .scope-out, .ladder > li, .works > .ex, .call, .foot';
     const flag = '.steps, .draw';
 
     // A drawing is made ready: every line gets its own length as a dash, pushed fully out of

@@ -38,6 +38,7 @@ namespace DenidimWeb.Web
             "/css/components/cases.css",
             "/css/components/call.css",
             "/css/components/drawing.css",
+            "/css/components/example-card.css",
             "/css/components/motion.css",
 
             "/css/pages/home.css",

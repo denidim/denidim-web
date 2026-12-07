@@ -1,0 +1,33 @@
+@model ExampleCardViewModel
+@* One example site as a card (css/components/example-card.css): its first screen on a computer
+   and on a phone, its label and its service, its name, its line, what to try first, what a
+   site like it costs, and two links. The card is not one big link: one link opens the site
+   itself, the other leads to its page here.
+
+   The same view is the card on every page that shows the examples. A site in daily use takes
+   the whole row and has no line to try and no price line: what it costs is a sentence of its
+   own page. The pictures are the small files (WorkPictures): a card draws them at less than
+   half their large size. *@
+<article class="@(this.Model.IsExample ? "ex" : "ex live")">
+    <div class="shot">
+        <img class="d" src="@WorkPictures.Small(this.Model.DesktopImagePath)" width="@WorkPictures.DesktopSmallWidth" height="@WorkPictures.DesktopSmallHeight" loading="lazy" alt="The home page of @this.Model.Name on a computer.">
+        <img class="p" src="@WorkPictures.Small(this.Model.MobileImagePath)" width="@WorkPictures.PhoneSmallWidth" height="@WorkPictures.PhoneSmallHeight" loading="lazy" alt="The home page of @this.Model.Name on a phone.">
+    </div>
+    <div class="cap">
+        <span class="mono"><b>@this.Model.Label</b>@this.Model.Service?.Name</span>
+        <h3><a href="@SiteAddresses.Example(this.Model.Slug)">@this.Model.Name</a></h3>
+        <p>@this.Model.Summary</p>
+        @if (this.Model.TryThis != null)
+        {
+            <p class="try">@this.Model.TryThis</p>
+        }
+        @if (this.Model.PriceLine != null)
+        {
+            <p class="cost">@this.Model.PriceLine</p>
+        }
+        <div class="links mono">
+            <a href="@this.Model.Url">@(this.Model.IsExample ? "Open the site" : "See it live") <span aria-hidden="true">→</span></a>
+            <a href="@SiteAddresses.Example(this.Model.Slug)">About this site</a>
+        </div>
+    </div>
+</article>

@@ -36,6 +36,11 @@
     /* The pale blue of a drawing as a filled shape: a block of text in a drawn screen. */
     --colour-drawing-wash: rgba(134, 169, 255, 0.17);
 
+    /* A picture of a site: the thin pale line around a computer's screen, and the dark frame
+       of a phone. */
+    --colour-screen-edge: rgba(134, 169, 255, 0.45);
+    --colour-phone-frame: #1c2541;
+
     --colour-warning: #ffc46b;
     --colour-warning-surface: #3a2a08;
     --colour-error: #ff8f85;

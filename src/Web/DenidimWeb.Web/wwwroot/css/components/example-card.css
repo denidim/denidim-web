@@ -1,0 +1,211 @@
+/* The card of an example site (_ExampleCard.cshtml), the same on every page that shows the
+   examples, and the list the cards stand in: three to a row on a wide screen, one under
+   another on a phone.
+
+   On top, the site's first screen on a computer with its phone in front, both on the grid of
+   the drawing sheet. Below, the words, with the two links at the foot of the card whatever the
+   length of the text above them. */
+.works {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.ex {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.ex:hover {
+    transform: translate(-2px, -2px);
+    border-color: var(--colour-drawing);
+    box-shadow: 4px 4px 0 var(--colour-accent);
+}
+
+.shot {
+    position: relative;
+    padding: 28px 28px 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--colour-line);
+    background:
+        linear-gradient(var(--colour-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, var(--colour-grid) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+
+.shot img {
+    display: block;
+}
+
+.shot .d {
+    width: 86%;
+    border: 1px solid var(--colour-screen-edge);
+    border-bottom: 0;
+}
+
+/* The phone stands in front of the computer's lower right corner and runs off the bottom. */
+.shot .p {
+    position: absolute;
+    right: 22px;
+    bottom: -18px;
+    width: 22%;
+    border: 3px solid var(--colour-phone-frame);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.cap {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 22px 24px 24px;
+}
+
+.cap > .mono {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    color: var(--colour-text-muted);
+}
+
+.cap > .mono b {
+    padding: 2px 7px;
+    border: 1px solid currentColor;
+    color: var(--colour-drawing);
+    font-weight: 500;
+}
+
+.cap h3 {
+    margin: 14px 0 8px;
+}
+
+.cap h3 a:hover {
+    color: var(--colour-drawing);
+}
+
+.cap p {
+    color: var(--colour-text);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* What to try first, under a dashed line, after an orange arrow. */
+.cap .try {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--colour-line);
+    color: var(--colour-ink);
+}
+
+.cap .try::before {
+    content: "→";
+    flex: none;
+    color: var(--colour-accent);
+}
+
+.cap .cost {
+    margin-top: 16px;
+    color: var(--colour-accent);
+    font: 500 0.875rem/1.4 var(--font-mono);
+}
+
+.cap .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.cap .links a {
+    color: var(--colour-ink);
+}
+
+.cap .links a:first-child {
+    box-shadow: 0 1px 0 var(--colour-accent);
+}
+
+.cap .links a:last-child {
+    color: var(--colour-text-muted);
+}
+
+.cap .links a:hover {
+    color: var(--colour-ink);
+    box-shadow: 0 1px 0 var(--colour-ink);
+}
+
+/* The site in daily use takes the whole row: the words on the left, the pictures on the
+   right. */
+.ex.live {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+}
+
+.ex.live .shot {
+    order: 2;
+    padding: 44px 56px 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--colour-line);
+}
+
+.ex.live .shot .p {
+    right: 52px;
+    width: 19%;
+}
+
+.ex.live .cap {
+    padding: 40px;
+}
+
+.ex.live .cap > .mono b {
+    color: var(--colour-accent);
+}
+
+.ex.live h3 {
+    margin: 18px 0 10px;
+    font-size: 2.375rem;
+}
+
+.ex.live p {
+    max-width: 26em;
+    font-size: 1.0625rem;
+}
+
+/* On a phone the cards stand one under another, and the site in daily use has its pictures
+   on top as the others do. */
+@media (max-width: 900px) {
+    .works {
+        grid-template-columns: 1fr;
+    }
+
+    .ex.live {
+        display: flex;
+    }
+
+    .ex.live .shot {
+        order: 0;
+        padding: 28px 28px 0;
+        border-left: 0;
+        border-bottom: 1px solid var(--colour-line);
+    }
+
+    .ex.live .shot .p {
+        right: 22px;
+        width: 22%;
+    }
+
+    .ex.live .cap {
+        padding: 22px 24px 26px;
+    }
+
+    .ex.live h3 {
+        font-size: 1.75rem;
+    }
+}
