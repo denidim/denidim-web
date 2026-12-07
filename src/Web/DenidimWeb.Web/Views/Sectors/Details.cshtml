@@ -1,0 +1,80 @@
+@model SectorPageViewModel
+@* The page of one kind of business, from the top: the head with the price of the service the
+   kind starts with, what a site for it has to do, its example sites as cards, the services that
+   suit it with their prices, and the call every page ends with (css/pages/sector.css).
+
+   The texts come from the kind's row, so this one view is the page of every kind. A block with
+   no text is left off. What is written here are the buttons and the headings that are the same
+   for every kind. *@
+<article class="sector">
+    @* The head. On a phone it is the whole first screen, so it says whom the sites are for,
+       what the first one costs and carries the button. *@
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForSector(this.Model.Name)" />
+        <h1>@this.Model.Heading</h1>
+        <p class="lede">@this.Model.Lede</p>
+        @if (this.Model.StartService != null)
+        {
+            <p class="page-price"><span class="mono">@this.Model.StartService.Name</span><partial name="_ServicePrice" model="this.Model.StartService" /></p>
+        }
+        <div class="cta">
+            <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="#examples">See the example</a>
+        </div>
+    </header>
+
+    @* What a site for this kind of business has to do, a numbered point to a row. *@
+    @if (this.Model.Needs.Count > 0)
+    {
+        <section class="part">
+            @if (this.Model.NeedsHeading != null)
+            {
+                <header class="head">
+                    <h2>@this.Model.NeedsHeading</h2>
+                </header>
+            }
+
+            <ol class="needs">
+                @foreach (PagePointViewModel point in this.Model.Needs)
+                {
+                    <li><h3>@point.Title</h3><p>@point.Text</p></li>
+                }
+            </ol>
+        </section>
+    }
+
+    @* Its examples, as every list shows them (_ExampleCard.cshtml). A kind always has one: one
+       with none has no page. *@
+    <section class="part" id="examples">
+        <header class="head">
+            <h2>Open one and try it.</h2>
+        </header>
+
+        <div class="works">
+            @foreach (ExampleCardViewModel card in this.Model.Cards)
+            {
+                <partial name="_ExampleCard" model="card" />
+            }
+        </div>
+    </section>
+
+    @* The services that suit it, as the rows of the list of services (_ServiceRow.cshtml). *@
+    @if (this.Model.Services.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>What it costs.</h2>
+                <p class="mono">Pay once and own it</p>
+            </header>
+
+            <ol class="rows">
+                @foreach (ServiceRowViewModel service in this.Model.Services)
+                {
+                    <partial name="_ServiceRow" model="service" />
+                }
+            </ol>
+        </section>
+    }
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

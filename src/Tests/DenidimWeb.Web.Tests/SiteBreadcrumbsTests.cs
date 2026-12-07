@@ -47,6 +47,17 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(new[] { "/", "/work", null }, trail.Select(x => x.Address));
         }
 
+        // No page lists the kinds of business, so there is no step between. The kind's name
+        // reads on from "Websites for", as the footer's heading does.
+        [Fact]
+        public void AKindsTrailLeadsStraightFromTheHomePage()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForSector("Plumbers and heating");
+
+            Assert.Equal(new[] { "Home", "Websites for plumbers and heating" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
         // The trail is the way back up from a service's page. Its last step is the page the
         // visitor is on: a link there would lead to where they already are.
         [Fact]

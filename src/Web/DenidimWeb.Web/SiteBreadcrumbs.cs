@@ -53,6 +53,17 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the page of the kind of business, read as one phrase: "Websites for
+        // garages". There is no step between: no page lists the kinds.
+        public static IReadOnlyList<BreadcrumbViewModel> ForSector(string name)
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Websites for " + char.ToLowerInvariant(name[0]) + name.Substring(1) },
+            };
+        }
+
         // Home, the list of services, then the service itself.
         public static IReadOnlyList<BreadcrumbViewModel> ForService(string name)
         {

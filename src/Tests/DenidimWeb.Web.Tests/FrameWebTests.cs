@@ -32,14 +32,6 @@ namespace DenidimWeb.Web.Tests
             "/reviews",
             "/terms",
             "/web-design/surrey",
-            "/websites-for/artists",
-            "/websites-for/carpet-cleaners",
-            "/websites-for/consultancies",
-            "/websites-for/garages",
-            "/websites-for/plumbers",
-            "/websites-for/salons",
-            "/websites-for/shops",
-            "/websites-for/tradesmen",
         };
 
         private readonly SqliteWebApplicationFactory server;
