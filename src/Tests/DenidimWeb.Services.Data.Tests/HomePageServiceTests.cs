@@ -9,6 +9,7 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
     using DenidimWeb.Services.Data.Home;
+    using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels.Home;
 
@@ -45,6 +46,54 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(Pound + "1,750", model.Prices.MoveUpToBooking);
             Assert.Equal(Pound + "35", model.Prices.Support);
             Assert.Equal("Websites from " + Pound + "750", model.Call.Label);
+        }
+
+        // The home page shows every example as the list of the examples does: the live site
+        // first, then the dearest first.
+        [Fact]
+        public async Task TheModelHasEveryExampleInItsOrderAndHowManyThereAre()
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+
+            HomePageViewModel model = await NewService(context).GetAsync();
+
+            Assert.Equal(
+                new[]
+                {
+                    "plumbing-handyman-surrey",
+                    "pitch-circle-wheels",
+                    "deyana-art",
+                    "three-ramps-garage",
+                    "brightpile-carpet-cleaning",
+                    "zorie-immersive-studio",
+                    "topcoat-and-tea",
+                },
+                model.Cards.Select(x => x.Slug));
+            Assert.Equal("7 sheets", model.Sheets);
+        }
+
+        // "1 sheets" would be the first thing a careful reader noticed.
+        [Fact]
+        public async Task OneCardIsOneSheet()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                await context.PortfolioProjects
+                    .Where(x => x.Slug != "topcoat-and-tea")
+                    .ForEachAsync(x => x.IsVisible = false);
+                await context.SaveChangesAsync();
+            }
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+
+            HomePageViewModel model = await NewService(fresh).GetAsync();
+
+            Assert.Equal("topcoat-and-tea", Assert.Single(model.Cards).Slug);
+            Assert.Equal("1 sheet", model.Sheets);
         }
 
         // The title and the description are what a search result shows. Both name the price of
@@ -85,15 +134,24 @@ namespace DenidimWeb.Services.Data.Tests
 
         private static HomePageService NewService(ApplicationDbContext context)
         {
-            return new HomePageService(new ServicesService(new EfDeletableEntityRepository<Service>(context)));
+            return new HomePageService(
+                new ServicesService(new EfDeletableEntityRepository<Service>(context)),
+                new PortfolioService(
+                    new EfDeletableEntityRepository<PortfolioProject>(context),
+                    new EfDeletableEntityRepository<Sector>(context)));
         }
 
-        // One start of the site: the seeder runs, then what it added is saved.
+        // One start of the site, as far as the home page needs: each seeder runs and what it
+        // added is saved before the next, in the order the site runs them in.
         private async Task SeedAsync()
         {
             using ApplicationDbContext context = this.database.NewContext();
-            await new ServicesSeeder().SeedAsync(context);
-            await context.SaveChangesAsync();
+
+            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SectorsSeeder(), new PortfolioProjectsSeeder() })
+            {
+                await seeder.SeedAsync(context);
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

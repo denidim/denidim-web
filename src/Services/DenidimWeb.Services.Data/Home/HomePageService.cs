@@ -2,6 +2,7 @@ namespace DenidimWeb.Services.Data.Home
 {
     using System.Threading.Tasks;
 
+    using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Home;
@@ -12,10 +13,12 @@ namespace DenidimWeb.Services.Data.Home
     public class HomePageService : IHomePageService
     {
         private readonly IServicesService services;
+        private readonly IPortfolioService portfolio;
 
-        public HomePageService(IServicesService services)
+        public HomePageService(IServicesService services, IPortfolioService portfolio)
         {
             this.services = services;
+            this.portfolio = portfolio;
         }
 
         public async Task<HomePageViewModel> GetAsync()
@@ -28,6 +31,7 @@ namespace DenidimWeb.Services.Data.Home
                 // description are written here, around the price they name.
                 MetaTitle = "Web Design for UK Businesses, from " + prices.Website,
                 MetaDescription = "Websites from " + prices.Website + ", booking systems, online shops and custom software for UK businesses. One fixed price in writing. Once it is paid, everything is yours.",
+                Cards = await this.portfolio.GetCardsAsync(),
                 Services = await this.services.GetListAsync(),
                 Prices = prices,
                 Call = new CallViewModel { Label = "Websites from " + prices.Website },
