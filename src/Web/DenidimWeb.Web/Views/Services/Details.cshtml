@@ -2,8 +2,9 @@
 @* The page of one service, from the top: the head with the price and the buttons, the facts in
    one strip, an example in drawn steps, a few jobs the service could be, the levels of the
    monthly support, how the service is sold, what is in the price and what is not, where the
-   service stands on the ladder, and the call every page ends with (css/pages/service.css). No
-   service has all of them: each has the blocks its row has texts for.
+   service stands on the ladder, the example sites that show it with the kinds of business it
+   suits, and the call every page ends with (css/pages/service.css). No service has all of
+   them: each has the blocks its row has texts for.
 
    The texts come from the service's row, so this one view is the page of every service. A block
    the service has no text for is left off. What is written here are the headings of the blocks
@@ -222,6 +223,34 @@
             @if (this.Model.LadderNote != null)
             {
                 <p class="fine">@this.Model.LadderNote</p>
+            }
+        </section>
+    }
+
+    @* The example sites that show the service, as every list shows them (_ExampleCard.cshtml),
+       under the line of the kinds of business it suits (_SectorLinks.cshtml). A service no
+       example shows keeps the line of its kinds alone. *@
+    @if (this.Model.HasWork)
+    {
+        <section class="part">
+            @if (this.Model.Cards.Count > 0)
+            {
+                <header class="head">
+                    <h2>See it working.</h2>
+                    <p class="mono">Example sites</p>
+                </header>
+            }
+
+            <partial name="_SectorLinks" model="this.Model.Sectors" />
+
+            @if (this.Model.Cards.Count > 0)
+            {
+                <div class="works">
+                    @foreach (ExampleCardViewModel card in this.Model.Cards)
+                    {
+                        <partial name="_ExampleCard" model="card" />
+                    }
+                </div>
             }
         </section>
     }

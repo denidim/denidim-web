@@ -1,6 +1,7 @@
 namespace DenidimWeb.Web.Tests
 {
     using System;
+    using System.Linq;
     using System.Net;
     using System.Net.Http;
     using System.Text.RegularExpressions;
@@ -262,6 +263,48 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<h2>How it works for you.</h2>", main);
             Assert.Contains("<span class=\"mono\">" + first + "</span>", main);
             Assert.Contains("<span class=\"mono\">" + then + "</span>", main);
+        }
+
+        // Each service leads to the example sites that show it and to the kinds of business it
+        // suits, after the rest of the page. A service no example shows has no heading of
+        // examples, and keeps the line of its kinds.
+        [Theory]
+        [InlineData("small-business-website", "zorie-immersive-studio topcoat-and-tea", "tradesmen plumbers garages carpet-cleaners salons artists consultancies")]
+        [InlineData("website-with-booking-and-quotes", "three-ramps-garage brightpile-carpet-cleaning", "tradesmen plumbers garages carpet-cleaners salons")]
+        [InlineData("online-shop", "pitch-circle-wheels deyana-art", "shops artists")]
+        [InlineData("bespoke-booking-system", "plumbing-handyman-surrey", "tradesmen plumbers")]
+        [InlineData("google-business-profile-setup", "", "tradesmen plumbers garages carpet-cleaners salons")]
+        [InlineData("website-support", "", "shops consultancies")]
+        [InlineData("local-seo", "", "tradesmen plumbers garages carpet-cleaners")]
+        [InlineData("social-media-management", "", "salons shops artists")]
+        public async Task EveryServiceLeadsToItsExamplesAndItsKinds(string slug, string examples, string kinds)
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync("/services/" + slug)), "main");
+
+            string line = Piece(main, "<nav class=\"kinds mono\"", "</nav>");
+            Assert.Equal(
+                kinds.Split(' '),
+                Regex.Matches(line, "<a href=\"/websites-for/([a-z-]+)\">").Select(x => x.Groups[1].Value));
+            Assert.Equal(
+                examples.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+                Regex.Matches(main, "<a href=\"/work/([a-z-]+)\">About this site</a>").Select(x => x.Groups[1].Value));
+
+            if (examples.Length > 0)
+            {
+                Assert.Contains("<h2>See it working.</h2>", main);
+                Assert.Contains("<p class=\"mono\">Example sites</p>", main);
+            }
+            else
+            {
+                Assert.DoesNotContain("See it working.", main);
+                Assert.DoesNotContain("class=\"works\"", main);
+            }
+
+            // The block comes after what is in the price, and before the call.
+            Assert.True(main.IndexOf("id=\"included\"", StringComparison.Ordinal) < main.IndexOf(line, StringComparison.Ordinal));
+            Assert.True(main.IndexOf(line, StringComparison.Ordinal) < main.IndexOf("class=\"call\"", StringComparison.Ordinal));
         }
 
         // An address no service has answers "not found". So does the address of a service
