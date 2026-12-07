@@ -9,7 +9,9 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Pricing;
+    using DenidimWeb.Services.Data.Sectors;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels.Services;
 
@@ -272,6 +274,51 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(ServiceSlugs.CustomSystem, page.StepAfter.Slug);
         }
 
+        // A service leads to the example sites that show it, in the order of every list, and
+        // to the kinds of business it suits. A service no example shows still leads to its
+        // kinds: the link from each kind's page back to it runs both ways.
+        [Fact]
+        public async Task ThePageHasTheExamplesOfTheServiceAndTheKindsItSuits()
+        {
+            await this.SeedAsync();
+
+            ServicePageViewModel booking = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal(new[] { "three-ramps-garage", "brightpile-carpet-cleaning" }, booking.Cards.Select(x => x.Slug));
+            Assert.Equal(
+                new[] { SectorSlugs.Tradesmen, SectorSlugs.Plumbers, SectorSlugs.Garages, SectorSlugs.CarpetCleaners, SectorSlugs.Salons },
+                booking.Sectors.Select(x => x.Slug));
+            Assert.True(booking.HasWork);
+
+            ServicePageViewModel localSeo = await this.GetAsync(ServiceSlugs.LocalSeo);
+
+            Assert.Empty(localSeo.Cards);
+            Assert.Equal(
+                new[] { SectorSlugs.Tradesmen, SectorSlugs.Plumbers, SectorSlugs.Garages, SectorSlugs.CarpetCleaners },
+                localSeo.Sectors.Select(x => x.Slug));
+            Assert.True(localSeo.HasWork);
+        }
+
+        // An example that is hidden is not shown, and a kind left with no example to show has no
+        // page, so the service no longer leads to either.
+        [Fact]
+        public async Task AHiddenExampleAndAKindLeftWithoutOneAreLeftOff()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                PortfolioProject garage = await context.PortfolioProjects.SingleAsync(x => x.Slug == "three-ramps-garage");
+                garage.IsVisible = false;
+                await context.SaveChangesAsync();
+            }
+
+            ServicePageViewModel page = await this.GetAsync(ServiceSlugs.WebsiteWithBooking);
+
+            Assert.Equal(new[] { "brightpile-carpet-cleaning" }, page.Cards.Select(x => x.Slug));
+            Assert.DoesNotContain(page.Sectors, x => x.Slug == SectorSlugs.Garages);
+        }
+
         // A hidden service has no page for the ladder or a point to lead to. Its price is still
         // the one the sentences are worked out from: a page cannot leave a price out of a
         // sentence.
@@ -351,11 +398,13 @@ namespace DenidimWeb.Services.Data.Tests
             using ApplicationDbContext context = this.database.NewContext();
 
             var rows = new EfDeletableEntityRepository<Service>(context);
+            var sectors = new EfDeletableEntityRepository<Sector>(context);
             var priceList = new PriceListService(
                 new EfDeletableEntityRepository<SupportLevel>(context),
                 new EfDeletableEntityRepository<AddOn>(context));
+            var portfolio = new PortfolioService(new EfDeletableEntityRepository<PortfolioProject>(context), sectors);
 
-            return await new ServicePageService(new ServicesService(rows), priceList, rows).GetAsync(slug);
+            return await new ServicePageService(new ServicesService(rows), priceList, portfolio, new SectorsService(sectors), rows).GetAsync(slug);
         }
 
         // One start of the site: each seeder runs and what it added is saved, in the order the
@@ -364,7 +413,7 @@ namespace DenidimWeb.Services.Data.Tests
         {
             using ApplicationDbContext context = this.database.NewContext();
 
-            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder() })
+            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder(), new SectorsSeeder(), new PortfolioProjectsSeeder() })
             {
                 await seeder.SeedAsync(context);
                 await context.SaveChangesAsync();

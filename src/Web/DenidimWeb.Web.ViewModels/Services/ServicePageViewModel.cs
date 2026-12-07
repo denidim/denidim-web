@@ -2,6 +2,8 @@ namespace DenidimWeb.Web.ViewModels.Services
 {
     using System.Collections.Generic;
 
+    using DenidimWeb.Web.ViewModels.Portfolio;
+
     // Everything the page of one service shows. The texts come from the service's row, with
     // each price written over its mark. The number, the prices and the ladder are worked out.
     //
@@ -63,6 +65,13 @@ namespace DenidimWeb.Web.ViewModels.Services
 
         public string LadderNote { get; set; }
 
+        // The example sites that show this service, as cards, and the kinds of business it
+        // suits that have a page, each a link to it. A service no example shows still leads to
+        // its kinds.
+        public IReadOnlyList<ExampleCardViewModel> Cards { get; set; }
+
+        public IReadOnlyList<PageLinkViewModel> Sectors { get; set; }
+
         // The call the page ends with.
         public CallViewModel Call { get; set; }
 
@@ -71,5 +80,8 @@ namespace DenidimWeb.Web.ViewModels.Services
 
         // The service stands on a ladder: there is a step to show beside it.
         public bool HasLadder => this.StepBefore != null || this.StepAfter != null;
+
+        // There is an example or a kind of business to lead to.
+        public bool HasWork => this.Cards.Count > 0 || this.Sectors.Count > 0;
     }
 }

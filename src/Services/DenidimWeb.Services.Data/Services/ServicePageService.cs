@@ -7,7 +7,9 @@ namespace DenidimWeb.Services.Data.Services
 
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Pricing;
+    using DenidimWeb.Services.Data.Sectors;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Services;
 
@@ -15,21 +17,27 @@ namespace DenidimWeb.Services.Data.Services
 
     // Puts the model of one service's page together: the texts of its row with every price
     // written over its mark, and around them what is worked out, the service's number, the
-    // add-ons, its neighbours on the ladder and, on the page of the monthly support, the
-    // levels of that support.
+    // add-ons, its neighbours on the ladder, on the page of the monthly support the levels of
+    // that support, and the example sites and the kinds of business the service leads to.
     public class ServicePageService : IServicePageService
     {
         private readonly IServicesService services;
         private readonly IPriceListService priceList;
+        private readonly IPortfolioService portfolio;
+        private readonly ISectorsService sectors;
         private readonly IDeletableEntityRepository<Service> rows;
 
         public ServicePageService(
             IServicesService services,
             IPriceListService priceList,
+            IPortfolioService portfolio,
+            ISectorsService sectors,
             IDeletableEntityRepository<Service> rows)
         {
             this.services = services;
             this.priceList = priceList;
+            this.portfolio = portfolio;
+            this.sectors = sectors;
             this.rows = rows;
         }
 
@@ -85,6 +93,11 @@ namespace DenidimWeb.Services.Data.Services
                 StepBefore = RowOf(shown, service.StepBefore),
                 StepAfter = RowOf(shown, service.StepAfter),
                 LadderNote = PriceMarks.Fill(service.LadderNote, prices),
+
+                // The cards as every list shows them, and the kinds by the rule of when a kind
+                // has a page: the other end of each link leads back here.
+                Cards = await this.portfolio.GetCardsForServiceAsync(service.Slug),
+                Sectors = await this.sectors.GetLinksForServiceAsync(service.Slug),
                 Call = new CallViewModel { Label = service.Name + " " + PriceWithPeriod(row) },
             };
         }
