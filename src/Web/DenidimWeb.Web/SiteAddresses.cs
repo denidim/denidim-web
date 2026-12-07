@@ -19,9 +19,18 @@ namespace DenidimWeb.Web
         // at this address itself: no page lists the kinds.
         public const string SectorsStart = "/websites-for";
 
+        // The list of the example sites, and what the address of each one's own page starts
+        // with.
+        public const string Work = "/work";
+
         public static string Service(string slug)
         {
             return Services + "/" + slug;
+        }
+
+        public static string Example(string slug)
+        {
+            return Work + "/" + slug;
         }
 
         public static string Sector(string slug)

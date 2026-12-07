@@ -32,6 +32,27 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the list of the example sites.
+        public static IReadOnlyList<BreadcrumbViewModel> ForWork()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Example sites" },
+            };
+        }
+
+        // Home, the list of the example sites, then the example itself.
+        public static IReadOnlyList<BreadcrumbViewModel> ForExample(string name)
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Example sites", Address = SiteAddresses.Work },
+                new BreadcrumbViewModel { Name = name },
+            };
+        }
+
         // Home, the list of services, then the service itself.
         public static IReadOnlyList<BreadcrumbViewModel> ForService(string name)
         {

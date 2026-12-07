@@ -27,6 +27,26 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
         }
 
+        [Fact]
+        public void TheTrailOfTheListOfExampleSitesIsTheHomePageAndThenTheListItself()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForWork();
+
+            Assert.Equal(new[] { "Home", "Example sites" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
+        // Without the list in the middle, a visitor on an example's page would have no way up
+        // to the other examples but the menu.
+        [Fact]
+        public void AnExamplesTrailLeadsFromTheHomePageThroughTheListOfExampleSites()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForExample("Three Ramps Garage");
+
+            Assert.Equal(new[] { "Home", "Example sites", "Three Ramps Garage" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", "/work", null }, trail.Select(x => x.Address));
+        }
+
         // The trail is the way back up from a service's page. Its last step is the page the
         // visitor is on: a link there would lead to where they already are.
         [Fact]
