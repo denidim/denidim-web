@@ -168,6 +168,11 @@ namespace DenidimWeb.Web.Tests
             {
                 throw new InvalidOperationException("The database does not answer.");
             }
+
+            public Task<IReadOnlyList<PageLinkViewModel>> GetLinksForServiceAsync(string serviceSlug)
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
         }
 
         // Stands for a database that does not answer.

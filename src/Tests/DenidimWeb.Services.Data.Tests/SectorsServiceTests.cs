@@ -89,6 +89,40 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(new[] { "Trades" }, links.Select(x => x.Name));
         }
 
+        // The line of kinds on the page of a service: the kinds it suits, and of those only the
+        // ones that have a page, in their own order. A kind it suits with no example to show
+        // would be a link to "not found".
+        [Fact]
+        public async Task AServiceListsTheKindsItSuitsThatHaveAPage()
+        {
+            Service website = Service("Website");
+            Service shop = Service("Online shop");
+
+            Sector trades = Sector("Trades", order: 2);
+            Sector salons = Sector("Salons", order: 1);
+            Sector shops = Sector("Shops", order: 3);
+            Sector artists = Sector("Artists", order: 4);
+
+            trades.Services.Add(website);
+            salons.Services.Add(website);
+            shops.Services.Add(shop);
+            artists.Services.Add(website);
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                context.Sectors.Add(artists);
+                context.PortfolioProjects.AddRange(
+                    Project("Plumber", sectors: new[] { trades }),
+                    Project("Salon", sectors: new[] { salons }),
+                    Project("Wheel shop", sectors: new[] { shops }));
+                await context.SaveChangesAsync();
+            }
+
+            Assert.Equal(new[] { "Salons", "Trades" }, (await this.LinksForAsync("website")).Select(x => x.Name));
+            Assert.Equal(new[] { "shops" }, (await this.LinksForAsync("online-shop")).Select(x => x.Slug));
+            Assert.Empty(await this.LinksForAsync("no-such-service"));
+        }
+
         // A kind with its page: shown, with a lede.
         private static Sector Sector(string name, int order, bool visible = true)
         {
@@ -128,6 +162,22 @@ namespace DenidimWeb.Services.Data.Tests
             return project;
         }
 
+        private static Service Service(string name)
+        {
+            return new Service
+            {
+                Slug = Slug(name),
+                Name = name,
+                MetaTitle = name,
+                MetaDescription = name,
+                Heading = name,
+                Summary = name,
+                Group = ServiceGroup.Built,
+                Price = 100,
+                IsVisible = true,
+            };
+        }
+
         private static string Slug(string name)
         {
             return name.ToLowerInvariant().Replace(' ', '-');
@@ -137,6 +187,12 @@ namespace DenidimWeb.Services.Data.Tests
         {
             using ApplicationDbContext context = this.database.NewContext();
             return await new SectorsService(new EfDeletableEntityRepository<Sector>(context)).GetLinksAsync();
+        }
+
+        private async Task<IReadOnlyList<PageLinkViewModel>> LinksForAsync(string serviceSlug)
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+            return await new SectorsService(new EfDeletableEntityRepository<Sector>(context)).GetLinksForServiceAsync(serviceSlug);
         }
 
         // Saved through one context, so a kind shared by several examples is one row.
