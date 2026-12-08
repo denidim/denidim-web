@@ -94,7 +94,9 @@ type(scope): short imperative title
    and no inline handler in a view. A value from the server reaches a script through a `data-`
    attribute. An exception carries a comment that says why.
 7. **An address is written once.** Where a stored page's slug sits in its address is in
-   `SiteAddresses`. A view links to the page through it and does not spell the address out.
+   `SiteAddresses` (`Service`, `Example`, `Sector`, and `Work` for the list of examples). A
+   view links to the page through it and does not spell the address out. A link to a site
+   outside ours, such as the site an example opens, comes from its row.
 8. **A price is written once.** A page shows a price through `PriceText`, and a price that a
    sentence names comes from the model (`ServicePricesViewModel`), worked out from the
    services' prices. No price is typed into a view. A text kept in the database names one of
@@ -108,7 +110,13 @@ type(scope): short imperative title
    it.
 9. **What is on the screen when a page opens does not wait for a script.** Its text stands
    still. `motion.js` moves only what is further down the page, and a visitor who asked the
-   system for less motion gets none.
+   system for less motion gets none. A script that measures the page waits until the page
+   has been drawn once, reads everything first and changes the page after: a reading taken
+   after a change makes the browser lay the whole page out again. A picture on the first
+   screen loads at once, and the largest is asked for first (`fetchpriority="high"`); one
+   further down loads when it is reached (`loading="lazy"`). Every picture carries its width
+   and its height, so nothing moves when it arrives. A picture drawn much smaller on a phone
+   than on a computer names a file for each (`srcset` and `sizes`).
 10. **A page below the home page starts with its head and its breadcrumbs.** The head
     (`page-head.css`) says what the page is, what the thing costs and carries the button: on a
     phone it is the whole first screen. The trail of each kind of page is written once, in
@@ -125,6 +133,22 @@ type(scope): short imperative title
     description are put together in the page's own service, and every price in them comes
     from the model. A block two of them show is a view of its own (`_ServiceList`, `_Terms`,
     `_SupportLevels`), never copied.
+14. **One view is the page of every kind of business, and one the page of every example.** A
+    block with no text is left off: the live example has no "Try this" and no "When it is
+    yours". The card of an example is one view too (`_ExampleCard`), wherever it stands:
+    `/work`, the home page, the page of a kind and the page of a service. What a site like
+    an example costs is worked out in one place (`PortfolioService.PriceOf`).
+15. **A kind of business has a page only while it has an example to show.** A kind that is
+    hidden, has no lede or has no visible example answers "not found" and is in no list: not
+    the footer's, not the line on `/work`, not the line on a service's page. The rule is in
+    one place (`SectorPageRule`), with a test. It is the line between a real page and a
+    doorway page.
+16. **Links run both ways.** A kind links to its examples and its services, an example to its
+    kinds and its service, a service to its examples and its kinds. One test walks them all
+    (`LinksBothWaysWebTests`).
+17. **A title ends as its page asks** (`PageTitle`, through `SetPageMeta`). The title of a
+    service's page and of a kind's page is its search, with nothing after it. The title of an
+    example's page and of `/work` ends with the business's name.
 
 ---
 
@@ -231,7 +255,10 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 - **A seeder adds the rows that are missing and never writes over a row.** It runs on every
   start of the site, and the rows are meant to be changed in the admin panel: a seeder that
   wrote its own values again would undo those changes on the next deploy. A row is added
-  whole: a service comes with the texts of its page and its place on the ladder.
+  whole: a service comes with the texts of its page and its place on the ladder, a kind of
+  business and an example with their pairs. A seeder whose rows are paired with another
+  table's runs after that table's seeder: the kinds and the examples after the services and
+  the add-ons.
 - **A seeder knows a row by a key no admin can change:** a page by its slug, an add-on and a
   level of support by its code (`AddOnCodes`, `SupportLevelCodes`). A name is not a key: a
   renamed row would come back under its first name. A row marked as deleted counts as there,
