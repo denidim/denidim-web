@@ -8,6 +8,9 @@ namespace DenidimWeb.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<SupportLevel> builder)
         {
+            // As for the services (ServiceConfiguration).
+            builder.ToTable("SupportLevels", table => table.HasCheckConstraint("CK_SupportLevels_Price", "\"Price\" >= 0"));
+
             // As for the add-ons (AddOnConfiguration).
             builder.HasIndex(e => e.Code).IsUnique();
 

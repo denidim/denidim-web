@@ -73,7 +73,10 @@ namespace DenidimWeb.Data.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("AddOns");
+                    b.ToTable("AddOns", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AddOns_Price", "\"Price\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("DenidimWeb.Data.Models.ApplicationRole", b =>
@@ -762,7 +765,14 @@ namespace DenidimWeb.Data.Migrations
 
                     b.HasIndex("SupportLevelId");
 
-                    b.ToTable("Services");
+                    b.ToTable("Services", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Services_DescriptionPrice", "\"DescriptionPrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_Services_HourPrice", "\"HourPrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_Services_Price", "\"Price\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("DenidimWeb.Data.Models.SupportLevel", b =>
@@ -813,7 +823,10 @@ namespace DenidimWeb.Data.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("SupportLevels");
+                    b.ToTable("SupportLevels", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SupportLevels_Price", "\"Price\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

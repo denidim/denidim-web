@@ -8,6 +8,19 @@ namespace DenidimWeb.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Service> builder)
         {
+            // No price is below zero, so a mistake in the code or in the admin panel cannot put
+            // one on a page. The two prices a service may leave empty need nothing more: a check
+            // passes an empty column. Written in SQL that PostgreSQL and Sqlite both read: the
+            // tests run on Sqlite, which keeps a decimal as text (PriceChecksTests).
+            builder.ToTable(
+                "Services",
+                table =>
+                {
+                    table.HasCheckConstraint("CK_Services_Price", "\"Price\" >= 0");
+                    table.HasCheckConstraint("CK_Services_DescriptionPrice", "\"DescriptionPrice\" >= 0");
+                    table.HasCheckConstraint("CK_Services_HourPrice", "\"HourPrice\" >= 0");
+                });
+
             // The slug is the page's address, so two services can never share one. The rule
             // counts a deleted service too: an address that was once public is not handed to
             // another page.

@@ -10,6 +10,9 @@ namespace DenidimWeb.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<AddOn> builder)
         {
+            // As for the services (ServiceConfiguration).
+            builder.ToTable("AddOns", table => table.HasCheckConstraint("CK_AddOns_Price", "\"Price\" >= 0"));
+
             // Two add-ons with one code would leave the seeder unable to tell which is which. A
             // deleted add-on keeps its code, so its row is still counted as there.
             builder.HasIndex(e => e.Code).IsUnique();
