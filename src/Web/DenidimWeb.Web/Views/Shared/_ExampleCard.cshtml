@@ -10,7 +10,10 @@
    (WorkPictures), and the browser takes the one that fits the screen. "sizes" says how wide
    the card draws each (example-card.css): on a phone, the computer at 86% of the card less
    its margins and the phone at 22% of the card; on a wide screen, at most 530 and 140
-   pixels, on a card across the whole row. *@
+   pixels, on a card across the whole row.
+
+   A card on the first screen of its page loads its pictures at once, the computer's first:
+   it is the largest thing there. Any other loads them when it is reached. *@
 <article class="@(this.Model.IsExample ? "ex" : "ex live")">
     <div class="shot">
         <img class="d"
@@ -19,7 +22,8 @@
              sizes="(max-width: 900px) calc(86vw - 83px), 530px"
              width="@WorkPictures.DesktopSmallWidth"
              height="@WorkPictures.DesktopSmallHeight"
-             loading="lazy"
+             loading="@(this.Model.OnFirstScreen ? null : "lazy")"
+             fetchpriority="@(this.Model.OnFirstScreen ? "high" : null)"
              alt="The home page of @this.Model.Name on a computer.">
         <img class="p"
              src="@WorkPictures.Small(this.Model.MobileImagePath)"
@@ -27,7 +31,7 @@
              sizes="(max-width: 900px) calc(22vw - 9px), 140px"
              width="@WorkPictures.PhoneSmallWidth"
              height="@WorkPictures.PhoneSmallHeight"
-             loading="lazy"
+             loading="@(this.Model.OnFirstScreen ? null : "lazy")"
              alt="The home page of @this.Model.Name on a phone.">
     </div>
     <div class="cap">

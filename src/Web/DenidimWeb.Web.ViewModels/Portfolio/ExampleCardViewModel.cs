@@ -44,6 +44,10 @@ namespace DenidimWeb.Web.ViewModels.Portfolio
 
         public string MobileImagePath { get; set; }
 
+        // The card stands on the first screen of its page, so its pictures load at once and
+        // not when they are reached. Only the page that puts it there knows.
+        public bool OnFirstScreen { get; set; }
+
         // The kinds of business it stands under that have a page, in their own order.
         public IReadOnlyList<PageLinkViewModel> Sectors { get; set; }
     }

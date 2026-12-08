@@ -56,6 +56,21 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("Websites from " + Pound + "750", model.Call.Label);
         }
 
+        // The first card is on the first screen. Left to load when it is reached, its picture
+        // would be asked for late and last, and the page would count as slow.
+        [Fact]
+        public async Task OnlyTheFirstCardIsOnTheFirstScreen()
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+
+            WorkPageViewModel model = await NewService(context).GetAsync();
+
+            Assert.True(model.Cards[0].OnFirstScreen);
+            Assert.All(model.Cards.Skip(1), x => Assert.False(x.OnFirstScreen));
+        }
+
         // A search result shows about 155 characters of a description and cuts the rest.
         [Fact]
         public async Task TheTitleAndTheDescriptionFitWhatASearchResultShows()

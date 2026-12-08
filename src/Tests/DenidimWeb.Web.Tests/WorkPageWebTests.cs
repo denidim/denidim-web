@@ -64,6 +64,17 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("src=\"/img/work/three-ramps-garage-desktop-small.webp\"", main);
         }
 
+        // The first card is on the first screen: its two pictures load at once, the computer's
+        // first. The twelve of the other six cards load when they are reached.
+        [Fact]
+        public async Task OnlyTheFirstCardLoadsItsPicturesAtOnce()
+        {
+            var main = await this.MainAsync();
+
+            Assert.Single(Regex.Matches(main, "fetchpriority=\"high\""));
+            Assert.Equal(12, Regex.Matches(main, "loading=\"lazy\"").Count);
+        }
+
         // What a site like each one costs, from the prices of the services. The live site has
         // no price line on its card: what it cost is a sentence of its own page.
         [Fact]
