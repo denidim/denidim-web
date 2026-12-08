@@ -20,6 +20,18 @@ namespace DenidimWeb.Services.Data.Tests
                 HeardAboutAnswers.Answers);
         }
 
+        // An answer with no line would show as a blank choice on a form and a blank row in an
+        // email, and two answers with one line could not be told apart.
+        [Fact]
+        public void EveryAnswerOfferedHasALineOfItsOwnAndNotSaidHasNone()
+        {
+            var lines = HeardAboutAnswers.Answers.Select(HeardAboutAnswers.LineOf).ToList();
+
+            Assert.All(lines, line => Assert.False(string.IsNullOrWhiteSpace(line)));
+            Assert.Equal(lines.Count, lines.Distinct().Count());
+            Assert.Null(HeardAboutAnswers.LineOf(HeardAbout.NotSaid));
+        }
+
         [Theory]
         [InlineData("GoogleSearch", HeardAbout.GoogleSearch)]
         [InlineData("GoogleMaps", HeardAbout.GoogleMaps)]

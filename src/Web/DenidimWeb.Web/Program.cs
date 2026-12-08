@@ -8,6 +8,7 @@ namespace DenidimWeb.Web
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Emails;
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Services.Data.Home;
     using DenidimWeb.Services.Data.Portfolio;
@@ -196,6 +197,7 @@ namespace DenidimWeb.Web
 
                 throw new InvalidOperationException("Brevo is not configured for this environment. Set Brevo:ApiKey before the forms take enquiries.");
             });
+            services.AddTransient<IEnquiryEmails, EnquiryEmails>();
             services.AddTransient<IEnquiriesService, EnquiriesService>();
             services.AddTransient<IPortfolioService, PortfolioService>();
             services.AddTransient<ISectorsService, SectorsService>();

@@ -32,5 +32,24 @@ namespace DenidimWeb.Services.Data.Enquiries
                 answer => string.Equals(answer.ToString(), word?.Trim(), StringComparison.Ordinal),
                 HeardAbout.NotSaid);
         }
+
+        // The line a visitor reads for an answer, on a form and in an email. "Not said" has
+        // none: a form shows its own first line in its place, and an email its own words.
+        public static string LineOf(HeardAbout answer)
+        {
+            return answer switch
+            {
+                HeardAbout.GoogleSearch => "Google search",
+                HeardAbout.GoogleMaps => "Google Maps",
+                HeardAbout.Facebook => "Facebook",
+                HeardAbout.Instagram => "Instagram",
+                HeardAbout.LinkedIn => "LinkedIn",
+                HeardAbout.Recommended => "Someone recommended you",
+                HeardAbout.CustomerSite => "A website you built",
+                HeardAbout.WeGotInTouch => "You got in touch with me",
+                HeardAbout.SomewhereElse => "Somewhere else",
+                _ => null,
+            };
+        }
     }
 }
