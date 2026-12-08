@@ -60,6 +60,48 @@ dotnet test src/DenidimWeb.sln -c Release
 A Release build treats a warning as an error. The tests run on Sqlite in memory, so they need
 neither Docker nor the database from the steps above.
 
+## Trying the forms
+
+The two forms, `/free-homepage-design` and `/contact`, work on a laptop as they do on the live
+site, with two differences in Development: the "are you a person" check is off while the
+Turnstile keys are not set, and nothing is emailed while `Brevo:ApiKey` is not set. A form
+that is sent is saved in the database either way.
+
+To see what was saved, open the database from "Running it on your machine":
+
+```
+docker exec -it denidimweb-db psql -U denidimweb -d denidimweb
+```
+
+then, inside it:
+
+```
+SELECT "Id", "Kind", "CreatedOn", "NoticeSentOn" FROM "Enquiries";
+```
+
+To try a real email, put a Brevo API key (not the SMTP key) and a mark for the subjects into
+User Secrets, run the site and send each form with an address of your own:
+
+```
+dotnet user-secrets set "Brevo:ApiKey" "<the key>" --project src/Web/DenidimWeb.Web
+dotnet user-secrets set "Email:SubjectPrefix" "[Laptop]" --project src/Web/DenidimWeb.Web
+```
+
+The notice goes to the business's address with its Reply set to the sender, and the sender
+gets a short note that it arrived. Then remove the key, since while it is there every form
+sent on the laptop sends real email, and delete what you sent: an enquiry holds a person's
+details.
+
+```
+dotnet user-secrets remove "Brevo:ApiKey" --project src/Web/DenidimWeb.Web
+```
+
+```
+DELETE FROM "Enquiries";
+```
+
+The tests never send email: they put a fake sender in place of Brevo.
+
 ## Changing the database
 
 After a change to a model, add a migration and let the site apply it on its next start:
