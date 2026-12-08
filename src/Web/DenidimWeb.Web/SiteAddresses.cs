@@ -23,6 +23,16 @@ namespace DenidimWeb.Web
         // with.
         public const string Work = "/work";
 
+        // The form that asks for a free homepage concept. Every page's button leads to it, and
+        // the call at the end of every page.
+        public const string Concept = "/free-homepage-design";
+
+        // The contact form, with the address and the phone number beside it.
+        public const string Contact = "/contact";
+
+        // What is done with what a visitor sends. The small print under each form leads to it.
+        public const string Privacy = "/privacy";
+
         public static string Service(string slug)
         {
             return Services + "/" + slug;

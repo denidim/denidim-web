@@ -12,5 +12,15 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal("/work", SiteAddresses.Work);
             Assert.Equal("/work/three-ramps-garage", SiteAddresses.Example("three-ramps-garage"));
         }
+
+        // The two forms and the page on privacy keep their addresses for good. Every button of
+        // the site leads to the first, and a link from outside would break with a change here.
+        [Fact]
+        public void TheFormsAndThePrivacyPageKeepTheirAddresses()
+        {
+            Assert.Equal("/free-homepage-design", SiteAddresses.Concept);
+            Assert.Equal("/contact", SiteAddresses.Contact);
+            Assert.Equal("/privacy", SiteAddresses.Privacy);
+        }
     }
 }

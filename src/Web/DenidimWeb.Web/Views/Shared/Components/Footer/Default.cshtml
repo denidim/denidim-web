@@ -10,7 +10,7 @@
         <div class="foot-lead">
             <a class="mark" asp-controller="Home" asp-action="Index" aria-label="Denidim Web, home page"><span class="mark-dot" aria-hidden="true"></span>denidim<span class="mark-light">web</span></a>
             <p>Websites and systems for UK businesses. Yours: code, domain, content.</p>
-            <a class="btn" href="/free-homepage-design">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
         </div>
         <nav aria-labelledby="foot-services">
             <h2 class="mono" id="foot-services">Services</h2>
@@ -39,7 +39,7 @@
                 <li><a href="/about">About</a></li>
                 <li><a href="/how-it-works">How it goes</a></li>
                 <li><a href="/faq">Questions</a></li>
-                <li><a href="/contact">Contact</a></li>
+                <li><a href="@SiteAddresses.Contact">Contact</a></li>
             </ul>
         </nav>
         <div>
@@ -53,6 +53,6 @@
     </div>
     <div class="foot-base mono">
         <span>&copy; @DateTime.UtcNow.Year @GlobalConstants.SystemName · United Kingdom</span>
-        <span><a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/terms">Terms</a></span>
+        <span><a href="@SiteAddresses.Privacy">Privacy</a> · <a href="/cookies">Cookies</a> · <a href="/terms">Terms</a></span>
     </div>
 </footer>
