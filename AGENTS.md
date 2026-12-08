@@ -95,8 +95,10 @@ type(scope): short imperative title
    attribute. An exception carries a comment that says why.
 7. **An address is written once.** Where a stored page's slug sits in its address is in
    `SiteAddresses` (`Service`, `Example`, `Sector`, and `Work` for the list of examples). A
-   view links to the page through it and does not spell the address out. A link to a site
-   outside ours, such as the site an example opens, comes from its row.
+   view links to the page through it and does not spell the address out. The address of a
+   page that is one of its kind is there too (`Pricing`, `Services`, `Concept`, `Contact`,
+   `Privacy`), and a view links to it the same way. A link to a site outside ours, such as the
+   site an example opens, comes from its row.
 8. **A price is written once.** A page shows a price through `PriceText`, and a price that a
    sentence names comes from the model (`ServicePricesViewModel`), worked out from the
    services' prices. No price is typed into a view. A text kept in the database names one of
@@ -119,7 +121,8 @@ type(scope): short imperative title
    than on a computer names a file for each (`srcset` and `sizes`).
 10. **A page below the home page starts with its head and its breadcrumbs.** The head
     (`page-head.css`) says what the page is, what the thing costs and carries the button: on a
-    phone it is the whole first screen. The trail of each kind of page is written once, in
+    phone it is the whole first screen. The head of a page with a form carries no button: the
+    form is the next thing on the screen. The trail of each kind of page is written once, in
     `SiteBreadcrumbs`.
 11. **A drawing is a view of its own.** The words beside it are data; the picture is a file,
     found by a rule and not named in the database (`ServiceDrawings`). A page shows the words
@@ -172,11 +175,14 @@ code let through.
    writing a new one. A pattern has to mean the same in .NET and in a browser: `[0-9]`, not
    `\d`.
 4. **The browser checks by the same attributes,** through the `data-val` attributes the tag
-   helpers write from them. No rule is written a second time in a script.
+   helpers write from them. No rule is written a second time in a script. The reader is
+   `forms.js`, with no library, loaded only by a page that has a form.
 5. **A rule that needs the database is checked in a service:** an address that is taken, an
    hour that is gone. The service says what was wrong, and the controller puts the message
    under the field it belongs to. The controller only asks whether the form is valid, calls
-   the service and returns the form or a redirect.
+   the service and returns the form or a redirect. A form is answered in one order: the input
+   model, the form guard, the service, the redirect. The forms that send an enquiry share one
+   controller (`EnquiriesController`), so the order is written once.
 6. **The database holds the same limits.** `[Required]` and `[MaxLength]` on a model take the
    model's constants. A rule on a value (a price is never below zero) is a check constraint
    in the model's configuration, with its migration (Section 10), in SQL that PostgreSQL and
@@ -188,7 +194,9 @@ code let through.
    person the form guard stopped gets the same: the form as typed, with
    `FormNames.ChallengeFailedMessage`.
 8. **A form that is right is answered with a redirect,** so that a refresh of the page sends
-   nothing a second time. The same message sent twice is thanked twice and saved once.
+   nothing a second time. The same message sent twice is thanked twice and saved once: the
+   same email address and the same message within ten minutes. The thanks crosses the
+   redirect and stands where the form stood, and the page opens at it.
 9. **A form is easy to fill in.** Each field has a label that stays on the screen, and the
    `type`, `autocomplete` and `inputmode` that make a phone show the right keyboard and offer
    the name, the email address and the phone number itself. A field that may stay empty says
@@ -197,6 +205,19 @@ code let through.
     The browser's check and any motion come on top (Section 6, rule 9).
 11. **Every form has a full-stack test** that sends it wrong and finds, in the page that comes
     back, what was typed and the message under its field.
+12. **A list on a form posts a word, not a number.** The service reads the word
+    (`HeardAboutAnswers`), and a word that is not on the list counts as no choice. A value the
+    framework cannot convert gets a message of the framework's own, and no such message may
+    reach a visitor.
+13. **What a form sends is saved first and emailed after.** An email that does not go never
+    fails the request and never loses what was sent. An enquiry keeps the time its email to
+    the business went (`NoticeSentOn`), and stays empty there when it did not go.
+14. **The email to the sender repeats nothing that was typed.** Anyone can type somebody
+    else's address into a form, and the form must not carry their words to a stranger. The
+    email to the business encodes everything typed, and its Reply goes to the sender.
+15. **Nothing a visitor typed is logged.** A line in the log names the enquiry's number and the
+    kind of failure. Not an address either: an email service's answer can quote the address
+    it refused.
 
 ---
 
