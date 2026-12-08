@@ -5,6 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\DenidimWeb.Common\DenidimWeb.Common.csproj" />
     <ProjectReference Include="..\DenidimWeb.Data.Common\DenidimWeb.Data.Common.csproj" />
   </ItemGroup>
 

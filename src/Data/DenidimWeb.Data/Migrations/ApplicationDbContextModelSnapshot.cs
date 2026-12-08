@@ -214,12 +214,15 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)");
 
+                    b.Property<int>("HeardAbout")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
                     b.Property<string>("Message")
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<DateTime?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
@@ -229,17 +232,33 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<DateTime?>("NoticeSentOn")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
-                    b.Property<string>("Sector")
+                    b.Property<string>("Trade")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Enquiries");
+                    b.ToTable("Enquiries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Enquiries_Concept", "\"Kind\" <> 2 OR (\"BusinessName\" IS NOT NULL AND TRIM(\"BusinessName\") <> '' AND \"Trade\" IS NOT NULL AND TRIM(\"Trade\") <> '')");
+
+                            t.HasCheckConstraint("CK_Enquiries_Email", "TRIM(\"Email\") <> ''");
+
+                            t.HasCheckConstraint("CK_Enquiries_HeardAbout", "\"HeardAbout\" IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)");
+
+                            t.HasCheckConstraint("CK_Enquiries_Kind", "\"Kind\" IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_Enquiries_Message", "\"Kind\" <> 1 OR (\"Message\" IS NOT NULL AND TRIM(\"Message\") <> '')");
+
+                            t.HasCheckConstraint("CK_Enquiries_Name", "TRIM(\"Name\") <> ''");
+                        });
                 });
 
             modelBuilder.Entity("DenidimWeb.Data.Models.Faq", b =>

@@ -24,13 +24,13 @@ namespace DenidimWeb.Web.ViewModels.Enquiries
 
         [Display(Name = "What your business does")]
         [StringLength(100, ErrorMessage = "Please keep this under {1} characters.")]
-        public string Sector { get; set; }
+        public string Trade { get; set; }
 
         [Display(Name = "Your current website")]
         [StringLength(300, ErrorMessage = "Please keep the website address under {1} characters.")]
         public string CurrentWebsite { get; set; }
 
-        [StringLength(4000, ErrorMessage = "Please keep your message under {1} characters.")]
+        [StringLength(2000, ErrorMessage = "Please keep your message under {1} characters.")]
         public string Message { get; set; }
     }
 }

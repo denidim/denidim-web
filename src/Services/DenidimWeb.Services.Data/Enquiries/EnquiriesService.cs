@@ -30,7 +30,7 @@ namespace DenidimWeb.Services.Data.Enquiries
                 Email = Clean(input.Email),
                 Phone = Clean(input.Phone),
                 BusinessName = Clean(input.BusinessName),
-                Sector = Clean(input.Sector),
+                Trade = Clean(input.Trade),
                 CurrentWebsite = Clean(input.CurrentWebsite),
                 Message = Clean(input.Message),
             };

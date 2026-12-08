@@ -34,7 +34,7 @@ namespace DenidimWeb.Services.Data.Tests
                     Email = "ada@example.com",
                     Phone = "07000 000000",
                     BusinessName = "Example Garage",
-                    Sector = "Car repairs",
+                    Trade = "Car repairs",
                     CurrentWebsite = "example.com",
                     Message = "We need a new website.",
                 },
@@ -48,7 +48,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("ada@example.com", saved.Email);
             Assert.Equal("07000 000000", saved.Phone);
             Assert.Equal("Example Garage", saved.BusinessName);
-            Assert.Equal("Car repairs", saved.Sector);
+            Assert.Equal("Car repairs", saved.Trade);
             Assert.Equal("example.com", saved.CurrentWebsite);
             Assert.Equal("We need a new website.", saved.Message);
 
@@ -80,7 +80,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal("ada@example.com", saved.Email);
             Assert.Null(saved.Phone);
             Assert.Null(saved.BusinessName);
-            Assert.Null(saved.Sector);
+            Assert.Null(saved.Trade);
             Assert.Null(saved.CurrentWebsite);
             Assert.Equal("Hello", saved.Message);
         }
@@ -91,7 +91,7 @@ namespace DenidimWeb.Services.Data.Tests
         public async Task AnEnquiryThatIsDeletedIsGone()
         {
             var id = await this.CreateAsync(
-                new EnquiryInputModel { Name = "Ada Example", Email = "ada@example.com" },
+                new EnquiryInputModel { Name = "Ada Example", Email = "ada@example.com", Message = "Hello" },
                 EnquiryKind.Contact);
 
             using (ApplicationDbContext context = this.database.NewContext())
