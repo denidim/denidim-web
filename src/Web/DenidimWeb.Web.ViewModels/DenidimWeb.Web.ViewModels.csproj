@@ -1,3 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\DenidimWeb.Common\DenidimWeb.Common.csproj" />
+  </ItemGroup>
+
 </Project>

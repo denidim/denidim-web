@@ -1,0 +1,36 @@
+namespace DenidimWeb.Services.Data.Enquiries
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
+    using DenidimWeb.Data.Models;
+
+    // The answers to "How did you hear about us?" a form offers, and how the word a form posts is
+    // read back.
+    public static class HeardAboutAnswers
+    {
+        // In the order a form offers them. "Not said" is the empty choice above them.
+        public static readonly IReadOnlyList<HeardAbout> Answers = new[]
+        {
+            HeardAbout.GoogleSearch,
+            HeardAbout.GoogleMaps,
+            HeardAbout.Facebook,
+            HeardAbout.Instagram,
+            HeardAbout.LinkedIn,
+            HeardAbout.Recommended,
+            HeardAbout.CustomerSite,
+            HeardAbout.WeGotInTouch,
+            HeardAbout.SomewhereElse,
+        };
+
+        // The answer a form's word names, or "not said" for anything else. The word is compared
+        // with the list itself: Enum.TryParse would also take "5" or "99" for an answer.
+        public static HeardAbout Read(string word)
+        {
+            return Answers.FirstOrDefault(
+                answer => string.Equals(answer.ToString(), word?.Trim(), StringComparison.Ordinal),
+                HeardAbout.NotSaid);
+        }
+    }
+}

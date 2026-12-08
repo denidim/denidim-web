@@ -16,29 +16,43 @@ namespace DenidimWeb.Services.Data.Enquiries
             this.enquiries = enquiries;
         }
 
-        public async Task<int> CreateAsync(EnquiryInputModel input, EnquiryKind kind)
+        public Task<int> CreateContactAsync(ContactInputModel input)
         {
             if (input == null)
             {
                 throw new ArgumentNullException(nameof(input));
             }
 
-            var enquiry = new Enquiry
+            return this.SaveAsync(new Enquiry
             {
-                Kind = kind,
-                Name = Clean(input.Name),
-                Email = Clean(input.Email),
-                Phone = Clean(input.Phone),
-                BusinessName = Clean(input.BusinessName),
-                Trade = Clean(input.Trade),
-                CurrentWebsite = Clean(input.CurrentWebsite),
-                Message = Clean(input.Message),
-            };
+                Kind = EnquiryKind.Contact,
+                Name = input.Name,
+                Email = input.Email,
+                Phone = input.Phone,
+                Message = input.Message,
+                HeardAbout = HeardAboutAnswers.Read(input.HeardAbout),
+            });
+        }
 
-            await this.enquiries.AddAsync(enquiry);
-            await this.enquiries.SaveChangesAsync();
+        public Task<int> CreateConceptAsync(ConceptInputModel input)
+        {
+            if (input == null)
+            {
+                throw new ArgumentNullException(nameof(input));
+            }
 
-            return enquiry.Id;
+            return this.SaveAsync(new Enquiry
+            {
+                Kind = EnquiryKind.HomepageConcept,
+                BusinessName = input.BusinessName,
+                Trade = input.Trade,
+                CurrentWebsite = input.CurrentWebsite,
+                Name = input.Name,
+                Email = input.Email,
+                Phone = input.Phone,
+                Message = input.Message,
+                HeardAbout = HeardAboutAnswers.Read(input.HeardAbout),
+            });
         }
 
         // A field left empty, or filled with spaces only, is kept as "nothing", never as an
@@ -46,6 +60,24 @@ namespace DenidimWeb.Services.Data.Enquiries
         private static string Clean(string value)
         {
             return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        }
+
+        // The one path both forms are saved through, so an enquiry is cleaned the same way
+        // whichever form it came from.
+        private async Task<int> SaveAsync(Enquiry enquiry)
+        {
+            enquiry.Name = Clean(enquiry.Name);
+            enquiry.Email = Clean(enquiry.Email);
+            enquiry.Phone = Clean(enquiry.Phone);
+            enquiry.BusinessName = Clean(enquiry.BusinessName);
+            enquiry.Trade = Clean(enquiry.Trade);
+            enquiry.CurrentWebsite = Clean(enquiry.CurrentWebsite);
+            enquiry.Message = Clean(enquiry.Message);
+
+            await this.enquiries.AddAsync(enquiry);
+            await this.enquiries.SaveChangesAsync();
+
+            return enquiry.Id;
         }
     }
 }
