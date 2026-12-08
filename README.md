@@ -69,6 +69,30 @@ dotnet tool restore
 dotnet ef migrations add <Name> --project src/Data/DenidimWeb.Data --startup-project src/Data/DenidimWeb.Data
 ```
 
+## The pictures of an example site
+
+Each example site on `/work` has two pictures of the first screen of its home page, one on a
+computer and one on a phone. Each picture is three WebP files in
+`src/Web/DenidimWeb.Web/wwwroot/img/work/`, named by the example's slug:
+
+| File | Size |
+|---|---|
+| `{slug}-desktop.webp` | 1440 by 900 |
+| `{slug}-desktop-small.webp` | 720 by 450 |
+| `{slug}-desktop-card.webp` | 480 by 300 |
+| `{slug}-phone.webp` | 780 by 1688: a 390 by 844 screen at twice its size |
+| `{slug}-phone-small.webp` | 390 by 844 |
+| `{slug}-phone-card.webp` | 195 by 422 |
+
+The example's own page shows the large and the small files; a card shows the small and the
+card's files, which is what a card draws on a phone. The example's row names only the large
+file of each picture. The others and the sizes are found by a rule (`WorkPictures`). A test
+fails when a seeded example names a picture that is not there, or one without the other two
+files beside it.
+
+A site is pictured with the system asking for less motion, so nothing is caught half-way, and
+with any cookie notice shut.
+
 ## Settings
 
 Nothing secret is in a tracked file. On a developer's machine the settings below go into User
