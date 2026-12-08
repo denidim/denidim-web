@@ -1,0 +1,57 @@
+/* The contact page. What its form shares with the other form is in components/forms.css; what
+   is its own is the box beside the form: the address and the phone number, each a link with a
+   small drawn sign in the place of a word. */
+.reach {
+    padding: 30px 30px 12px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.reach h2 {
+    font-size: 2.125rem;
+}
+
+.reach ul {
+    margin-top: 24px;
+}
+
+/* A long address breaks anywhere rather than run out of the box on a narrow phone. */
+.reach a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-ink);
+    font: 600 1.375rem/1.2 var(--font-body);
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    transition: color 0.15s;
+}
+
+.reach a:hover {
+    color: var(--colour-drawing);
+}
+
+.reach svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    color: var(--colour-accent);
+}
+
+@media (max-width: 900px) {
+    .reach {
+        margin-top: 56px;
+        padding: 24px 20px 6px;
+    }
+
+    .reach h2 {
+        font-size: 1.75rem;
+    }
+
+    .reach a {
+        font-size: 1.25rem;
+    }
+}

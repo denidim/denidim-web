@@ -5,6 +5,7 @@ namespace DenidimWeb.Services.Data.Enquiries
     using System.Linq;
 
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Web.ViewModels.Enquiries;
 
     // The answers to "How did you hear about us?" a form offers, and how the word a form posts is
     // read back.
@@ -23,6 +24,22 @@ namespace DenidimWeb.Services.Data.Enquiries
             HeardAbout.WeGotInTouch,
             HeardAbout.SomewhereElse,
         };
+
+        // The list as a form shows it, with the answer of the given word chosen. Both forms show
+        // the same list, so it is put together here once.
+        public static IReadOnlyList<HeardAboutChoiceViewModel> ChoicesFor(string word)
+        {
+            HeardAbout chosen = Read(word);
+
+            return Answers
+                .Select(answer => new HeardAboutChoiceViewModel
+                {
+                    Word = answer.ToString(),
+                    Line = LineOf(answer),
+                    Chosen = answer == chosen,
+                })
+                .ToList();
+        }
 
         // The answer a form's word names, or "not said" for anything else. The word is compared
         // with the list itself: Enum.TryParse would also take "5" or "99" for an answer.

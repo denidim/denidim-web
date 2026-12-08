@@ -1,0 +1,97 @@
+@using DenidimWeb.Web.Services.Forms
+@model ContactPageViewModel
+@* The contact page, from the top: the head, the form with the address and the phone number
+   beside it, and the call every page ends with. Its words are written here.
+
+   The head carries no button: the form is the next thing on the screen.
+
+   The form works without a script: the server checks it and answers. forms.js checks it in the
+   browser first, by the same rules, read from the data-val attributes; novalidate keeps the
+   browser's own bubbles from standing over its messages. Whatever the server answers opens at
+   the form (#form): a form that comes back wrong, and the thanks that stands where the form
+   stood once it was sent. *@
+
+<header class="page-head">
+    <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForContact()" />
+    <p class="tag mono">Contact</p>
+    <h1>Get in touch.</h1>
+    <p class="lede">Ask about a website, a price or how it all works. We reply within one working day.</p>
+</header>
+
+<div class="form-layout" id="form">
+    @if (this.Model.Sent)
+    {
+        <div class="form-thanks" role="status">
+            <svg viewBox="0 0 110 72" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="1" y="11" width="86" height="60" />
+                <path class="flap" pathLength="1" d="M1 11l43 32 43-32" />
+                <circle class="seal" cx="88" cy="20" r="17" />
+                <path class="tick" pathLength="1" d="M79.5 20.5l6 6L97.5 13.5" />
+            </svg>
+            <h2><span>Thank you.</span> <span>Your message has arrived.</span></h2>
+            <p>We reply within one working day, to the email address you gave.</p>
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-action="Contact" asp-fragment="form" novalidate>
+            @if (this.Model.Problem != null)
+            {
+                <p class="form-problem" role="alert">@this.Model.Problem</p>
+            }
+            <div class="field">
+                <label asp-for="Form.Name">Your name</label>
+                <input asp-for="Form.Name" type="text" autocomplete="name" />
+                <span class="validation-error" asp-validation-for="Form.Name"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Email">Email address</label>
+                <p class="field-hint" id="email-hint">We reply to this address.</p>
+                <input asp-for="Form.Email" type="email" inputmode="email" autocomplete="email" aria-describedby="email-hint" />
+                <span class="validation-error" asp-validation-for="Form.Email"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Phone">Phone <span>(optional)</span></label>
+                <input asp-for="Form.Phone" type="tel" inputmode="tel" autocomplete="tel" />
+                <span class="validation-error" asp-validation-for="Form.Phone"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Message">Your message</label>
+                <textarea asp-for="Form.Message" rows="6" autocomplete="off"></textarea>
+                <span class="validation-error" asp-validation-for="Form.Message"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.HeardAbout">How did you hear about us? <span>(optional)</span></label>
+                <select asp-for="Form.HeardAbout">
+                    <partial name="_HeardAboutChoices" model="this.Model.HeardAboutChoices" />
+                </select>
+                <span class="validation-error" asp-validation-for="Form.HeardAbout"></span>
+            </div>
+            <div class="form-send">
+                <partial name="_FormGuard" model="FormNames.Contact" />
+                <button class="btn" type="submit">Send message <span aria-hidden="true">→</span></button>
+                <p class="small-print">We use what you send to reply to you, and for nothing else. <a href="@SiteAddresses.Privacy">Privacy</a></p>
+            </div>
+        </form>
+    }
+
+    @* Beside the form on a computer, under it on a phone. Each line is a link: the address
+       opens an email, the number dials. *@
+    <aside class="reach" aria-labelledby="reach-title">
+        <h2 id="reach-title">Or write or call.</h2>
+        <ul>
+            <li>
+                <a href="mailto:@GlobalConstants.ContactEmail"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="5" width="22" height="16" /><path d="M2 5l11 9 11-9" /></svg>@GlobalConstants.ContactEmail</a>
+            </li>
+            <li>
+                <a href="tel:@GlobalConstants.ContactPhoneNumber"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2" width="12" height="22" rx="2.5" /><path d="M11 20h4" /></svg>@GlobalConstants.ContactPhoneText</a>
+            </li>
+        </ul>
+    </aside>
+</div>
+
+<partial name="_Call" model="this.Model.Call" />
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+}

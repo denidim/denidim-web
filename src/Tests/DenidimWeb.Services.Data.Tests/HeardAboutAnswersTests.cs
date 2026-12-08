@@ -62,5 +62,31 @@ namespace DenidimWeb.Services.Data.Tests
         {
             Assert.Equal(HeardAbout.NotSaid, HeardAboutAnswers.Read(word));
         }
+
+        // The list a form shows posts each answer's word, the word the service reads back, and
+        // shows the line a visitor reads.
+        [Fact]
+        public void TheListOfAFormPostsTheWordOfEachAnswerAndShowsItsLine()
+        {
+            var choices = HeardAboutAnswers.ChoicesFor(null);
+
+            Assert.Equal(HeardAboutAnswers.Answers.Select(x => x.ToString()), choices.Select(x => x.Word));
+            Assert.Equal(HeardAboutAnswers.Answers.Select(HeardAboutAnswers.LineOf), choices.Select(x => x.Line));
+            Assert.All(choices, choice => Assert.Equal(choice.Word, HeardAboutAnswers.Read(choice.Word).ToString()));
+        }
+
+        // A form sent back wrong keeps the answer it was sent with. A word that is no answer
+        // chooses nothing, so the list stands at its first line, "not said".
+        [Theory]
+        [InlineData("Recommended", "Recommended")]
+        [InlineData(null, null)]
+        [InlineData("5", null)]
+        [InlineData("NotSaid", null)]
+        public void TheAnswerAFormCameBackWithStaysChosen(string word, string chosen)
+        {
+            var choices = HeardAboutAnswers.ChoicesFor(word);
+
+            Assert.Equal(chosen, choices.SingleOrDefault(x => x.Chosen)?.Word);
+        }
     }
 }

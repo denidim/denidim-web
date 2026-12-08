@@ -1,0 +1,9 @@
+@model IReadOnlyList<HeardAboutChoiceViewModel>
+@* The answers of "How did you hear about us?", the same on both forms. Each posts the word of
+   its answer, never its number. The first line is what stands there before a choice is made,
+   and is saved as "not said". The answer a form came back with stays chosen. *@
+<option value="">Please choose (optional)</option>
+@foreach (HeardAboutChoiceViewModel choice in this.Model)
+{
+    <option value="@choice.Word" selected="@choice.Chosen">@choice.Line</option>
+}
