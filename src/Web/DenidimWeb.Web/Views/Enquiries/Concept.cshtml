@@ -19,8 +19,9 @@
     <p class="concept-price"><strong>The design is free.</strong> <span>A finished website is <span class="price">from @this.Model.WebsitePrice</span>, paid once.</span></p>
 </header>
 
-@* The blocks of the form and "How it goes" stand in one grid (pages/concept.css), so that on a
-   computer "How it goes" stands beside the third block and the button. *@
+@* The blocks of the form, the drawing and "How it goes" stand in one grid (pages/concept.css),
+   so that on a computer the drawing stands beside the first two blocks and "How it goes"
+   beside the third block and the button. *@
 <div class="form-layout concept-layout" id="form">
     @if (this.Model.Sent)
     {
@@ -47,13 +48,13 @@
                 <legend><span>1</span>Your firm</legend>
                 <div class="field">
                     <label asp-for="Form.BusinessName">What is your business called?</label>
-                    <input asp-for="Form.BusinessName" type="text" autocomplete="organization" />
+                    <input asp-for="Form.BusinessName" type="text" autocomplete="organization" data-writes="concept-drawing-name" />
                     <span class="validation-error" asp-validation-for="Form.BusinessName"></span>
                 </div>
                 <div class="field">
                     <label asp-for="Form.Trade">What does it do, and where?</label>
                     <p class="field-hint" id="trade-hint">For example: a plumber in Epsom, or a nail salon in Sutton.</p>
-                    <input asp-for="Form.Trade" type="text" autocomplete="off" aria-describedby="trade-hint" />
+                    <input asp-for="Form.Trade" type="text" autocomplete="off" aria-describedby="trade-hint" data-writes="concept-drawing-trade" />
                     <span class="validation-error" asp-validation-for="Form.Trade"></span>
                 </div>
                 <div class="field">
@@ -65,6 +66,9 @@
                     <span class="validation-error" asp-validation-for="Form.CurrentWebsite"></span>
                 </div>
             </fieldset>
+            @* Written here, after the block whose answers it shows, where it stands on a phone.
+               On a computer it stands beside the first two blocks. *@
+            <partial name="_ConceptDrawing" />
             <fieldset class="concept-block concept-block-2">
                 <legend><span>2</span>Where to send it</legend>
                 <div class="field">
@@ -124,4 +128,5 @@
 
 @section Scripts {
     <script src="~/js/forms.js" asp-append-version="true"></script>
+    <script src="~/js/concept.js" asp-append-version="true"></script>
 }

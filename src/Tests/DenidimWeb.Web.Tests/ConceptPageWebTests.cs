@@ -91,6 +91,21 @@ namespace DenidimWeb.Web.Tests
             Assert.Matches("<form[^>]*novalidate", page);
         }
 
+        // Rule 13 of the forms: the drawing beside the form stands with its own words and asks
+        // no script. The two fields that write into it name its lines, and the script that
+        // writes is loaded by this page.
+        [Fact]
+        public async Task TheDrawingStandsWithItsOwnWordsAndTheTwoFieldsNameItsLines()
+        {
+            var page = await FormPages.PageOf(await this.server.CreateClient().GetAsync(Address));
+
+            Assert.Matches("<text [^>]*id=\"concept-drawing-name\"[^>]*>Your business</text>", page);
+            Assert.Matches("<text [^>]*id=\"concept-drawing-trade\"[^>]*>What you do, and where</text>", page);
+            Assert.Contains("data-writes=\"concept-drawing-name\"", FormPages.FieldOf(page, "Form_BusinessName"));
+            Assert.Contains("data-writes=\"concept-drawing-trade\"", FormPages.FieldOf(page, "Form_Trade"));
+            Assert.Contains("src=\"/js/concept.js?v=", page);
+        }
+
         // Rules 7 and 11 of the forms: a concept sent with no business name comes back as typed,
         // with the message under the field, and nothing is saved or sent.
         [Fact]

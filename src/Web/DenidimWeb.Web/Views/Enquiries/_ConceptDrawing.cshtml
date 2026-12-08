@@ -1,0 +1,38 @@
+@* A line drawing of a homepage, beside the form that asks for a free homepage concept. Two of
+   its lines are words: the business's name in the drawn header, and what it does under it.
+   They stand with their own words when the page opens. concept.js writes into each what the
+   visitor types into the field that names it (data-writes), and puts the line's own words back
+   when the field is emptied. data-longest is how many letters fit across the drawn header: a
+   longer answer is cut short.
+
+   For a screen reader the drawing is one picture, named by its label. *@
+<figure class="drawing concept-drawing">
+    <svg viewBox="0 0 420 320" fill="none" stroke="currentColor" stroke-width="1.2" role="img" aria-label="A line drawing of a homepage, with the name of your business in its header">
+        <rect x="1" y="1" width="418" height="318" />
+        <path d="M1 25h418" />
+        <circle cx="14" cy="13" r="3" />
+        <circle cx="25" cy="13" r="3" />
+        <circle cx="36" cy="13" r="3" />
+        <rect x="56" y="7" width="230" height="12" rx="6" />
+        <rect class="accent" x="20" y="39" width="10" height="10" />
+        <text class="concept-drawing-name" id="concept-drawing-name" x="38" y="49" data-longest="30">Your business</text>
+        <rect class="wash" x="300" y="41" width="26" height="6" />
+        <rect class="wash" x="336" y="41" width="26" height="6" />
+        <rect class="wash" x="372" y="41" width="26" height="6" />
+        <path d="M1 62h418" />
+        <path d="M20 91h20" />
+        <text class="concept-drawing-trade" id="concept-drawing-trade" x="48" y="94" data-longest="30">What you do, and where</text>
+        <rect class="wash" x="20" y="108" width="196" height="17" />
+        <rect class="wash" x="20" y="131" width="150" height="17" />
+        <path d="M20 166h176M20 177h132" />
+        <rect class="accent" x="20" y="194" width="88" height="24" />
+        <rect x="252" y="84" width="148" height="134" />
+        <path class="concept-drawing-soft" d="M252 84l148 134M400 84L252 218" />
+        <rect x="20" y="244" width="118" height="56" />
+        <rect x="151" y="244" width="118" height="56" />
+        <rect x="282" y="244" width="118" height="56" />
+        <path d="M32 262h60M32 274h84M163 262h60M163 274h84M294 262h60M294 274h84" />
+        <rect class="concept-drawing-caret" id="concept-drawing-caret" width="1.6" height="12" />
+    </svg>
+    <figcaption class="mono">Your homepage</figcaption>
+</figure>

@@ -74,6 +74,14 @@
     grid-area: 4 / 2 / span 2;
 }
 
+/* The drawing is written after the first block, where it stands on a phone. On a computer it
+   stands beside the first two blocks and stays in view while they are filled in. */
+.concept-form > .concept-drawing {
+    grid-area: 1 / 2 / span 3;
+    position: sticky;
+    top: 24px;
+}
+
 /* A numbered block of the form: its number in a ring, its name, and a line to the edge. */
 .concept-block {
     min-width: 0;
@@ -120,6 +128,56 @@
 
 .concept-block + .form-send {
     margin-top: 0;
+}
+
+/* The drawing of a homepage (_ConceptDrawing.cshtml), in the lines of components/drawing.css.
+   Its two lines of words are drawn pale until the visitor types into them (concept.js). */
+.concept-drawing {
+    padding: 24px 24px 18px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.concept-drawing .concept-drawing-soft {
+    stroke-opacity: 0.45;
+}
+
+.drawing .concept-drawing-name {
+    font: 600 14px var(--font-body);
+    letter-spacing: -0.01em;
+    transition: fill 0.2s;
+}
+
+.drawing .concept-drawing-trade {
+    font: 500 8.5px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: fill 0.2s;
+}
+
+.drawing .concept-drawing-name.is-typed {
+    fill: var(--colour-ink);
+}
+
+.drawing .concept-drawing-trade.is-typed {
+    fill: var(--colour-drawing);
+}
+
+.concept-drawing-caret {
+    display: none;
+    fill: var(--colour-accent);
+    stroke: none;
+}
+
+.concept-drawing-caret.is-on {
+    display: block;
+}
+
+.concept-drawing figcaption {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-drawing);
 }
 
 /* "How it goes": three points along a line. */
@@ -202,7 +260,27 @@
     box-shadow: 0 1px 0 var(--colour-ink);
 }
 
+/* The caret blinks while a line is typed. A visitor who asked the system for less motion gets
+   it standing still. */
+@media (prefers-reduced-motion: no-preference) {
+    .concept-drawing-caret.is-on {
+        animation: concept-blink 1s steps(1) infinite;
+    }
+
+    @keyframes concept-blink {
+        50% {
+            opacity: 0;
+        }
+    }
+}
+
 @media (max-width: 900px) {
+    .concept-form > .concept-drawing {
+        position: static;
+        margin-bottom: 44px;
+        padding: 16px 16px 14px;
+    }
+
     .concept-head {
         padding: 16px 0 26px;
     }
