@@ -285,6 +285,10 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 
 - **Never use a bare `WebApplicationFactory<Program>`.** It boots the site against the
   developer's own PostgreSQL, and fails on a machine that has none.
+- **A test never sends an email.** The tests run as Development, which reads the developer's
+  user secrets: with a Brevo key kept there, a test would send real email.
+  `SqliteWebApplicationFactory` puts `FakeEmailSender` in its place, which keeps what it was
+  given so that a test can read it.
 - **The tests need no running database and no internet.**
 - Test behaviour, and say in the test's name or comment what would go wrong without it.
 - Run the whole suite before proposing a commit: `dotnet test src/DenidimWeb.sln -c Release`.

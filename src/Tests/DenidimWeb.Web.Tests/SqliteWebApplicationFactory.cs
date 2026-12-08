@@ -6,14 +6,17 @@ namespace DenidimWeb.Web.Tests
 
     using DenidimWeb.Data;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Messaging;
     using DenidimWeb.Web.Services.Forms;
 
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc.Testing;
+    using Microsoft.AspNetCore.TestHost;
     using Microsoft.Data.Sqlite;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.DependencyInjection.Extensions;
     using Microsoft.Extensions.Hosting;
 
     /// <summary>
@@ -38,11 +41,22 @@ namespace DenidimWeb.Web.Tests
         // and the seeded data between requests.
         private readonly SqliteConnection connection = new SqliteConnection("DataSource=:memory:");
 
+        // What the site would have sent by email while the tests ran.
+        public FakeEmailSender Emails { get; } = new FakeEmailSender();
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             // Development on every machine, whatever ASPNETCORE_ENVIRONMENT happens to be set to
-            // there: the email sender and the form check both allow "no keys" in Development only.
+            // there: the form check allows "no keys" in Development only.
             builder.UseEnvironment(Environments.Development);
+
+            // Development reads the developer's user secrets, and a Brevo key kept there would
+            // make every form a test sends a real email. The fake sends nothing, whatever is set.
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IEmailSender>();
+                services.AddSingleton<IEmailSender>(this.Emails);
+            });
 
             // A test sends a form the instant it has fetched it, which is exactly what the form
             // guard takes for a program, and a class of tests sends more forms in a second than
