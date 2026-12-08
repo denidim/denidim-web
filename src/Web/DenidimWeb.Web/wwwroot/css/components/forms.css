@@ -1,4 +1,142 @@
-/* What every public form shares. */
+/* What every public form shares: the form beside what stands next to it, a field with its
+   label, hint and message, the message at the top, the button with the small print under it,
+   and the thanks that stands where the form stood.
+
+   A field is a box with square corners and a thin pale edge, like the lines of a drawing. The
+   orange marks the field in hand. */
+
+/* The form, and beside it what the page puts there: the drawing of a homepage, or the address
+   and the phone number. On a phone the two stand one under the other. A page that thanks opens
+   here (#form), a little under the top of the screen. */
+.form-layout {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    column-gap: 72px;
+    align-items: start;
+    scroll-margin-top: 24px;
+}
+
+/* A field: a label that stays on the screen, a hint under it, the box, and the message under a
+   field that is wrong. */
+.field {
+    display: grid;
+    gap: 8px;
+}
+
+.field + .field {
+    margin-top: 24px;
+}
+
+.field label {
+    color: var(--colour-ink);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+/* "(optional)" after the label. */
+.field label span {
+    color: var(--colour-text-muted);
+    font-weight: 400;
+}
+
+.field-hint {
+    margin-top: -4px;
+    color: var(--colour-text-muted);
+    font-size: 0.96875rem;
+    line-height: 1.45;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--colour-field-edge);
+    border-radius: 0;
+    background-color: var(--colour-surface-soft);
+    color: var(--colour-ink);
+    font: 400 1.125rem/1.4 var(--font-body);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field textarea {
+    display: block;
+    min-height: 150px;
+    resize: vertical;
+}
+
+/* The browser's own arrow of a list is taken away and a drawn one put in its place. A picture
+   in a stylesheet cannot read a colour's name, so the pale blue of a drawing is written in it
+   (%2386a9ff is #86a9ff). */
+.field select {
+    appearance: none;
+    padding-right: 46px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2386a9ff' stroke-width='1.5'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+    border-color: var(--colour-drawing);
+}
+
+/* The field in hand: a hard orange shadow in place of the browser's frame, the shadow a
+   button leaves under the pointer. */
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--colour-ink);
+    box-shadow: 4px 4px 0 var(--colour-accent);
+}
+
+.field [aria-invalid="true"] {
+    border-color: var(--colour-error);
+    background-color: var(--colour-error-wash);
+}
+
+/* A message that says what to do: under a field that is wrong (FieldStateTagHelper ties the
+   two together), and under the "are you a person" check when it has not finished. The place
+   of a field's message is on the page from the start and empty while the field is right. */
+.validation-error {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: var(--colour-error);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.validation-error:empty,
+.validation-error[hidden] {
+    display: none;
+}
+
+.validation-error::before {
+    content: "!";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    border: 1.5px solid currentColor;
+    font: 500 0.6875rem/1 var(--font-mono);
+}
+
+/* What stopped a form that was filled in right, at its top: the "are you a person" check. */
+.form-problem {
+    margin-bottom: 36px;
+    padding: 16px 20px;
+    border: 1px solid var(--colour-error);
+    box-shadow: inset 4px 0 0 var(--colour-error);
+    background: var(--colour-error-wash);
+    color: var(--colour-ink);
+    font-weight: 600;
+}
 
 /* The text box no person fills in (_FormGuard.cshtml). Moved off the page, not hidden with
    display: none, which a program filling in forms can tell apart from a real field. */
@@ -10,13 +148,40 @@
     overflow: hidden;
 }
 
-.form-turnstile {
-    margin: var(--space) 0;
+/* The "are you a person" check, the button and the small print. */
+.form-send {
+    margin-top: 36px;
 }
 
-.validation-error {
-    color: var(--colour-error);
-    font-size: 0.875rem;
+.form-turnstile {
+    margin-bottom: 20px;
+}
+
+.form-turnstile-hint {
+    margin-top: 10px;
+}
+
+.form-send .btn {
+    padding: 19px 24px;
+    font-size: 0.84375rem;
+}
+
+.small-print {
+    max-width: 36em;
+    margin-top: 18px;
+    color: var(--colour-text-muted);
+    font-size: 0.9375rem;
+}
+
+.small-print a,
+.form-thanks p a {
+    color: var(--colour-ink);
+    box-shadow: 0 1px 0 var(--colour-accent);
+}
+
+.small-print a:hover,
+.form-thanks p a:hover {
+    box-shadow: 0 1px 0 var(--colour-ink);
 }
 
 /* A form that is on its way: its button waits and cannot be pressed a second time (site.js). */
@@ -24,4 +189,105 @@ button.is-submitting,
 input.is-submitting {
     opacity: 0.6;
     cursor: progress;
+}
+
+/* The thanks, where the form stood, with a small envelope that is sealed and ticked. */
+.form-thanks {
+    padding: 40px 40px 44px;
+    border: 1px solid var(--colour-line);
+    box-shadow: inset 4px 0 0 var(--colour-accent);
+    background: var(--colour-surface-soft);
+}
+
+.form-thanks svg {
+    display: block;
+    width: 92px;
+    color: var(--colour-drawing);
+}
+
+.form-thanks .seal {
+    fill: var(--colour-background);
+    stroke: var(--colour-accent);
+}
+
+.form-thanks .tick {
+    stroke: var(--colour-accent);
+    stroke-width: 2;
+}
+
+.form-thanks h2 {
+    margin-top: 26px;
+    font-size: clamp(1.75rem, 2.7vw, 2.375rem);
+    line-height: 1.08;
+}
+
+/* One sentence to a line. */
+.form-thanks h2 span {
+    display: block;
+}
+
+.form-thanks p {
+    max-width: 30em;
+    margin-top: 16px;
+    color: var(--colour-text);
+    font-size: 1.1875rem;
+}
+
+/* The thanks is on the screen when the page opens, so its envelope is drawn by the stylesheet
+   alone and asks no script: the flap is drawn, the seal lands, the tick is drawn. A visitor who
+   asked the system for less motion gets the envelope as it ends. */
+@media (prefers-reduced-motion: no-preference) {
+    .form-thanks .flap {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: form-plot 0.9s 0.25s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+    }
+
+    .form-thanks .seal {
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0);
+        animation: form-land 0.45s 1s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+    }
+
+    .form-thanks .tick {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: form-plot 0.4s 1.35s ease-out forwards;
+    }
+
+    @keyframes form-plot {
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    @keyframes form-land {
+        to {
+            transform: scale(1);
+        }
+    }
+}
+
+@media (max-width: 900px) {
+    .form-layout {
+        display: block;
+    }
+
+    .field + .field {
+        margin-top: 20px;
+    }
+
+    .form-send .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .form-thanks {
+        padding: 28px 22px 32px;
+    }
+
+    .form-thanks p {
+        font-size: 1.125rem;
+    }
 }

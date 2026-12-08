@@ -45,6 +45,14 @@
     --colour-warning-surface: #3a2a08;
     --colour-error: #ff8f85;
 
+    /* The error thinned out: the ground of a field that is wrong, and of the message at the
+       top of a form. */
+    --colour-error-wash: rgba(255, 143, 133, 0.08);
+
+    /* The edge of a field of a form: the pale blue of a drawing, a little stronger than the
+       other lines, so the box to type in is found at once. */
+    --colour-field-edge: rgba(134, 169, 255, 0.55);
+
     /* The fonts are the site's own files (fonts.css). What follows each name is what a visitor
        sees for the moment before the file arrives. */
     --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
