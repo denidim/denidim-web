@@ -6,8 +6,9 @@ namespace DenidimWeb.Services.Data.Enquiries
 
     public interface IEnquiriesService
     {
-        // Saves what the visitor sent through the contact form and gives back the new
-        // enquiry's number.
+        // Saves what the visitor sent through the contact form, tells the business and the
+        // visitor by email, and gives back the enquiry's number. The same enquiry sent again
+        // within ten minutes is not saved or emailed again: its number is the first one's.
         Task<int> CreateContactAsync(ContactInputModel input);
 
         // The same for the form that asks for a free homepage concept.

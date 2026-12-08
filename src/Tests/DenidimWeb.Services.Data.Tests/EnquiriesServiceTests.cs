@@ -3,19 +3,23 @@ namespace DenidimWeb.Services.Data.Tests
     using System;
     using System.Threading.Tasks;
 
+    using DenidimWeb.Common;
     using DenidimWeb.Data;
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
+    using DenidimWeb.Services.Data.Emails;
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Web.ViewModels.Enquiries;
 
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging.Abstractions;
 
     using Xunit;
 
     public sealed class EnquiriesServiceTests : IDisposable
     {
         private readonly TestDatabase database = new TestDatabase();
+        private readonly FakeEmailSender sender = new FakeEmailSender();
 
         public void Dispose()
         {
@@ -53,9 +57,121 @@ namespace DenidimWeb.Services.Data.Tests
 
             // The moment it arrived is what the time it may be kept is counted from.
             Assert.InRange(saved.CreatedOn, before, DateTime.UtcNow);
+        }
 
-            // Its email has not gone yet: nothing sends one in this step.
+        // The business hears of it, the visitor is told it arrived, and the enquiry says when
+        // the business's email went.
+        [Fact]
+        public async Task ASentFormIsOneRowAndTwoEmails()
+        {
+            DateTime before = DateTime.UtcNow;
+
+            var id = await this.CreateConceptAsync(Concept());
+
+            Enquiry saved = await this.ReadAsync(id);
+            Assert.NotNull(saved.NoticeSentOn);
+            Assert.InRange(saved.NoticeSentOn.Value, before, DateTime.UtcNow);
+            Assert.Equal(1, await this.CountAsync());
+
+            Assert.Equal(2, this.sender.Sent.Count);
+            Assert.Equal(GlobalConstants.ContactEmail, this.sender.Sent[0].To);
+            Assert.Equal("ada@example.com", this.sender.Sent[1].To);
+        }
+
+        // A double click, Back and send again, or a page reloaded on the browser's "send
+        // again?" question would otherwise give the business two enquiries and the visitor two
+        // emails for one form.
+        [Fact]
+        public async Task TheSameEnquirySentAgainIsKeptAndEmailedOnce()
+        {
+            var first = await this.CreateConceptAsync(Concept());
+
+            ConceptInputModel again = Concept();
+            again.Email = " ADA@Example.com ";
+            var second = await this.CreateConceptAsync(again);
+
+            Assert.Equal(first, second);
+            Assert.Equal(1, await this.CountAsync());
+            Assert.Equal(2, this.sender.Sent.Count);
+        }
+
+        // However soon it comes, an enquiry that says anything different is a new one, and so is
+        // the same words sent through the other form.
+        [Fact]
+        public async Task AnEnquiryThatSaysAnythingDifferentIsANewOne()
+        {
+            await this.CreateConceptAsync(Concept());
+
+            ConceptInputModel otherMessage = Concept();
+            otherMessage.Message = "We would like it in blue.";
+            await this.CreateConceptAsync(otherMessage);
+
+            ConceptInputModel otherBusiness = Concept();
+            otherBusiness.BusinessName = "Example Tyres";
+            await this.CreateConceptAsync(otherBusiness);
+
+            ConceptInputModel otherAddress = Concept();
+            otherAddress.Email = "bea@example.com";
+            await this.CreateConceptAsync(otherAddress);
+
+            await this.CreateContactAsync(new ContactInputModel
+            {
+                Name = "Ada Example",
+                Email = "ada@example.com",
+                Message = "We would like it in green.",
+            });
+
+            Assert.Equal(5, await this.CountAsync());
+            Assert.Equal(10, this.sender.Sent.Count);
+        }
+
+        [Fact]
+        public async Task TheSameEnquiryElevenMinutesLaterIsANewOne()
+        {
+            var first = await this.CreateConceptAsync(Concept());
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Enquiry saved = await context.Enquiries.SingleAsync(x => x.Id == first);
+                saved.CreatedOn = DateTime.UtcNow.AddMinutes(-11);
+                await context.SaveChangesAsync();
+            }
+
+            var second = await this.CreateConceptAsync(Concept());
+
+            Assert.NotEqual(first, second);
+            Assert.Equal(2, await this.CountAsync());
+            Assert.Equal(4, this.sender.Sent.Count);
+        }
+
+        // The enquiry is saved before any email is sent, so a notice that did not go loses
+        // nothing: the enquiry is found by its empty NoticeSentOn, and the visitor is still told
+        // it arrived.
+        [Fact]
+        public async Task ANoticeThatDoesNotGoLeavesTheEnquirySavedAndUnmarked()
+        {
+            this.sender.Refuses = to => to == GlobalConstants.ContactEmail;
+
+            var id = await this.CreateConceptAsync(Concept());
+
+            Enquiry saved = await this.ReadAsync(id);
             Assert.Null(saved.NoticeSentOn);
+            Assert.Equal("ada@example.com", Assert.Single(this.sender.Sent).To);
+        }
+
+        // With the email service down, the visitor is still thanked: nothing is thrown, and the
+        // enquiry waits in the database.
+        [Fact]
+        public async Task ASenderThatFailsThrowsNothingAndTheEnquiryStaysSaved()
+        {
+            this.sender.Refuses = to => true;
+
+            var id = await this.CreateContactAsync(
+                new ContactInputModel { Name = "Ada Example", Email = "ada@example.com", Message = "Hello" });
+
+            Enquiry saved = await this.ReadAsync(id);
+            Assert.Null(saved.NoticeSentOn);
+            Assert.Empty(this.sender.Sent);
         }
 
         [Fact]
@@ -146,27 +262,49 @@ namespace DenidimWeb.Services.Data.Tests
             await Assert.ThrowsAsync<ArgumentNullException>(() => this.CreateConceptAsync(null));
         }
 
-        // Each call gets a context of its own, as each request of the site does.
+        private static ConceptInputModel Concept()
+        {
+            return new ConceptInputModel
+            {
+                BusinessName = "Example Garage",
+                Trade = "Car repairs in Sutton",
+                Name = "Ada Example",
+                Email = "ada@example.com",
+                Message = "We would like it in green.",
+            };
+        }
+
+        // Each call gets a context of its own, as each request of the site does. The emails are
+        // the real ones, through a sender that sends nothing.
+        private EnquiriesService Service(ApplicationDbContext context)
+        {
+            return new EnquiriesService(
+                new EfRepository<Enquiry>(context),
+                new EnquiryEmails(this.sender, NullLogger<EnquiryEmails>.Instance));
+        }
+
         private async Task<int> CreateContactAsync(ContactInputModel input)
         {
             using ApplicationDbContext context = this.database.NewContext();
-            var service = new EnquiriesService(new EfRepository<Enquiry>(context));
-
-            return await service.CreateContactAsync(input);
+            return await this.Service(context).CreateContactAsync(input);
         }
 
         private async Task<int> CreateConceptAsync(ConceptInputModel input)
         {
             using ApplicationDbContext context = this.database.NewContext();
-            var service = new EnquiriesService(new EfRepository<Enquiry>(context));
-
-            return await service.CreateConceptAsync(input);
+            return await this.Service(context).CreateConceptAsync(input);
         }
 
         private async Task<Enquiry> ReadAsync(int id)
         {
             using ApplicationDbContext context = this.database.NewContext();
             return await context.Enquiries.SingleAsync(x => x.Id == id);
+        }
+
+        private async Task<int> CountAsync()
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+            return await context.Enquiries.CountAsync();
         }
     }
 }
