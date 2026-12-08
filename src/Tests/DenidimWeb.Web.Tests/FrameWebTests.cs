@@ -25,7 +25,6 @@ namespace DenidimWeb.Web.Tests
             "/about",
             "/cookies",
             "/faq",
-            "/free-homepage-design",
             "/how-it-works",
             "/privacy",
             "/reviews",

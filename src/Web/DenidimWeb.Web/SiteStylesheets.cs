@@ -47,6 +47,7 @@ namespace DenidimWeb.Web
             "/css/pages/example.css",
             "/css/pages/sector.css",
             "/css/pages/contact.css",
+            "/css/pages/concept.css",
         };
     }
 }

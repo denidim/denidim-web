@@ -32,6 +32,17 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the page of the free homepage concept. The trail says "concept", as every
+        // button that leads to the page does.
+        public static IReadOnlyList<BreadcrumbViewModel> ForConcept()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Free homepage concept" },
+            };
+        }
+
         // Home, then the list of services.
         public static IReadOnlyList<BreadcrumbViewModel> ForServices()
         {

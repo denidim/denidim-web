@@ -22,6 +22,7 @@ namespace DenidimWeb.Web.Tests.Controllers
     {
         private readonly Mock<IEnquiriesService> enquiries = new Mock<IEnquiriesService>();
         private readonly Mock<IContactPageService> contactPage = new Mock<IContactPageService>();
+        private readonly Mock<IConceptPageService> conceptPage = new Mock<IConceptPageService>();
         private readonly Mock<IFormGuard> formGuard = new Mock<IFormGuard>();
 
         public EnquiriesControllerTests()
@@ -32,6 +33,16 @@ namespace DenidimWeb.Web.Tests.Controllers
                 {
                     MetaTitle = "Contact",
                     MetaDescription = "Get in touch.",
+                    Form = form,
+                    Sent = sent,
+                    Problem = problem,
+                });
+            this.conceptPage
+                .Setup(x => x.GetAsync(It.IsAny<ConceptInputModel>(), It.IsAny<bool>(), It.IsAny<string>()))
+                .ReturnsAsync((ConceptInputModel form, bool sent, string problem) => new ConceptPageViewModel
+                {
+                    MetaTitle = "Free Website Mockup",
+                    MetaDescription = "Answer three short questions.",
                     Form = form,
                     Sent = sent,
                     Problem = problem,
@@ -79,7 +90,7 @@ namespace DenidimWeb.Web.Tests.Controllers
 
             IActionResult result = await controller.Contact(new ContactInputModel());
 
-            AssertThanked(controller, result);
+            AssertThanked(controller, result, nameof(EnquiriesController.Contact), FormNames.Contact);
             this.enquiries.Verify(x => x.CreateContactAsync(It.IsAny<ContactInputModel>()), Times.Never);
         }
 
@@ -111,7 +122,7 @@ namespace DenidimWeb.Web.Tests.Controllers
 
             IActionResult result = await controller.Contact(form);
 
-            AssertThanked(controller, result);
+            AssertThanked(controller, result, nameof(EnquiriesController.Contact), FormNames.Contact);
             this.enquiries.Verify(x => x.CreateContactAsync(form), Times.Once);
             this.formGuard.Verify(x => x.CheckAsync(It.IsAny<HttpContext>(), FormNames.Contact), Times.Once);
         }
@@ -129,14 +140,104 @@ namespace DenidimWeb.Web.Tests.Controllers
             Assert.True(model.Sent);
         }
 
-        // The redirect goes to the page itself and opens it at the form, where the thanks
+        // The form that asks for a free homepage concept is answered in the same order, written
+        // once. Its title is the search the page is written on, with nothing after it.
+        [Fact]
+        public async Task TheConceptsPageOpensWithItsFormAndATitleWithNothingAfterIt()
+        {
+            EnquiriesController controller = this.NewController();
+
+            IActionResult result = await controller.Concept();
+
+            ConceptPageViewModel model = Assert.IsType<ConceptPageViewModel>(Assert.IsType<ViewResult>(result).Model);
+            Assert.False(model.Sent);
+            Assert.Equal("Free Website Mockup", controller.ViewData["Title"]);
+            Assert.Equal(PageTitle.NoEnding, controller.ViewData["TitleEnding"]);
+        }
+
+        [Fact]
+        public async Task AConceptThatIsWrongComesBackAsTypedAndNothingIsSaved()
+        {
+            EnquiriesController controller = this.NewController();
+            controller.ModelState.AddModelError("Form.BusinessName", "Wrong.");
+            var form = new ConceptInputModel { Name = "Sam Taylor" };
+
+            IActionResult result = await controller.Concept(form);
+
+            ConceptPageViewModel model = Assert.IsType<ConceptPageViewModel>(Assert.IsType<ViewResult>(result).Model);
+            Assert.Same(form, model.Form);
+            Assert.Null(model.Problem);
+            this.formGuard.Verify(x => x.CheckAsync(It.IsAny<HttpContext>(), It.IsAny<string>()), Times.Never);
+            this.enquiries.Verify(x => x.CreateConceptAsync(It.IsAny<ConceptInputModel>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task AProgramAskingForAConceptIsThankedAndNothingIsSaved()
+        {
+            this.GuardSays(FormGuardResult.Automated);
+            EnquiriesController controller = this.NewController();
+
+            IActionResult result = await controller.Concept(new ConceptInputModel());
+
+            AssertThanked(controller, result, nameof(EnquiriesController.Concept), FormNames.Concept);
+            this.enquiries.Verify(x => x.CreateConceptAsync(It.IsAny<ConceptInputModel>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task APersonTheCheckStoppedGetsTheConceptBackWithTheReason()
+        {
+            this.GuardSays(FormGuardResult.ChallengeFailed);
+            EnquiriesController controller = this.NewController();
+            var form = new ConceptInputModel { Name = "Sam Taylor" };
+
+            IActionResult result = await controller.Concept(form);
+
+            ConceptPageViewModel model = Assert.IsType<ConceptPageViewModel>(Assert.IsType<ViewResult>(result).Model);
+            Assert.Same(form, model.Form);
+            Assert.Equal(FormNames.ChallengeFailedMessage, model.Problem);
+            this.enquiries.Verify(x => x.CreateConceptAsync(It.IsAny<ConceptInputModel>()), Times.Never);
+        }
+
+        // The guard is asked about the concept's own form: a token earned on the contact form
+        // does not pass here.
+        [Fact]
+        public async Task AConceptThatIsRightIsSavedAndAnsweredWithARedirect()
+        {
+            this.GuardSays(FormGuardResult.Passed);
+            EnquiriesController controller = this.NewController();
+            var form = new ConceptInputModel { BusinessName = "Bluebell Plumbing" };
+
+            IActionResult result = await controller.Concept(form);
+
+            AssertThanked(controller, result, nameof(EnquiriesController.Concept), FormNames.Concept);
+            this.enquiries.Verify(x => x.CreateConceptAsync(form), Times.Once);
+            this.enquiries.Verify(x => x.CreateContactAsync(It.IsAny<ContactInputModel>()), Times.Never);
+            this.formGuard.Verify(x => x.CheckAsync(It.IsAny<HttpContext>(), FormNames.Concept), Times.Once);
+        }
+
+        // Each form's thanks crosses the redirect under a key of its own, so a thanks never
+        // shows on the other form's page.
+        [Fact]
+        public async Task TheConceptsPageAfterTheRedirectThanksAndTheContactPageDoesNot()
+        {
+            EnquiriesController controller = this.NewController();
+            controller.TempData["Sent:" + FormNames.Concept] = true;
+
+            ConceptPageViewModel concept = Assert.IsType<ConceptPageViewModel>(Assert.IsType<ViewResult>(await controller.Concept()).Model);
+            ContactPageViewModel contact = Assert.IsType<ContactPageViewModel>(Assert.IsType<ViewResult>(await controller.Contact()).Model);
+
+            Assert.True(concept.Sent);
+            Assert.False(contact.Sent);
+        }
+
+        // The redirect goes to the form's own page and opens it at the form, where the thanks
         // stands, and the thanks is waiting for it.
-        private static void AssertThanked(EnquiriesController controller, IActionResult result)
+        private static void AssertThanked(EnquiriesController controller, IActionResult result, string page, string form)
         {
             RedirectToActionResult redirect = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal(nameof(EnquiriesController.Contact), redirect.ActionName);
+            Assert.Equal(page, redirect.ActionName);
             Assert.Equal("form", redirect.Fragment);
-            Assert.Equal(true, controller.TempData["Sent:" + FormNames.Contact]);
+            Assert.Equal(true, controller.TempData["Sent:" + form]);
         }
 
         private void GuardSays(FormGuardResult result)
@@ -151,7 +252,7 @@ namespace DenidimWeb.Web.Tests.Controllers
         {
             var httpContext = new DefaultHttpContext();
 
-            return new EnquiriesController(this.enquiries.Object, this.contactPage.Object, this.formGuard.Object)
+            return new EnquiriesController(this.enquiries.Object, this.contactPage.Object, this.conceptPage.Object, this.formGuard.Object)
             {
                 ControllerContext = new ControllerContext { HttpContext = httpContext },
                 Url = Mock.Of<IUrlHelper>(),

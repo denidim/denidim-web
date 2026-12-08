@@ -1,0 +1,256 @@
+/* The page of the free homepage concept. What its form shares with the contact form is in
+   components/forms.css; what is its own is here: a shorter head with the price line, the form
+   in three numbered blocks, "How it goes" beside them, and the line to the contact page. */
+
+/* The head is kept short, so that the first question is on the first screen, of a phone too.
+   Its heading of two sentences is set smaller than on other pages, one sentence to a line. */
+.concept-head {
+    padding-bottom: 44px;
+}
+
+.concept-head h1 {
+    font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+    line-height: 1.04;
+}
+
+.concept-head h1 span {
+    display: block;
+}
+
+.concept-head .lede {
+    margin-top: 24px;
+    text-wrap: pretty;
+}
+
+/* What a finished website costs, above the form: it turns away the hunters of a cheap site
+   before they fill anything in. */
+.concept-price {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    align-items: baseline;
+    margin-top: 26px;
+    padding: 13px 18px;
+    border: 1px solid var(--colour-line);
+    box-shadow: inset 3px 0 0 var(--colour-accent);
+    background: var(--colour-surface-soft);
+    color: var(--colour-text);
+}
+
+.concept-price strong {
+    color: var(--colour-ink);
+    font-weight: 600;
+}
+
+/* The form is laid out in the grid of components/forms.css (.form-layout) and leaves no box of
+   its own, so each of its blocks is a part of that grid: the three blocks and the button down
+   the left, "How it goes" on the right beside the third block and the button. A form takes no
+   name here, so it is no landmark that a box of its own would keep for a screen reader. */
+.concept-form {
+    display: contents;
+}
+
+.concept-form > .form-problem {
+    grid-area: 1 / 1;
+}
+
+.concept-block-1 {
+    grid-area: 2 / 1;
+}
+
+.concept-block-2 {
+    grid-area: 3 / 1;
+}
+
+.concept-block-3 {
+    grid-area: 4 / 1;
+}
+
+.concept-form > .form-send {
+    grid-area: 5 / 1;
+}
+
+.concept-form ~ .concept-how {
+    grid-area: 4 / 2 / span 2;
+}
+
+/* A numbered block of the form: its number in a ring, its name, and a line to the edge. */
+.concept-block {
+    min-width: 0;
+    margin: 0 0 52px;
+    padding: 0;
+    border: 0;
+}
+
+.concept-block legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 0;
+    font: 600 1.625rem/1.12 var(--font-body);
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+}
+
+.concept-block legend span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--colour-accent);
+    border-radius: 50%;
+    color: var(--colour-accent);
+    font: 500 0.8125rem/1 var(--font-mono);
+    letter-spacing: 0;
+}
+
+.concept-block legend::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    margin-left: 6px;
+    background: var(--colour-line);
+}
+
+.concept-block legend + .field {
+    margin-top: 24px;
+}
+
+.concept-block + .form-send {
+    margin-top: 0;
+}
+
+/* "How it goes": three points along a line. */
+.concept-how ol {
+    margin: 24px 0 0 5px;
+    border-left: 1px solid var(--colour-line);
+}
+
+.concept-how li {
+    position: relative;
+    padding: 0 0 26px 28px;
+}
+
+.concept-how li:last-child {
+    padding-bottom: 0;
+}
+
+.concept-how li::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: -5.5px;
+    width: 10px;
+    height: 10px;
+    background: var(--colour-accent);
+}
+
+.concept-how strong {
+    display: block;
+    color: var(--colour-ink);
+    font: 600 1.3125rem/1.2 var(--font-body);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+.concept-how p {
+    margin-top: 6px;
+    color: var(--colour-text);
+    font-size: 1.03125rem;
+    line-height: 1.5;
+}
+
+/* Once the form is sent, its first point is done: a tick in the place of the square. */
+.concept-how li.is-done::before {
+    content: "✓";
+    top: 0;
+    left: -9px;
+    width: 17px;
+    height: 24px;
+    background: var(--colour-background);
+    color: var(--colour-drawing);
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+.concept-how li.is-done strong,
+.concept-how li.is-done p {
+    color: var(--colour-text-muted);
+}
+
+/* Under the thanks: the way to the example sites while the homepage is made. */
+.concept-next {
+    margin-top: 22px;
+}
+
+/* The line under the form, which leads to the contact page. */
+.concept-ask-first {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--colour-line);
+    color: var(--colour-text);
+}
+
+.concept-ask-first a {
+    color: var(--colour-ink);
+    box-shadow: 0 1px 0 var(--colour-accent);
+}
+
+.concept-ask-first a:hover {
+    box-shadow: 0 1px 0 var(--colour-ink);
+}
+
+@media (max-width: 900px) {
+    .concept-head {
+        padding: 16px 0 26px;
+    }
+
+    .concept-head .tag {
+        margin-top: 14px;
+    }
+
+    .concept-head h1 {
+        margin-top: 14px;
+        font-size: clamp(1.875rem, 8.4vw, 2.75rem);
+    }
+
+    .concept-head h1 span {
+        display: inline;
+    }
+
+    .concept-head .lede {
+        margin-top: 16px;
+    }
+
+    .concept-price {
+        margin-top: 18px;
+        padding: 11px 14px;
+        font-size: 1rem;
+    }
+
+    .concept-price .price {
+        font-size: 0.96875rem;
+    }
+
+    .concept-block {
+        margin-bottom: 44px;
+    }
+
+    .concept-block legend {
+        font-size: 1.4375rem;
+    }
+
+    .concept-block legend + .field {
+        margin-top: 20px;
+    }
+
+    .concept-how {
+        margin-top: 56px;
+    }
+
+    .concept-ask-first {
+        margin-top: 48px;
+    }
+}

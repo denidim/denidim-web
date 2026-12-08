@@ -1,0 +1,127 @@
+@using DenidimWeb.Web.Services.Forms
+@model ConceptPageViewModel
+@* The page of the free homepage concept, the form every button of the site leads to. From the
+   top: the head with what a finished website costs, the form in three numbered blocks with
+   "How it goes" beside it, and a line to the contact page. Its words are written here.
+
+   The head carries no button: the form is the next thing on the screen. The call that ends
+   every other page is left off, because it leads here.
+
+   The form works without a script, as the contact form does (Contact.cshtml). Whatever the
+   server answers opens at the form (#form): a form that comes back wrong, and the thanks that
+   stands where the form stood once it was sent. *@
+
+<header class="page-head concept-head">
+    <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForConcept()" />
+    <p class="tag mono">Free homepage concept</p>
+    <h1><span>A free website mockup.</span> <span>See your homepage before you pay.</span></h1>
+    <p class="lede">Answer three short questions about your firm. Within 24 hours we email you your homepage, designed. If it is not for you, that is the end of it.</p>
+    <p class="concept-price"><strong>The design is free.</strong> <span>A finished website is <span class="price">from @this.Model.WebsitePrice</span>, paid once.</span></p>
+</header>
+
+@* The blocks of the form and "How it goes" stand in one grid (pages/concept.css), so that on a
+   computer "How it goes" stands beside the third block and the button. *@
+<div class="form-layout concept-layout" id="form">
+    @if (this.Model.Sent)
+    {
+        <div class="form-thanks" role="status">
+            <svg viewBox="0 0 110 72" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="1" y="11" width="86" height="60" />
+                <path class="flap" pathLength="1" d="M1 11l43 32 43-32" />
+                <circle class="seal" cx="88" cy="20" r="17" />
+                <path class="tick" pathLength="1" d="M79.5 20.5l6 6L97.5 13.5" />
+            </svg>
+            <h2><span>Thank you.</span> <span>Your answers have arrived.</span></h2>
+            <p>Your homepage will reach the email address you gave within 24 hours. If nothing has come by then, look in your spam folder, or write to <a href="mailto:@GlobalConstants.ContactEmail">@GlobalConstants.ContactEmail</a>.</p>
+            <p class="concept-next"><a href="@SiteAddresses.Work">While you wait: sites you can open and try <span aria-hidden="true">→</span></a></p>
+        </div>
+    }
+    else
+    {
+        <form class="concept-form" method="post" asp-action="Concept" asp-fragment="form" novalidate>
+            @if (this.Model.Problem != null)
+            {
+                <p class="form-problem" role="alert">@this.Model.Problem</p>
+            }
+            <fieldset class="concept-block concept-block-1">
+                <legend><span>1</span>Your firm</legend>
+                <div class="field">
+                    <label asp-for="Form.BusinessName">What is your business called?</label>
+                    <input asp-for="Form.BusinessName" type="text" autocomplete="organization" />
+                    <span class="validation-error" asp-validation-for="Form.BusinessName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.Trade">What does it do, and where?</label>
+                    <p class="field-hint" id="trade-hint">For example: a plumber in Epsom, or a nail salon in Sutton.</p>
+                    <input asp-for="Form.Trade" type="text" autocomplete="off" aria-describedby="trade-hint" />
+                    <span class="validation-error" asp-validation-for="Form.Trade"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.CurrentWebsite">Does it have a website now? <span>(optional)</span></label>
+                    <p class="field-hint" id="website-hint">Its address, if it has one. Leave this empty if it does not.</p>
+                    @* A plain text box, not type="url": people give a bare name, "www..." or a
+                       Facebook page, and a phone's keyboard for an address has no space bar. *@
+                    <input asp-for="Form.CurrentWebsite" type="text" autocomplete="off" autocapitalize="none" aria-describedby="website-hint" />
+                    <span class="validation-error" asp-validation-for="Form.CurrentWebsite"></span>
+                </div>
+            </fieldset>
+            <fieldset class="concept-block concept-block-2">
+                <legend><span>2</span>Where to send it</legend>
+                <div class="field">
+                    <label asp-for="Form.Name">Your name</label>
+                    <input asp-for="Form.Name" type="text" autocomplete="name" />
+                    <span class="validation-error" asp-validation-for="Form.Name"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.Email">Email address</label>
+                    <p class="field-hint" id="email-hint">Your homepage is sent here.</p>
+                    <input asp-for="Form.Email" type="email" inputmode="email" autocomplete="email" aria-describedby="email-hint" />
+                    <span class="validation-error" asp-validation-for="Form.Email"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.Phone">Phone <span>(optional)</span></label>
+                    <p class="field-hint" id="phone-hint">Only if you would rather talk it through.</p>
+                    <input asp-for="Form.Phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phone-hint" />
+                    <span class="validation-error" asp-validation-for="Form.Phone"></span>
+                </div>
+            </fieldset>
+            <fieldset class="concept-block concept-block-3">
+                <legend><span>3</span>Anything else</legend>
+                <div class="field">
+                    <label asp-for="Form.Message">Anything we should know? <span>(optional)</span></label>
+                    <p class="field-hint" id="message-hint">A colour you like, a site you admire, what your customers ask you most.</p>
+                    <textarea asp-for="Form.Message" rows="5" autocomplete="off" aria-describedby="message-hint"></textarea>
+                    <span class="validation-error" asp-validation-for="Form.Message"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Form.HeardAbout">How did you hear about us? <span>(optional)</span></label>
+                    <select asp-for="Form.HeardAbout">
+                        <partial name="_HeardAboutChoices" model="this.Model.HeardAboutChoices" />
+                    </select>
+                    <span class="validation-error" asp-validation-for="Form.HeardAbout"></span>
+                </div>
+            </fieldset>
+            <div class="form-send">
+                <partial name="_FormGuard" model="FormNames.Concept" />
+                <button class="btn" type="submit">Get my free homepage design <span aria-hidden="true">→</span></button>
+                <p class="small-print">We use what you send to design your homepage and to reply to you, and for nothing else. <a href="@SiteAddresses.Privacy">Privacy</a></p>
+            </div>
+        </form>
+    }
+
+    @* Once the form is sent, its first point is done. *@
+    <section class="concept-how" aria-labelledby="how-title">
+        <h2 class="tag mono" id="how-title">How it goes</h2>
+        <ol>
+            <li class="@(this.Model.Sent ? "is-done" : null)"><strong>You send three answers</strong><p>What your business is called, what it does, and whether it has a website now.</p></li>
+            <li><strong>Your homepage arrives by email</strong><p>Within 24 hours, designed for your firm.</p></li>
+            <li><strong>You decide</strong><p>If you want the whole site, it is from @this.Model.WebsitePrice, paid once and yours to own. If you do not, nothing more happens.</p></li>
+        </ol>
+    </section>
+</div>
+
+<p class="concept-ask-first">Would you rather ask something first? <a href="@SiteAddresses.Contact">Get in touch.</a></p>
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+}

@@ -26,13 +26,32 @@ namespace DenidimWeb.Web.Controllers
 
         private readonly IEnquiriesService enquiries;
         private readonly IContactPageService contactPage;
+        private readonly IConceptPageService conceptPage;
         private readonly IFormGuard formGuard;
 
-        public EnquiriesController(IEnquiriesService enquiries, IContactPageService contactPage, IFormGuard formGuard)
+        public EnquiriesController(IEnquiriesService enquiries, IContactPageService contactPage, IConceptPageService conceptPage, IFormGuard formGuard)
         {
             this.enquiries = enquiries;
             this.contactPage = contactPage;
+            this.conceptPage = conceptPage;
             this.formGuard = formGuard;
+        }
+
+        [HttpGet(SiteAddresses.Concept)]
+        public Task<IActionResult> Concept()
+        {
+            return this.ShowConceptAsync(new ConceptInputModel(), this.WasSent(FormNames.Concept), problem: null);
+        }
+
+        [HttpPost(SiteAddresses.Concept)]
+        [EnableRateLimiting(RateLimits.FormsPolicy)]
+        public Task<IActionResult> Concept([Bind(Prefix = nameof(ConceptPageViewModel.Form))] ConceptInputModel form)
+        {
+            return this.AnswerAsync(
+                FormNames.Concept,
+                nameof(this.Concept),
+                problem => this.ShowConceptAsync(form, sent: false, problem),
+                () => this.enquiries.CreateConceptAsync(form));
         }
 
         [HttpGet(SiteAddresses.Contact)]
@@ -100,6 +119,20 @@ namespace DenidimWeb.Web.Controllers
                 canonical: this.Url.Action(nameof(this.Contact), "Enquiries", null, this.Request.Scheme));
 
             return this.View(nameof(this.Contact), model);
+        }
+
+        private async Task<IActionResult> ShowConceptAsync(ConceptInputModel form, bool sent, string problem)
+        {
+            ConceptPageViewModel model = await this.conceptPage.GetAsync(form, sent, problem);
+
+            // The title is the search the page is written on, with nothing after it.
+            this.SetPageMeta(
+                model.MetaTitle,
+                model.MetaDescription,
+                canonical: this.Url.Action(nameof(this.Concept), "Enquiries", null, this.Request.Scheme),
+                titleEnding: PageTitle.NoEnding);
+
+            return this.View(nameof(this.Concept), model);
         }
 
         private bool WasSent(string form)
