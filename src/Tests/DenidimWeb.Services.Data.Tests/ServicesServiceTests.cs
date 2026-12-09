@@ -27,16 +27,18 @@ namespace DenidimWeb.Services.Data.Tests
             this.database.Dispose();
         }
 
-        // The links are what the footer of every page lists. A service that is hidden or
-        // deleted has no page, so a link to it would lead a visitor to "not found".
+        // The links are what the footer of every page lists. A service that is hidden, deleted
+        // or still without the words of its page has no page, so a link to it would lead a
+        // visitor to "not found".
         [Fact]
-        public async Task TheLinksAreTheServicesThatAreShownInTheirOrder()
+        public async Task TheLinksAreTheServicesThatHaveAPageInTheirOrder()
         {
             await this.AddAsync(
                 Service("Online shop", order: 3),
                 Service("Hidden", order: 1, visible: false),
                 Service("Website", order: 2),
                 Service("Taken down", order: 0, deleted: true),
+                Service("No words yet", order: 5, lede: null),
                 Service("Local SEO", order: 7));
 
             using ApplicationDbContext fresh = this.database.NewContext();
@@ -222,7 +224,8 @@ namespace DenidimWeb.Services.Data.Tests
             ServiceGroup group = ServiceGroup.Built,
             int price = 100,
             bool priceFrom = false,
-            string slug = null)
+            string slug = null,
+            string lede = "The first lines of its page.")
         {
             return new Service
             {
@@ -232,6 +235,7 @@ namespace DenidimWeb.Services.Data.Tests
                 MetaDescription = name,
                 Heading = name,
                 Summary = "What " + name + " gives.",
+                Lede = lede,
                 Group = group,
                 Price = price,
                 IsPriceFrom = priceFrom,

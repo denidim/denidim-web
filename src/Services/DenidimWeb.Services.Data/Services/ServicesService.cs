@@ -39,7 +39,7 @@ namespace DenidimWeb.Services.Data.Services
         {
             return await this.services
                 .AllAsNoTracking()
-                .Where(x => x.IsVisible)
+                .Where(ServicePageRule.HasPage)
                 .OrderBy(x => x.DisplayOrder)
                 .ThenBy(x => x.Name)
                 .Select(x => new PageLinkViewModel

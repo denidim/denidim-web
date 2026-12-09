@@ -8,8 +8,8 @@ namespace DenidimWeb.Services.Data.Services
 
     public interface IServicesService
     {
-        // The services that are shown, in the order they are sold in, each as a link: its name
-        // and the slug its page's address ends in.
+        // The services that have a page (ServicePageRule), in the order they are sold in, each
+        // as a link: its name and the slug its page's address ends in.
         Task<IReadOnlyList<PageLinkViewModel>> GetLinksAsync();
 
         // The services that are shown, in the order they are sold in and in their two groups,
