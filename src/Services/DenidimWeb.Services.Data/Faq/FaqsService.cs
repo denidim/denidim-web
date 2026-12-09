@@ -27,11 +27,17 @@ namespace DenidimWeb.Services.Data.Faq
 
         public async Task<IReadOnlyList<FaqGroupViewModel>> GetGroupsAsync()
         {
-            List<Faq> rows = await this.Shown()
-                .Where(x => x.ServiceId == null || (x.Service.IsVisible && !x.Service.IsDeleted))
+            List<Faq> read = await this.Shown()
                 .OrderBy(x => x.DisplayOrder)
                 .ThenBy(x => x.Id)
                 .ToListAsync();
+
+            // A question tied to a service stands under it, and its group links to the service's
+            // page. So it is shown only while that service has a page. The rule is asked of the
+            // rows once read: it is written for a service, and these are questions.
+            List<Faq> rows = read
+                .Where(x => x.ServiceId == null || ServicePageRule.Allows(x.Service))
+                .ToList();
 
             if (rows.Count == 0)
             {

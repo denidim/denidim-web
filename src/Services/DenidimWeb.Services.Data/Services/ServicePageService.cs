@@ -56,11 +56,10 @@ namespace DenidimWeb.Services.Data.Services
                 .Include(x => x.StepAfter)
                 .Include(x => x.SupportLevel)
                 .Include(x => x.AddOns.Where(addOn => addOn.IsVisible && !addOn.IsDeleted).OrderBy(addOn => addOn.DisplayOrder))
-                .SingleOrDefaultAsync(x => x.Slug == slug && x.IsVisible && !x.IsDeleted);
+                .Where(ServicePageRule.HasPage)
+                .SingleOrDefaultAsync(x => x.Slug == slug);
 
-            // A service with no lede has no page yet: its row is there for the lists, and the
-            // texts of its page are still to be written.
-            if (service == null || string.IsNullOrEmpty(service.Lede))
+            if (service == null)
             {
                 return null;
             }

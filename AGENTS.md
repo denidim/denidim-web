@@ -272,7 +272,8 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
 - **A block of a page is one text column**, so that it is one field in the admin panel. A
   list holds one point per line, with the parts of a point parted by `|` (`PageLines`); the
   model's comment says what the parts are. A block left empty is left off the page, and a
-  service with no lede has no page: its address answers "not found".
+  service with no lede has no page: its address answers "not found", and neither a question
+  nor a review links to it. The rule is written once (`ServicePageRule`).
 - **The seeding is attached to the database** (`UseApplicationSeeding`, in
   `Seeding/SeedingOptions.cs`), the way Microsoft recommends for EF Core. EF runs it after
   `Migrate()` and `EnsureCreated()`, so on every start of the site, and after

@@ -108,6 +108,27 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Contains(Pound + "60", hour.Answer);
         }
 
+        // A question stands under its service only while that service has a page: its group on
+        // /faq links there, and a service with no lede answers "not found".
+        [Fact]
+        public async Task AQuestionOfAServiceWithNoPageIsLeftOff()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service shop = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.OnlineShop);
+                shop.Lede = null;
+                await context.SaveChangesAsync();
+            }
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+            IReadOnlyList<FaqGroupViewModel> groups = await NewService(fresh).GetGroupsAsync();
+
+            Assert.DoesNotContain(groups, x => x.ServiceSlug == ServiceSlugs.OnlineShop);
+            Assert.Equal(17, groups.Sum(x => x.Items.Count));
+        }
+
         // A question tied to a service names its prices as the service's own page does: there
         // {support} is the level that looks after that service, not the cheapest level, and
         // {move-up} is the step up from the service before it.

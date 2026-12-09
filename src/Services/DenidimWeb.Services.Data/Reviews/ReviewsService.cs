@@ -9,6 +9,7 @@ namespace DenidimWeb.Services.Data.Reviews
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
     using DenidimWeb.Services.Data.Places;
+    using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Reviews;
 
@@ -57,7 +58,7 @@ namespace DenidimWeb.Services.Data.Reviews
                 Job = review.Job,
                 Text = review.Text,
                 GivenOnText = review.GivenOn.ToString("MMMM yyyy", CultureInfo.InvariantCulture),
-                Service = service != null && service.IsVisible && !service.IsDeleted && !string.IsNullOrEmpty(service.Lede)
+                Service = ServicePageRule.Allows(service)
                     ? new PageLinkViewModel { Name = service.Name, Slug = service.Slug }
                     : null,
                 Project = project != null && project.IsVisible && !project.IsDeleted
