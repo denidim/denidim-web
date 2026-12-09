@@ -1,22 +1,26 @@
 /* Steps in order: a line with a numbered circle on it for each step, and the step's name and
-   text under its circle. The numbers are counted by the stylesheet, so a step added to the
-   list numbers itself. */
+   text beside its circle. The numbers are counted by the stylesheet, so a step added to the
+   list numbers itself.
+
+   The line runs down the left side and the steps follow one under another. On a wide screen
+   a short list stands in a row instead, with the line across the top and each step under its
+   circle. The long list ("steps long", every step of a job on its own page) keeps the line
+   down the side on every screen: ten steps do not fit in a row. */
 .steps {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0 32px;
-    padding-top: 52px;
+    gap: 34px;
+    padding: 0 0 0 48px;
     counter-reset: step;
 }
 
 .steps::before {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 14px;
-    height: 1px;
+    left: 14px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
     background: var(--colour-drawing);
     opacity: 0.5;
 }
@@ -29,8 +33,8 @@
 .steps li::before {
     content: counter(step);
     position: absolute;
-    top: -52px;
-    left: 0;
+    top: 0;
+    left: -48px;
     display: grid;
     place-items: center;
     width: 29px;
@@ -51,25 +55,29 @@
     font-size: 1rem;
 }
 
-/* On a phone the line runs down the left side and the steps follow one under another. */
-@media (max-width: 900px) {
-    .steps {
-        grid-template-columns: 1fr;
-        gap: 34px;
-        padding: 0 0 0 48px;
+/* In the long list a step's text keeps to a length of line that is easy to read. */
+.steps.long p {
+    max-width: 42em;
+}
+
+@media (min-width: 901px) {
+    .steps:not(.long) {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0 32px;
+        padding: 52px 0 0;
     }
 
-    .steps::before {
-        left: 14px;
-        right: auto;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        height: auto;
+    .steps:not(.long)::before {
+        left: 0;
+        right: 0;
+        top: 14px;
+        bottom: auto;
+        width: auto;
+        height: 1px;
     }
 
-    .steps li::before {
-        top: 0;
-        left: -48px;
+    .steps:not(.long) li::before {
+        top: -52px;
+        left: 0;
     }
 }

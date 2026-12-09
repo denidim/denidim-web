@@ -1,0 +1,105 @@
+@model HowItWorksPageViewModel
+@* Every step of a website job, from the first message to the monthly support, in the long
+   list of steps (css/components/steps.css), then what is different for the bigger jobs
+   (css/components/cases.css). Every price comes from ServicePricesViewModel. *@
+<article class="how-it-works">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForHowItWorks()" />
+        <p class="tag mono">How it goes</p>
+        <h1>From the first message to a site that's yours.</h1>
+        <p class="lede">Here is every step of a website job, in the order it happens. You always know what comes next, what it costs and what we need from you.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+        </div>
+    </header>
+
+    <section class="part">
+        <header class="head">
+            <h2>Ten steps, start to finish.</h2>
+        </header>
+
+        <ol class="steps long">
+            <li>
+                <h3>See your homepage first</h3>
+                <p>Tell us about your business on the free concept form. Within 24 hours you get a design of your homepage. It costs nothing, and you're under no obligation.</p>
+            </li>
+            <li>
+                <h3>A short talk</h3>
+                <p>We talk about what your business does, who the site is for and what a visitor should do next: call you, send a message or book. We also look at what you already have, like a domain, a logo, photos or a Google profile.</p>
+            </li>
+            <li>
+                <h3>A fixed price, in writing</h3>
+                <p>You get a one-page offer with the pages, what's included and what isn't, the price, how you pay and when it'll be ready. The price doesn't change unless you ask for something new, and anything new is priced before we do it.</p>
+            </li>
+            <li>
+                <h3>Your yes and the first payment</h3>
+                <p>Work starts when you accept the offer and make the first payment: half the price for a small-business website, or the first of three payments of @this.Model.Prices.WebsiteInThree. Nothing starts before that, so you never pay for work you didn't agree to.</p>
+            </li>
+            <li>
+                <h3>Your photos and details</h3>
+                <p>We send you one list of everything we need: your business details, your answers to a short questionnaire, your photos and logo, and access to your domain. If you don't have a domain yet, we buy one in your name. The timescale in your offer starts on the day we have it all.</p>
+            </li>
+            <li>
+                <h3>We write and build it</h3>
+                <p>We write the texts from your answers and build the site in clean code, made to load quickly on a phone.</p>
+            </li>
+            <li>
+                <h3>A private preview</h3>
+                <p>You get a private address and a password, so you can see your site working before anyone else does.</p>
+            </li>
+            <li>
+                <h3>Two rounds of changes</h3>
+                <p>Tell us what you'd like changed, and we change it. Two rounds are included in the price. Anything more is priced first, and you decide.</p>
+            </li>
+            <li>
+                <h3>Launch</h3>
+                <p>Once the final payment is made, the site goes live on your domain. We send a real enquiry through your form to check it lands in your inbox, then we hand the site to Google: Search Console, the sitemap and the link from your Google profile.</p>
+            </li>
+            <li>
+                <h3>Handover and two months of support</h3>
+                <p>You get a short note that lists everything that's yours and how to ask for a change. Hosting and support are included for two months after launch. After that, monthly support starts from @this.Model.Prices.Support a month, and you can stop it with 30 days' notice. The site stays yours either way.</p>
+            </li>
+        </ol>
+    </section>
+
+    <section class="part">
+        <header class="head">
+            <h2>Bigger jobs follow the same steps.</h2>
+        </header>
+
+        <ul class="cases">
+            <li>
+                <h3>Booking or an online shop</h3>
+                <p>A website with booking (from @this.Model.Prices.WebsiteWithBooking) or an online shop (from @this.Model.Prices.OnlineShop) goes through the same ten steps. The only difference is the payment: it's split into stages, and your written offer sets out each one.</p>
+            </li>
+            <li>
+                <h3>A custom system</h3>
+                @* Without the price of the written description, the sentences that name it are
+                   left off, as on the pricing page. *@
+                @if (this.Model.Prices.Description != null)
+                {
+                    <p>It starts with a written description of the system, for @this.Model.Prices.Description. If you go ahead, that amount comes off the price. The build is then paid in three parts: at the start, when you see a working version, and at launch.</p>
+                }
+                else
+                {
+                    <p>It starts with a written description of the system. The build is then paid in three parts: at the start, when you see a working version, and at launch.</p>
+                }
+            </li>
+            <li>
+                <h3>Moving up later</h3>
+                <p>If you start small and move up to a bigger service within 12 months, you only pay the difference. For example, going from a website to a website with booking costs @this.Model.Prices.MoveUpToBooking.</p>
+            </li>
+            <li>
+                <h3>Starting with Business online</h3>
+                <p>If you start with Business online (@this.Model.Prices.BusinessOnline) and order a website within 12 months, what you paid comes off the website's price.</p>
+            </li>
+        </ul>
+
+        <div class="more-links">
+            <a class="more mono" href="@SiteAddresses.Terms">Read the full terms <span aria-hidden="true">→</span></a>
+            <a class="more mono" href="@SiteAddresses.Pricing">See every price <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

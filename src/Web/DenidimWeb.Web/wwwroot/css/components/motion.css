@@ -42,23 +42,23 @@
     --step: 200ms;
 }
 
-/* The line the steps stand on is drawn from its start: left to right, and on a phone from the
-   top down. */
+/* The line the steps stand on is drawn from its start: from the top down, and left to right
+   where a short list stands in a row on a wide screen (steps.css). */
 .motion-on .steps::before {
     transform-origin: 0 0;
 }
 
 .motion-on .steps:not(.seen)::before {
-    transform: scaleX(0);
+    transform: scaleY(0);
 }
 
 .motion-on .steps.seen::before {
     transition: transform calc(1.3s * var(--motion-slow)) cubic-bezier(0.6, 0, 0.2, 1);
 }
 
-@media (max-width: 900px) {
-    .motion-on .steps:not(.seen)::before {
-        transform: scaleY(0);
+@media (min-width: 901px) {
+    .motion-on .steps:not(.long):not(.seen)::before {
+        transform: scaleX(0);
     }
 }
 

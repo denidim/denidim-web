@@ -55,6 +55,13 @@
     box-shadow: 0 1px 0 var(--colour-ink);
 }
 
+/* Two or more of them stand side by side, and one under another where the line is too short. */
+.more-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 32px;
+}
+
 /* A visitor who asked the system for less motion gets the colours and no movement. */
 @media (prefers-reduced-motion: reduce) {
     .btn,

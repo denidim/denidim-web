@@ -42,6 +42,17 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the page of every step of a job. The trail says "How it goes", as the
+        // footer's link and the home page's part do.
+        public static IReadOnlyList<BreadcrumbViewModel> ForHowItWorks()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "How it goes" },
+            };
+        }
+
         // Home, then the questions page.
         public static IReadOnlyList<BreadcrumbViewModel> ForFaq()
         {

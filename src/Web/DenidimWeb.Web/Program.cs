@@ -216,6 +216,7 @@ namespace DenidimWeb.Web
             services.AddTransient<IPricingPageService, PricingPageService>();
             services.AddTransient<IAboutPageService, AboutPageService>();
             services.AddTransient<ITermsPageService, TermsPageService>();
+            services.AddTransient<IHowItWorksPageService, HowItWorksPageService>();
             services.AddTransient<IFaqsService, FaqsService>();
             services.AddTransient<IFaqPageService, FaqPageService>();
             services.AddTransient<IHomePageService, HomePageService>();

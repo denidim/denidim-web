@@ -29,6 +29,9 @@ namespace DenidimWeb.Web
         // Plain-English terms agreed in writing before work starts.
         public const string Terms = "/terms";
 
+        // Every step of a website job, from the first message to the monthly support.
+        public const string HowItWorks = "/how-it-works";
+
         // Questions people ask before they start.
         public const string Faq = "/faq";
 
