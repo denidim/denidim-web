@@ -1,8 +1,11 @@
 namespace DenidimWeb.Web.Tests
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Text.Json;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
@@ -74,6 +77,25 @@ namespace DenidimWeb.Web.Tests
             var html = await client.GetStringAsync("/?utm_source=somewhere");
 
             Assert.Contains("<link rel=\"canonical\" href=\"http://localhost/\" />", html);
+        }
+
+        // The business and the site for a search engine: two records, each whole JSON, and the
+        // logo the business's record names is a file that answers.
+        [Fact]
+        public async Task TheHomePageCarriesTheBusinessAndTheSiteRecords()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var html = await client.GetStringAsync("/");
+            List<JsonElement> records = Regex
+                .Matches(html, "<script type=\"application/ld\\+json\">(.*?)</script>", RegexOptions.Singleline)
+                .Select(match => JsonSerializer.Deserialize<JsonElement>(match.Groups[1].Value))
+                .ToList();
+
+            Assert.Equal(new[] { "Organization", "WebSite" }, records.Select(x => x.GetProperty("@type").GetString()));
+            var logo = new Uri(records[0].GetProperty("logo").GetString());
+            HttpResponseMessage response = await client.GetAsync(logo.AbsolutePath);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
         // A row is the way from the home page to a service's own page, for a visitor and for a

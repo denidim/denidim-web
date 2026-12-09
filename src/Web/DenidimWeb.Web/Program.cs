@@ -8,6 +8,7 @@ namespace DenidimWeb.Web
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Business;
     using DenidimWeb.Services.Data.Emails;
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Services.Data.Faq;
@@ -221,6 +222,7 @@ namespace DenidimWeb.Web
             services.AddTransient<ICookiesPageService, CookiesPageService>();
             services.AddTransient<IFaqsService, FaqsService>();
             services.AddTransient<IFaqPageService, FaqPageService>();
+            services.AddTransient<IBusinessRecord, BusinessRecord>();
             services.AddTransient<IHomePageService, HomePageService>();
             services.AddTransient<IWorkPageService, WorkPageService>();
             services.AddTransient<IExamplePageService, ExamplePageService>();

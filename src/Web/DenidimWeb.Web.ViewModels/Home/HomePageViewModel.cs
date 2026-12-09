@@ -29,5 +29,11 @@ namespace DenidimWeb.Web.ViewModels.Home
 
         // The call the page ends with.
         public CallViewModel Call { get; set; }
+
+        // The business and the site as a search engine reads them (BusinessRecord). The page
+        // writes each as it is, and no visitor sees them.
+        public IReadOnlyDictionary<string, object> BusinessRecord { get; set; }
+
+        public IReadOnlyDictionary<string, object> SiteRecord { get; set; }
     }
 }

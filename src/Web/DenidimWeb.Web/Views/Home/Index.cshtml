@@ -95,3 +95,11 @@
 </section>
 
 <partial name="_Call" model="this.Model.Call" />
+
+@* The business and the site as a search engine reads them (BusinessRecord). An exception to
+   "no script block in a view": these blocks are data for search engines, not a script, and
+   no browser runs them. Json.Serialize writes each record and escapes anything in it that
+   could close the block. The "!" keeps ASP.NET's own script tag helper off them: it would
+   write the "+" of the type as "&#x2B;", which a browser reads but a simple crawler does not. *@
+<!script type="application/ld+json">@Json.Serialize(this.Model.BusinessRecord)</!script>
+<!script type="application/ld+json">@Json.Serialize(this.Model.SiteRecord)</!script>

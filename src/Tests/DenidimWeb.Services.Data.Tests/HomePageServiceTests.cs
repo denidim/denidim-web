@@ -8,6 +8,7 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Business;
     using DenidimWeb.Services.Data.Home;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Services;
@@ -132,13 +133,28 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.InRange(model.MetaDescription.Length, 100, 160);
         }
 
+        // The page writes the business and the site for a search engine.
+        [Fact]
+        public async Task TheModelCarriesTheBusinessAndTheSiteRecords()
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+
+            HomePageViewModel model = await NewService(context).GetAsync();
+
+            Assert.Equal("Organization", model.BusinessRecord["@type"]);
+            Assert.Equal("WebSite", model.SiteRecord["@type"]);
+        }
+
         private static HomePageService NewService(ApplicationDbContext context)
         {
             return new HomePageService(
                 new ServicesService(new EfDeletableEntityRepository<Service>(context)),
                 new PortfolioService(
                     new EfDeletableEntityRepository<PortfolioProject>(context),
-                    new EfDeletableEntityRepository<Sector>(context)));
+                    new EfDeletableEntityRepository<Sector>(context)),
+                new BusinessRecord());
         }
 
         // One start of the site, as far as the home page needs: each seeder runs and what it

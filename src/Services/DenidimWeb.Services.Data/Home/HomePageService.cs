@@ -2,6 +2,7 @@ namespace DenidimWeb.Services.Data.Home
 {
     using System.Threading.Tasks;
 
+    using DenidimWeb.Services.Data.Business;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
@@ -14,11 +15,13 @@ namespace DenidimWeb.Services.Data.Home
     {
         private readonly IServicesService services;
         private readonly IPortfolioService portfolio;
+        private readonly IBusinessRecord business;
 
-        public HomePageService(IServicesService services, IPortfolioService portfolio)
+        public HomePageService(IServicesService services, IPortfolioService portfolio, IBusinessRecord business)
         {
             this.services = services;
             this.portfolio = portfolio;
+            this.business = business;
         }
 
         public async Task<HomePageViewModel> GetAsync()
@@ -35,6 +38,8 @@ namespace DenidimWeb.Services.Data.Home
                 Services = await this.services.GetListAsync(),
                 Prices = prices,
                 Call = new CallViewModel { Label = "Websites from " + prices.Website },
+                BusinessRecord = this.business.BuildOrganization(),
+                SiteRecord = this.business.BuildSite(),
             };
         }
     }
