@@ -89,18 +89,6 @@
     color: var(--colour-accent);
 }
 
-/* The link under the example sites, to the list of them all. */
-.more {
-    display: inline-block;
-    margin-top: 28px;
-    box-shadow: 0 1px 0 var(--colour-accent);
-    color: var(--colour-ink);
-}
-
-.more:hover {
-    box-shadow: 0 1px 0 var(--colour-ink);
-}
-
 /* On a phone the drawing goes under the buttons, and the headline is the size of any other
    page's. */
 @media (max-width: 900px) {

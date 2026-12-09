@@ -1,6 +1,6 @@
-/* The two buttons. The filled one is the one main thing to do on a page. The outlined one
-   ("ghost") is everything else. A button lifts a little under the pointer and leaves a hard
-   shadow, like a card picked up from the sheet.
+/* The two buttons, and the quieter link that leads on. The filled button is the one main thing
+   to do on a page. The outlined one ("ghost") is everything else. A button lifts a little
+   under the pointer and leaves a hard shadow, like a card picked up from the sheet.
 
    The arrow inside a button is a span of its own, so it can slide while the words stay. */
 .btn {
@@ -39,6 +39,20 @@
 
 .btn:hover span {
     transform: translateX(4px);
+}
+
+/* A link under a part of a page that leads on to the page with the rest of it ("All example
+   sites", "See every step"), written with the class mono: underlined in the accent, quieter than
+   a button. */
+.more {
+    display: inline-block;
+    margin-top: 28px;
+    box-shadow: 0 1px 0 var(--colour-accent);
+    color: var(--colour-ink);
+}
+
+.more:hover {
+    box-shadow: 0 1px 0 var(--colour-ink);
 }
 
 /* A visitor who asked the system for less motion gets the colours and no movement. */
