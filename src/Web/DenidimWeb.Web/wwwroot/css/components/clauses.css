@@ -1,5 +1,6 @@
 /* Numbered clauses: a number, a heading and its text in a three-column Blueprint row, matching
-   the other schedule pages. The pages of plain words share them (Views/Terms/Index.cshtml). */
+   the other schedule pages. The pages of plain words share them (Views/Terms/Index.cshtml,
+   Views/Privacy/Index.cshtml). */
 
 .clauses {
     counter-reset: clause;
@@ -37,9 +38,24 @@
     color: var(--colour-text);
 }
 
+/* A clause can hold more than one block: paragraphs, a list, titled points. */
+.clause-body > * + * {
+    margin-top: 18px;
+}
+
 .clause-body ul {
     list-style: disc;
     padding-left: 20px;
+}
+
+/* Titled points: each a short title over its own text (a definition list). */
+.points > div + div {
+    margin-top: 16px;
+}
+
+.points dt {
+    font-weight: 600;
+    color: var(--colour-ink);
 }
 
 .clause-body li + li {

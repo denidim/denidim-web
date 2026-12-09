@@ -1,0 +1,117 @@
+@model PrivacyPageViewModel
+@* What is done with what a visitor sends, in eight numbered clauses
+   (css/components/clauses.css). It says what the site really does today: a change to the code
+   that changes a fact here changes this page in the same commit. *@
+<article class="privacy">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForPrivacy()" />
+        <p class="tag mono">Privacy</p>
+        <h1>What we do with your details.</h1>
+        <p class="lede">In short: we use what you send us to reply to you and to do the work you ask for. We don't track you, we don't sell anything on, and we don't send newsletters.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+        </div>
+    </header>
+
+    <section class="part">
+        <ol class="clauses">
+            <li>
+                <h2>Who we are.</h2>
+                <div class="clause-body">
+                    <p>Denidim Web Services is a one-person web studio in Surrey. We build websites, online shops and booking systems for UK businesses. We decide how the details you send us are used, which makes us responsible for them under UK data protection law. You can reach us at <a href="mailto:@GlobalConstants.ContactEmail">@GlobalConstants.ContactEmail</a> or on <a href="tel:@GlobalConstants.ContactPhoneNumber">@GlobalConstants.ContactPhoneText</a>.</p>
+                </div>
+            </li>
+            <li>
+                <h2>What we collect.</h2>
+                <div class="clause-body">
+                    <p>We only collect what you type into one of our two forms: the free homepage concept form and the contact form.</p>
+                    <dl class="points">
+                        <div>
+                            <dt>What you send</dt>
+                            <dd>Whichever form you use, we keep what you typed into it: your name, email address and phone number, your business's name, trade and current website where the form asks for them, your message, and how you heard about us. We also note when it arrived.</dd>
+                        </div>
+                        <div>
+                            <dt>The spam check</dt>
+                            <dd>Both forms carry a check by Cloudflare, called Turnstile, that tells people apart from automated spam. It only starts once you begin filling in a form, and Cloudflare sees what it needs for that check, such as your IP address.</dd>
+                        </div>
+                        <div>
+                            <dt>Nothing else</dt>
+                            <dd>Our site has no analytics, no advertising and no tracking pixels, and no cookie follows you from page to page. Like every website, ours sees the address your device connects from (your IP address). We use it only to stop the forms being sent over and over, and we don't keep it with your enquiry.</dd>
+                        </div>
+                    </dl>
+                </div>
+            </li>
+            <li>
+                <h2>Why we use it.</h2>
+                <div class="clause-body">
+                    <p>We use your details to reply to you and, if you'd like to go ahead, to prepare your free concept and a written offer. If you become a customer, we use them to do the work and to send your invoices. We never use them for anything else, we never sell them, and we never add you to a mailing list.</p>
+                    <p>In the words of the law: we answer your message because we have a legitimate interest in replying to someone who wrote to us. Once you're a customer, we use your details to carry out our agreement with you, and we keep invoices because the law requires it.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Who else handles it.</h2>
+                <div class="clause-body">
+                    <p>A few companies help us run the site and our email. Each one handles your details only to provide its service to us.</p>
+                    <dl class="points">
+                        <div>
+                            <dt>Hetzner</dt>
+                            <dd>Hosts our website and its database.</dd>
+                        </div>
+                        <div>
+                            <dt>Brevo</dt>
+                            <dd>Sends the emails the forms trigger: your enquiry to us, and the short note to you that it arrived.</dd>
+                        </div>
+                        <div>
+                            <dt>Cloudflare</dt>
+                            <dd>Runs the spam check on the forms, and passes email sent to @GlobalConstants.ContactEmail on to our inbox.</dd>
+                        </div>
+                        <div>
+                            <dt>Google</dt>
+                            <dd>Holds our business inbox (Gmail), where your enquiry and our replies are kept.</dd>
+                        </div>
+                    </dl>
+                    <p>Some of these companies may handle data outside the UK. Where they do, they use the safeguards UK law requires.</p>
+                </div>
+            </li>
+            <li>
+                <h2>How long we keep it.</h2>
+                <div class="clause-body">
+                    <dl class="points">
+                        <div>
+                            <dt>An enquiry</dt>
+                            <dd>12 months after we last hear from you, unless it turns into a job.</dd>
+                        </div>
+                        <div>
+                            <dt>A customer's details, offers and invoices</dt>
+                            <dd>6 years after the job ends, because UK tax rules require it.</dd>
+                        </div>
+                        <div>
+                            <dt>The spam check</dt>
+                            <dd>What Cloudflare's check sees stays with Cloudflare, under its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy notice</a>.</dd>
+                        </div>
+                    </dl>
+                </div>
+            </li>
+            <li>
+                <h2>Your rights.</h2>
+                <div class="clause-body">
+                    <p>You can ask us for a copy of the details we hold about you, ask us to correct them or delete them, or object to how we use them. Write to <a href="mailto:@GlobalConstants.ContactEmail">@GlobalConstants.ContactEmail</a> and we'll reply within one month. If you're not happy with our answer, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk">ico.org.uk</a>.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Websites we build for other businesses.</h2>
+                <div class="clause-body">
+                    <p>When we build or look after a website for a business, what its visitors send through that site belongs to that business. We handle it only on its instructions, and its own privacy notice applies.</p>
+                </div>
+            </li>
+            <li>
+                <h2>If this changes.</h2>
+                <div class="clause-body">
+                    <p>If what we do with your details changes, this page changes first. Last updated on <time datetime="2026-12-09">9 December 2026</time>.</p>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

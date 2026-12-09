@@ -37,6 +37,15 @@ namespace DenidimWeb.Web.Tests
         }
 
         [Fact]
+        public void TheTrailOfThePrivacyPageIsTheHomePageAndThenPrivacy()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForPrivacy();
+
+            Assert.Equal(new[] { "Home", "Privacy" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
+        [Fact]
         public void TheTrailOfTheHowItWorksPageIsTheHomePageAndThenHowItGoes()
         {
             IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForHowItWorks();

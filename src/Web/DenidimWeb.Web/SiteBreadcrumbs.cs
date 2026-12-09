@@ -42,6 +42,16 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the privacy page.
+        public static IReadOnlyList<BreadcrumbViewModel> ForPrivacy()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Privacy" },
+            };
+        }
+
         // Home, then the page of every step of a job. The trail says "How it goes", as the
         // footer's link and the home page's part do.
         public static IReadOnlyList<BreadcrumbViewModel> ForHowItWorks()
