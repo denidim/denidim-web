@@ -29,6 +29,7 @@ namespace DenidimWeb.Web.Controllers
                 this.Url.Action("Index", "Faq", null, protocol),
                 this.Url.Action("Index", "Terms", null, protocol),
                 this.Url.Action("Index", "Privacy", null, protocol),
+                this.Url.Action("Index", "Cookies", null, protocol),
                 this.Url.Action("Concept", "Enquiries", null, protocol),
                 this.Url.Action("Contact", "Enquiries", null, protocol),
             };

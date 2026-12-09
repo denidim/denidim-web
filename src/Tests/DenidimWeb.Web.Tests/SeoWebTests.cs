@@ -38,6 +38,7 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<loc>http://localhost/faq</loc>", xml);
             Assert.Contains("<loc>http://localhost/terms</loc>", xml);
             Assert.Contains("<loc>http://localhost/privacy</loc>", xml);
+            Assert.Contains("<loc>http://localhost/cookies</loc>", xml);
             Assert.Contains("<loc>http://localhost/free-homepage-design</loc>", xml);
             Assert.Contains("<loc>http://localhost/contact</loc>", xml);
         }

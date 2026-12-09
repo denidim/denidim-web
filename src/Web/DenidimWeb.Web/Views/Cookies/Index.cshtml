@@ -1,0 +1,70 @@
+@model CookiesPageViewModel
+@* Every cookie the site can set, in three numbered clauses (css/components/clauses.css). Each
+   name comes from SiteCookies. A test sets every cookie a visitor can get and fails if one of
+   them is not named here. *@
+<article class="cookies">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForCookies()" />
+        <p class="tag mono">Cookies</p>
+        <h1>Only the cookies the site needs.</h1>
+        <p class="lede">A cookie is a small file a website keeps in your browser. Ours only sets the ones it needs to work, which is why it doesn't ask your permission first. There are no advertising or analytics cookies.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+        </div>
+    </header>
+
+    <section class="part">
+        <ol class="clauses">
+            <li>
+                <h2>The cookies we set.</h2>
+                <div class="clause-body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">What it does</th>
+                                <th scope="col">How long it stays</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>@SiteCookies.Consent</code></td>
+                                <td>Remembers that you've seen the cookie notice, so it doesn't show on every page.</td>
+                                <td data-label="How long it stays">One year</td>
+                            </tr>
+                            <tr>
+                                <td><code>@SiteCookies.AntiforgeryStart</code> (followed by a code)</td>
+                                <td>Makes sure a form sent to us really came from our page, so no other site can send one in your name.</td>
+                                <td data-label="How long it stays">Until you close your browser</td>
+                            </tr>
+                            <tr>
+                                <td><code>@SiteCookies.TempData</code></td>
+                                <td>Carries the short "thanks, it's arrived" message to the next page after you send a form.</td>
+                                <td data-label="How long it stays">Removed as soon as the message is shown</td>
+                            </tr>
+                            <tr>
+                                <td><code>@SiteCookies.SignIn</code></td>
+                                <td>Keeps us signed in while we manage the site. Visitors never get this one.</td>
+                                <td data-label="How long it stays">As long as the sign-in lasts</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </li>
+            <li>
+                <h2>The spam check on our forms.</h2>
+                <div class="clause-body">
+                    <p>The free concept form and the contact form carry a check by Cloudflare, called Turnstile, that keeps automated spam out. It only loads once you start filling in a form. Anything it keeps in your browser belongs to Cloudflare and is used only for that check, as Cloudflare's <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy notice</a> explains.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Turning cookies off.</h2>
+                <div class="clause-body">
+                    <p>You can block or delete cookies in your browser's settings. Because ours are all needed, the forms may not work without them. What we do with the details you send is on our <a href="@SiteAddresses.Privacy">privacy page</a>.</p>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

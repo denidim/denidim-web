@@ -52,6 +52,16 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the cookies page.
+        public static IReadOnlyList<BreadcrumbViewModel> ForCookies()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Cookies" },
+            };
+        }
+
         // Home, then the page of every step of a job. The trail says "How it goes", as the
         // footer's link and the home page's part do.
         public static IReadOnlyList<BreadcrumbViewModel> ForHowItWorks()

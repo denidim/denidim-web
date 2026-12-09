@@ -51,6 +51,9 @@ namespace DenidimWeb.Web
         // What is done with what a visitor sends. The small print under each form leads to it.
         public const string Privacy = "/privacy";
 
+        // Every cookie the site can set. The cookie notice and the footer lead to it.
+        public const string Cookies = "/cookies";
+
         public static string Service(string slug)
         {
             return Services + "/" + slug;

@@ -1,6 +1,6 @@
 /* Numbered clauses: a number, a heading and its text in a three-column Blueprint row, matching
    the other schedule pages. The pages of plain words share them (Views/Terms/Index.cshtml,
-   Views/Privacy/Index.cshtml). */
+   Views/Privacy/Index.cshtml, Views/Cookies/Index.cshtml). */
 
 .clauses {
     counter-reset: clause;
@@ -62,6 +62,38 @@
     margin-top: 12px;
 }
 
+/* A table in a clause: a name in the drawing's type, and what goes with it. */
+.clause-body table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.clause-body th {
+    padding: 0 16px 12px 0;
+    text-align: left;
+    color: var(--colour-text-muted);
+    font: 500 0.6875rem/1.4 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.clause-body td {
+    padding: 16px 16px 16px 0;
+    vertical-align: baseline;
+    border-top: 1px solid var(--colour-line);
+}
+
+.clause-body th:last-child,
+.clause-body td:last-child {
+    padding-right: 0;
+}
+
+.clause-body code {
+    color: var(--colour-ink);
+    font: 500 0.75rem/1.5 var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
 .clause-body a {
     color: var(--colour-drawing);
     border-bottom: 1px solid var(--colour-line);
@@ -73,10 +105,53 @@
     border-color: var(--colour-drawing);
 }
 
+/* Three columns do not fit beside the heading: a clause whose text is a table takes the whole
+   row under it, and a long name stays on one line. */
+@media (min-width: 901px) {
+    .clause-body:has(> table) {
+        grid-column: 2 / -1;
+        max-width: none;
+    }
+
+    .clause-body td code {
+        white-space: nowrap;
+    }
+}
+
 @media (max-width: 900px) {
     .clauses > li {
         grid-template-columns: 1fr;
         gap: 10px;
         padding: 24px 0;
+    }
+
+    /* Three columns do not fit a phone, so each row of a table becomes a small block: the
+       name, its text, then the cell that carries its own label. */
+    .clause-body thead {
+        display: none;
+    }
+
+    .clause-body tr,
+    .clause-body td {
+        display: block;
+    }
+
+    .clause-body tr {
+        padding: 16px 0;
+        border-top: 1px solid var(--colour-line);
+    }
+
+    .clause-body td {
+        padding: 0;
+        border-top: 0;
+    }
+
+    .clause-body td + td {
+        margin-top: 8px;
+    }
+
+    .clause-body td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--colour-text-muted);
     }
 }

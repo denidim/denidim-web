@@ -2,7 +2,6 @@ namespace DenidimWeb.Web.Tests
 {
     using System.Collections.Generic;
     using System.Linq;
-    using System.Net;
     using System.Net.Http;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
@@ -14,17 +13,6 @@ namespace DenidimWeb.Web.Tests
     // The frame every page wears: the bar at the top and the foot at the bottom.
     public class FrameWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
-        // Pages the frame links to that are not built yet. The site is being built page by page,
-        // and its menu and footer already name them all.
-        //
-        // A page comes off this list in the commit that builds it: the test below fails while a
-        // built page is still listed. The list has to be empty before the site goes live, and
-        // then no link in the frame can lead a visitor to "not found".
-        private static readonly string[] NotBuiltYet =
-        {
-            "/cookies",
-        };
-
         private readonly SqliteWebApplicationFactory server;
 
         public FrameWebTests(SqliteWebApplicationFactory server)
@@ -67,8 +55,10 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("aria-expanded=\"false\"", bar);
         }
 
+        // No link in the menu or the footer leads a visitor to "not found", or to any other
+        // error.
         [Fact]
-        public async Task ALinkInTheFrameLeadsToAPageOrToOneKnownAsNotBuiltYet()
+        public async Task EveryLinkInTheFrameLeadsToAPage()
         {
             HttpClient client = this.server.CreateClient();
 
@@ -77,24 +67,14 @@ namespace DenidimWeb.Web.Tests
                 .Matches(PageParts.Of(html, "header") + PageParts.Of(html, "footer"), "href=\"(/[^\"]*)\"")
                 .Select(match => match.Groups[1].Value)
                 .Distinct()
-                .OrderBy(address => address, System.StringComparer.Ordinal)
                 .ToList();
 
-            var missing = new List<string>();
+            Assert.NotEmpty(linked);
             foreach (var address in linked)
             {
                 HttpResponseMessage response = await client.GetAsync(address);
-                if (response.StatusCode == HttpStatusCode.NotFound)
-                {
-                    missing.Add(address);
-                }
-                else
-                {
-                    Assert.True(response.IsSuccessStatusCode, address + " answers " + (int)response.StatusCode + ".");
-                }
+                Assert.True(response.IsSuccessStatusCode, address + " answers " + (int)response.StatusCode + ".");
             }
-
-            Assert.Equal(NotBuiltYet, missing);
         }
     }
 }
