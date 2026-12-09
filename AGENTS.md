@@ -94,11 +94,11 @@ type(scope): short imperative title
    and no inline handler in a view. A value from the server reaches a script through a `data-`
    attribute. An exception carries a comment that says why.
 7. **An address is written once.** Where a stored page's slug sits in its address is in
-   `SiteAddresses` (`Service`, `Example`, `Sector`, and `Work` for the list of examples). A
-   view links to the page through it and does not spell the address out. The address of a
-   page that is one of its kind is there too (`Pricing`, `Services`, `Concept`, `Contact`,
-   `Privacy`), and a view links to it the same way. A link to a site outside ours, such as the
-   site an example opens, comes from its row.
+   `SiteAddresses` (`Service`, `Example`, `Sector`, `Place`, and `Work` for the list of
+   examples). A view links to the page through it and does not spell the address out. The
+   address of a page that is one of its kind is there too (`Pricing`, `Services`, `About`,
+   `Terms`, `Faq`, `Reviews`, `Concept`, `Contact`, `Privacy`), and a view links to it the same
+   way. A link to a site outside ours, such as the site an example opens, comes from its row.
 8. **A price is written once.** A page shows a price through `PriceText`, and a price that a
    sentence names comes from the model (`ServicePricesViewModel`), worked out from the
    services' prices. No price is typed into a view. A text kept in the database names one of
@@ -132,20 +132,24 @@ type(scope): short imperative title
     others: the three jobs and the steps of the sale of the custom system, the levels of the
     monthly support. A second view for one service is not the way.
 13. **A page that is one of its kind keeps its words in its view.** The home page, the list
-    of services and the list of prices have no row in the database. Their title and
-    description are put together in the page's own service, and every price in them comes
-    from the model. A block two of them show is a view of its own (`_ServiceList`, `_Terms`,
-    `_SupportLevels`), never copied.
+    of services, the list of prices, About and Terms have no row in the database. Their title
+    and description are put together in the page's own service, and every price in them comes
+    from the model (`ServicePricesViewModel`). A block shared by two views is a partial view
+    of its own (`_ServiceList`, `_Terms`, `_SupportLevels`, `_FaqList`, `_ReviewCard`), never
+    copied.
 14. **One view is the page of every kind of business, and one the page of every example.** A
     block with no text is left off: the live example has no "Try this" and no "When it is
     yours". The card of an example is one view too (`_ExampleCard`), wherever it stands:
     `/work`, the home page, the page of a kind and the page of a service. What a site like
     an example costs is worked out in one place (`PortfolioService.PriceOf`).
-15. **A kind of business has a page only while it has an example to show.** A kind that is
-    hidden, has no lede or has no visible example answers "not found" and is in no list: not
-    the footer's, not the line on `/work`, not the line on a service's page. The rule is in
-    one place (`SectorPageRule`), with a test. It is the line between a real page and a
-    doorway page.
+15. **A kind of business has a page only while it has an example to show, and a place only
+    while it has local proof.** A kind that is hidden, has no lede or has no visible example
+    answers "not found" and is in no list: not the footer's, not the line on `/work`, not the
+    line on a service's page (`SectorPageRule`). A place that is hidden, has no lede or has no
+    visible project, visible review or local points answers "not found" and stays off the
+    footer (`PlacePageRule`). `/reviews` answers "not found" and stays off the footer while
+    there are no visible reviews. Each rule is in one place, with a test: the line between a
+    real page and a doorway or empty page.
 16. **Links run both ways.** A kind links to its examples and its services, an example to its
     kinds and its service, a service to its examples and its kinds. One test walks them all
     (`LinksBothWaysWebTests`).
@@ -280,11 +284,11 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   business and an example with their pairs. A seeder whose rows are paired with another
   table's runs after that table's seeder: the kinds and the examples after the services and
   the add-ons.
-- **A seeder knows a row by a key no admin can change:** a page by its slug, an add-on and a
-  level of support by its code (`AddOnCodes`, `SupportLevelCodes`). A name is not a key: a
-  renamed row would come back under its first name. A row marked as deleted counts as there,
-  so a row a seeder adds is never removed for good (`HardDelete` is not for it): gone from the
-  table, it would come back on the next start.
+- **A seeder knows a row by a key no admin can change:** a page by its slug, an add-on, a
+  level of support or a question by its code (`AddOnCodes`, `SupportLevelCodes`, `FaqCodes`).
+  A name is not a key: a renamed row would come back under its first name. A row marked as
+  deleted counts as there, so a row a seeder adds is never removed for good (`HardDelete` is
+  not for it): gone from the table, it would come back on the next start.
 - **A row that is there is changed from code by a migration**, which finds it by its key and
   updates it, with the new value written out in the migration and not read from the seeder.
   The seeder's list carries the same value, for a new database, where the migration finds no
