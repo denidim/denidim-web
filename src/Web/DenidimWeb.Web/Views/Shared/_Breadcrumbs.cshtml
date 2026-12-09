@@ -1,7 +1,13 @@
 @model IReadOnlyList<BreadcrumbViewModel>
 @* The breadcrumbs: the trail of links above a page, from the home page down to the page itself
    (css/components/breadcrumbs.css). The last step is the page the visitor is on, so it is
-   named and is not a link. The trail of each kind of page is in SiteBreadcrumbs. *@
+   named and is not a link. The trail of each kind of page is in SiteBreadcrumbs.
+
+   Beside it, the same trail for a search engine (BreadcrumbRecord), so every page with a trail
+   carries the record once. An exception to "no script block in a view": it is data for search
+   engines, not a script, and no browser runs it. Json.Serialize writes the record and escapes
+   anything in it that could close the block. The "!" keeps ASP.NET's own script tag helper
+   off it, as on the home page. *@
 <nav class="crumbs mono" aria-label="Breadcrumb">
     <ol>
         @foreach (BreadcrumbViewModel crumb in this.Model)
@@ -17,3 +23,4 @@
         }
     </ol>
 </nav>
+<!script type="application/ld+json">@Json.Serialize(BreadcrumbRecord.Build(this.Model))</!script>

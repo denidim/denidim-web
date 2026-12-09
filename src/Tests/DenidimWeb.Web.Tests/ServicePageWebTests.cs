@@ -4,6 +4,7 @@ namespace DenidimWeb.Web.Tests
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Text.Json;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
@@ -98,6 +99,26 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<a href=\"/\">Home</a>", trail);
             Assert.Contains("<a href=\"/services\">Services</a>", trail);
             Assert.Contains("<li aria-current=\"page\">Website with booking and quotes</li>", trail);
+        }
+
+        // The trail a search engine reads is the one the visitor sees, and it is there once.
+        [Fact]
+        public async Task ThePageCarriesOneBreadcrumbRecordOfItsTrail()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var html = await client.GetStringAsync(Address);
+            JsonElement record = Assert.Single(
+                Regex.Matches(html, "<script type=\"application/ld\\+json\">(.*?)</script>", RegexOptions.Singleline)
+                    .Select(match => JsonSerializer.Deserialize<JsonElement>(match.Groups[1].Value)),
+                x => x.GetProperty("@type").GetString() == "BreadcrumbList");
+            var shown = Regex.Matches(PageParts.Of(PageParts.Of(html, "main"), "nav"), "<li[^>]*>(?:<a [^>]*>)?([^<]+)")
+                .Select(match => match.Groups[1].Value);
+
+            Assert.Equal(
+                new[] { "Home", "Services", "Website with booking and quotes" },
+                record.GetProperty("itemListElement").EnumerateArray().Select(x => x.GetProperty("name").GetString()));
+            Assert.Equal(new[] { "Home", "Services", "Website with booking and quotes" }, shown);
         }
 
         [Fact]
