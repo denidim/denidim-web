@@ -1,38 +1,36 @@
 namespace DenidimWeb.Web.Controllers
 {
-    using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
+    using System.Threading.Tasks;
 
+    using DenidimWeb.Services.Data.Seo;
     using DenidimWeb.Web.Services;
+    using DenidimWeb.Web.ViewModels.Seo;
 
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http.Extensions;
     using Microsoft.AspNetCore.Mvc;
 
     [AllowAnonymous]
     public class SeoController : BaseController
     {
-        // The list of pages a search engine is asked to read. A new public page is added here;
-        // a page that should not be found (an error page, the admin panel) is left out.
-        [Route("sitemap.xml")]
-        public IActionResult Sitemap()
-        {
-            var protocol = this.Request.Scheme;
+        private readonly ISitemapService sitemap;
 
-            var urls = new List<string>
-            {
-                this.Url.Action("Index", "Home", null, protocol),
-                this.Url.Action("Index", "Services", null, protocol),
-                this.Url.Action("Index", "Pricing", null, protocol),
-                this.Url.Action("Index", "Work", null, protocol),
-                this.Url.Action("Index", "About", null, protocol),
-                this.Url.Action("Index", "HowItWorks", null, protocol),
-                this.Url.Action("Index", "Faq", null, protocol),
-                this.Url.Action("Index", "Terms", null, protocol),
-                this.Url.Action("Index", "Privacy", null, protocol),
-                this.Url.Action("Index", "Cookies", null, protocol),
-                this.Url.Action("Concept", "Enquiries", null, protocol),
-                this.Url.Action("Contact", "Enquiries", null, protocol),
-            };
+        public SeoController(ISitemapService sitemap)
+        {
+            this.sitemap = sitemap;
+        }
+
+        // The list of pages a search engine is asked to read: the pages the site shows today
+        // (SitemapAddresses), each made whole with the request's own scheme and host.
+        [Route("sitemap.xml")]
+        public async Task<IActionResult> Sitemap()
+        {
+            SitemapViewModel pages = await this.sitemap.GetAsync();
+
+            var urls = SitemapAddresses.Of(pages)
+                .Select(path => UriHelper.BuildAbsolute(this.Request.Scheme, this.Request.Host, this.Request.PathBase, path));
 
             var content = SitemapXmlBuilder.Build(urls);
 

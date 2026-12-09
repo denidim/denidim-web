@@ -5,9 +5,8 @@ namespace DenidimWeb.Web.Services
     using System.Xml.Linq;
 
     /// <summary>
-    /// Pure XML formatting, deliberately kept out of SeoController - gathering the actual URLs
-    /// stays there since it depends on IUrlHelper, which has no business being in the service
-    /// layer.
+    /// Pure XML formatting. Which pages are listed is decided in SitemapAddresses, and
+    /// SeoController makes each address whole with the request's own scheme and host.
     /// </summary>
     public static class SitemapXmlBuilder
     {
