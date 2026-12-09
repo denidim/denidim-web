@@ -34,6 +34,12 @@ namespace DenidimWeb.Web.ViewModels.Services
         // A month of support, at the level it starts from.
         public string Support { get; set; }
 
+        // A month of local SEO.
+        public string LocalSeo { get; set; }
+
+        // A month of social media management.
+        public string SocialMedia { get; set; }
+
         // The written description a custom system is sold by. Null when the service's row
         // holds no such price: the sentence that names it is then left off the page.
         public string Description { get; set; }

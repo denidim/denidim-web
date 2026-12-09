@@ -2,6 +2,8 @@ namespace DenidimWeb.Services.Data.Tests
 {
     using System.Collections.Generic;
 
+    using DenidimWeb.Web.ViewModels.Services;
+
     using Xunit;
 
     public sealed class PriceMarksTests
@@ -53,6 +55,41 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(new[] { "{price}", "{suport}" }, PriceMarks.In("{price} and {suport}, then {price} again."));
             Assert.Empty(PriceMarks.In("A " + Pound + "50 deposit."));
             Assert.Empty(PriceMarks.In(null));
+        }
+
+        [Fact]
+        public void SiteWideMarksAreBuiltFromServicePricesAndLeaveOutNullOptionalPrices()
+        {
+            var prices = new ServicePricesViewModel
+            {
+                Website = Pound + "750",
+                WebsiteInThree = Pound + "250",
+                WebsiteWithBooking = Pound + "2,500",
+                OnlineShop = Pound + "3,000",
+                CustomSystem = Pound + "5,000",
+                BusinessOnline = Pound + "350",
+                MoveUpToBooking = Pound + "1,750",
+                Support = Pound + "35",
+                LocalSeo = Pound + "240",
+                SocialMedia = Pound + "180",
+                Description = Pound + "500",
+                Hour = null,
+            };
+
+            Dictionary<string, string> marks = PriceMarks.From(prices);
+
+            Assert.Equal(Pound + "750", marks[PriceMarks.Website]);
+            Assert.Equal(Pound + "250", marks[PriceMarks.WebsiteInThree]);
+            Assert.Equal(Pound + "2,500", marks[PriceMarks.Booking]);
+            Assert.Equal(Pound + "3,000", marks[PriceMarks.Shop]);
+            Assert.Equal(Pound + "5,000", marks[PriceMarks.System]);
+            Assert.Equal(Pound + "350", marks[PriceMarks.BusinessOnline]);
+            Assert.Equal(Pound + "1,750", marks[PriceMarks.MoveUpBooking]);
+            Assert.Equal(Pound + "35", marks[PriceMarks.Support]);
+            Assert.Equal(Pound + "240", marks[PriceMarks.Seo]);
+            Assert.Equal(Pound + "180", marks[PriceMarks.Social]);
+            Assert.Equal(Pound + "500", marks[PriceMarks.Description]);
+            Assert.False(marks.ContainsKey(PriceMarks.Hour));
         }
     }
 }

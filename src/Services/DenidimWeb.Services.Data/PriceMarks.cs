@@ -5,6 +5,8 @@ namespace DenidimWeb.Services.Data
     using System.Linq;
     using System.Text.RegularExpressions;
 
+    using DenidimWeb.Web.ViewModels.Services;
+
     // A text kept in the database does not name one of our prices as a number. Where the price
     // belongs it carries a mark, such as {price}, and the page writes the price there. The
     // number is then in one place, the row it is the price of, and a price changed in the admin
@@ -29,8 +31,53 @@ namespace DenidimWeb.Services.Data
         // An hour of work outside a service that is charged by the month: "£60".
         public const string Hour = "{hour}";
 
+        // Site-wide service prices for pages that name several services (FAQ, Terms, About).
+        public const string Website = "{website}";
+
+        public const string WebsiteInThree = "{website-in-three}";
+
+        public const string Booking = "{booking}";
+
+        public const string Shop = "{shop}";
+
+        public const string System = "{system}";
+
+        public const string BusinessOnline = "{business-online}";
+
+        public const string MoveUpBooking = "{move-up-booking}";
+
+        public const string Seo = "{seo}";
+
+        public const string Social = "{social}";
+
         // What a mark looks like, whether or not it is one of those above.
         private static readonly Regex Shape = new Regex("\\{[a-z-]+\\}", RegexOptions.Compiled);
+
+        // Builds the site-wide marks from the services' prices. Null values are left out so
+        // missing optional prices leave their mark untouched rather than blanking it.
+        public static Dictionary<string, string> From(ServicePricesViewModel prices)
+        {
+            var marks = new Dictionary<string, string>();
+            if (prices == null)
+            {
+                return marks;
+            }
+
+            AddIfSet(marks, Website, prices.Website);
+            AddIfSet(marks, WebsiteInThree, prices.WebsiteInThree);
+            AddIfSet(marks, Booking, prices.WebsiteWithBooking);
+            AddIfSet(marks, Shop, prices.OnlineShop);
+            AddIfSet(marks, System, prices.CustomSystem);
+            AddIfSet(marks, BusinessOnline, prices.BusinessOnline);
+            AddIfSet(marks, MoveUpBooking, prices.MoveUpToBooking);
+            AddIfSet(marks, Support, prices.Support);
+            AddIfSet(marks, Seo, prices.LocalSeo);
+            AddIfSet(marks, Social, prices.SocialMedia);
+            AddIfSet(marks, Description, prices.Description);
+            AddIfSet(marks, Hour, prices.Hour);
+
+            return marks;
+        }
 
         // Writes each price over its mark. A mark there is no price for is left as it is: a
         // page that shows "{support}" is plainly wrong and is put right in a minute, where a
@@ -60,6 +107,14 @@ namespace DenidimWeb.Services.Data
             }
 
             return Shape.Matches(text).Select(x => x.Value).Distinct().ToList();
+        }
+
+        private static void AddIfSet(Dictionary<string, string> marks, string key, string value)
+        {
+            if (value != null)
+            {
+                marks[key] = value;
+            }
         }
     }
 }

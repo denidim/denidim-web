@@ -24,6 +24,8 @@ namespace DenidimWeb.Services.Data.Services
             ServiceSlugs.CustomSystem,
             ServiceSlugs.BusinessOnline,
             ServiceSlugs.Support,
+            ServiceSlugs.LocalSeo,
+            ServiceSlugs.SocialMedia,
         };
 
         private readonly IDeletableEntityRepository<Service> services;
@@ -126,6 +128,8 @@ namespace DenidimWeb.Services.Data.Services
                 MoveUpToBooking = PriceText.Pounds(websiteWithBooking - website),
                 MoveUpToShop = PriceText.Pounds(onlineShop - website),
                 Support = PriceText.Pounds(support.Price),
+                LocalSeo = PriceText.Pounds(PricesOf(rows, ServiceSlugs.LocalSeo).Price),
+                SocialMedia = PriceText.Pounds(PricesOf(rows, ServiceSlugs.SocialMedia).Price),
 
                 // These two may be missing from a row. A page then leaves the sentence off.
                 Description = PoundsOrNothing(customSystem.Description),

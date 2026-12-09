@@ -131,6 +131,8 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(Pound + "1,750", prices.MoveUpToBooking);
             Assert.Equal(Pound + "2,250", prices.MoveUpToShop);
             Assert.Equal(Pound + "35", prices.Support);
+            Assert.Equal(Pound + "240", prices.LocalSeo);
+            Assert.Equal(Pound + "180", prices.SocialMedia);
         }
 
         // The reason the prices are worked out and not typed: one changed in the admin panel
@@ -250,7 +252,9 @@ namespace DenidimWeb.Services.Data.Tests
                 Service("Shop", order: 3, price: 3000, slug: ServiceSlugs.OnlineShop),
                 Service("System", order: 4, price: 5000, slug: ServiceSlugs.CustomSystem),
                 Service("Business online", order: 5, price: 350, slug: ServiceSlugs.BusinessOnline),
-                Service("Support", order: 6, price: 35, slug: ServiceSlugs.Support),
+                Service("Support", order: 6, group: ServiceGroup.Monthly, price: 35, slug: ServiceSlugs.Support),
+                Service("Local SEO", order: 7, group: ServiceGroup.Monthly, price: 240, slug: ServiceSlugs.LocalSeo),
+                Service("Social media", order: 8, group: ServiceGroup.Monthly, price: 180, slug: ServiceSlugs.SocialMedia),
             }.ToDictionary(x => x.Slug);
 
             change?.Invoke(named);
