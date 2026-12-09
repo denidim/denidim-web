@@ -97,8 +97,8 @@ type(scope): short imperative title
    `SiteAddresses` (`Service`, `Example`, `Sector`, `Place`, and `Work` for the list of
    examples). A view links to the page through it and does not spell the address out. The
    address of a page that is one of its kind is there too (`Pricing`, `Services`, `About`,
-   `Terms`, `Faq`, `Reviews`, `Concept`, `Contact`, `Privacy`), and a view links to it the same
-   way. A link to a site outside ours, such as the site an example opens, comes from its row.
+   `Terms`, `Faq`, `Reviews`, `Concept`, `Contact`, `HowItWorks`, `Privacy`, `Cookies`), and a
+   view links to it the same way. A link to a site outside ours, such as the site an example opens, comes from its row.
 8. **A price is written once.** A page shows a price through `PriceText`, and a price that a
    sentence names comes from the model (`ServicePricesViewModel`), worked out from the
    services' prices. No price is typed into a view. A text kept in the database names one of
@@ -134,7 +134,8 @@ type(scope): short imperative title
     others: the three jobs and the steps of the sale of the custom system, the levels of the
     monthly support. A second view for one service is not the way.
 13. **A page that is one of its kind keeps its words in its view.** The home page, the list
-    of services, the list of prices, About and Terms have no row in the database. Their title
+    of services, the list of prices, About, Terms, How it goes, Privacy and Cookies have no row
+    in the database. Their title
     and description are put together in the page's own service, and every price in them comes
     from the model (`ServicePricesViewModel`). A block shared by two views is a partial view
     of its own (`_ServiceList`, `_Terms`, `_SupportLevels`, `_FaqList`, `_ReviewCard`), never
@@ -158,6 +159,23 @@ type(scope): short imperative title
 17. **A title ends as its page asks** (`PageTitle`, through `SetPageMeta`). The title of a
     service's page and of a kind's page is its search, with nothing after it. The title of an
     example's page and of `/work` ends with the business's name.
+18. **The records for search engines are made in one place each.** The business's
+    `Organization` and the site's `WebSite` are put together in `BusinessRecord` from
+    `GlobalConstants` alone, and only the home page writes them. A page's `BreadcrumbList` is
+    made from the trail it shows (`BreadcrumbRecord`), in `_Breadcrumbs`, so a page with a trail
+    carries it once and a page without one carries none. A new contact detail or profile goes
+    into `GlobalConstants` and reaches the footer and the record together. A record is the one
+    exception to rule 6: written as `<!script type="application/ld+json">` with
+    `Json.Serialize`, with the comment that says why.
+19. **The sitemap reads the same lists as the pages.** `SitemapService` asks the lists the
+    footer and `/work` show, so the rule that hides a page keeps it out of the sitemap too. A
+    new page that is one of its kind joins `SitemapAddresses` in the same commit, and a test
+    asks every address in the sitemap for an answer.
+20. **Every cookie is named on `/cookies`.** A new cookie gets its name in `SiteCookies` and its
+    row on the page in the same commit: a test collects every cookie the site sets and fails on
+    one the page does not name. What `/privacy` says is a promise too: a change that alters a
+    fact on it (a new form, a new company that handles the data, counting visits) changes the
+    page in the same commit.
 
 ---
 
