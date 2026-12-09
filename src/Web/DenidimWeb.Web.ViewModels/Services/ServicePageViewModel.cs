@@ -2,6 +2,7 @@ namespace DenidimWeb.Web.ViewModels.Services
 {
     using System.Collections.Generic;
 
+    using DenidimWeb.Web.ViewModels.Faq;
     using DenidimWeb.Web.ViewModels.Portfolio;
 
     // Everything the page of one service shows. The texts come from the service's row, with
@@ -71,6 +72,9 @@ namespace DenidimWeb.Web.ViewModels.Services
         public IReadOnlyList<ExampleCardViewModel> Cards { get; set; }
 
         public IReadOnlyList<PageLinkViewModel> Sectors { get; set; }
+
+        // Questions customers ask about this service.
+        public IReadOnlyList<FaqItemViewModel> Faqs { get; set; }
 
         // The call the page ends with.
         public CallViewModel Call { get; set; }

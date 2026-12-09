@@ -7,6 +7,7 @@ namespace DenidimWeb.Services.Data.Services
 
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Faq;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Pricing;
     using DenidimWeb.Services.Data.Sectors;
@@ -25,6 +26,7 @@ namespace DenidimWeb.Services.Data.Services
         private readonly IPriceListService priceList;
         private readonly IPortfolioService portfolio;
         private readonly ISectorsService sectors;
+        private readonly IFaqsService faqs;
         private readonly IDeletableEntityRepository<Service> rows;
 
         public ServicePageService(
@@ -32,12 +34,14 @@ namespace DenidimWeb.Services.Data.Services
             IPriceListService priceList,
             IPortfolioService portfolio,
             ISectorsService sectors,
+            IFaqsService faqs,
             IDeletableEntityRepository<Service> rows)
         {
             this.services = services;
             this.priceList = priceList;
             this.portfolio = portfolio;
             this.sectors = sectors;
+            this.faqs = faqs;
             this.rows = rows;
         }
 
@@ -98,6 +102,7 @@ namespace DenidimWeb.Services.Data.Services
                 // has a page: the other end of each link leads back here.
                 Cards = await this.portfolio.GetCardsForServiceAsync(service.Slug),
                 Sectors = await this.sectors.GetLinksForServiceAsync(service.Slug),
+                Faqs = await this.faqs.GetForServiceAsync(service.Slug),
                 Call = new CallViewModel { Label = service.Name + " " + PriceWithPeriod(row) },
             };
         }

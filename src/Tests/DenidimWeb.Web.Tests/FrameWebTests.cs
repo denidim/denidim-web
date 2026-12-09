@@ -23,7 +23,6 @@ namespace DenidimWeb.Web.Tests
         private static readonly string[] NotBuiltYet =
         {
             "/cookies",
-            "/faq",
             "/how-it-works",
             "/privacy",
             "/reviews",

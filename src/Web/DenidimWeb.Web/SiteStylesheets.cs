@@ -40,6 +40,7 @@ namespace DenidimWeb.Web
             "/css/components/drawing.css",
             "/css/components/example-card.css",
             "/css/components/sector-links.css",
+            "/css/components/faq.css",
             "/css/components/motion.css",
 
             "/css/pages/home.css",

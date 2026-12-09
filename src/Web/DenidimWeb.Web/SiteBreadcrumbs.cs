@@ -42,6 +42,16 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the questions page.
+        public static IReadOnlyList<BreadcrumbViewModel> ForFaq()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Questions" },
+            };
+        }
+
         // Home, then the contact page.
         public static IReadOnlyList<BreadcrumbViewModel> ForContact()
         {

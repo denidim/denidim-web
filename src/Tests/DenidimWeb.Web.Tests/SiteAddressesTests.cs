@@ -23,6 +23,7 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal("/privacy", SiteAddresses.Privacy);
             Assert.Equal("/about", SiteAddresses.About);
             Assert.Equal("/terms", SiteAddresses.Terms);
+            Assert.Equal("/faq", SiteAddresses.Faq);
         }
     }
 }

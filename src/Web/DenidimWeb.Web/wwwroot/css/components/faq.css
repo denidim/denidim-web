@@ -1,0 +1,109 @@
+/* The questions and answers (_FaqList.cshtml, Views/Faq/Index.cshtml): native <details>
+   rows styled as the Blueprint schedule lines so everything works without JavaScript. */
+
+.faq .lede a {
+    color: var(--colour-drawing);
+    border-bottom: 1px solid var(--colour-line);
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.faq .lede a:hover {
+    color: var(--colour-ink);
+    border-color: var(--colour-drawing);
+}
+
+.faq-service-link {
+    color: var(--colour-drawing);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--colour-line);
+    padding-bottom: 3px;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.faq-service-link:hover {
+    color: var(--colour-ink);
+    border-color: var(--colour-drawing);
+}
+
+.faq-list {
+    border-top: 1px solid var(--colour-line);
+}
+
+.faq-item {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    padding: 26px 0;
+    cursor: pointer;
+    list-style: none;
+    color: var(--colour-ink);
+    font: 600 1.375rem/1.25 var(--font-body);
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    transition: color 0.15s;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary:hover {
+    color: var(--colour-drawing);
+}
+
+.faq-mark {
+    flex: none;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    color: var(--colour-accent);
+}
+
+.faq-mark::before,
+.faq-mark::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+}
+
+.faq-mark::before {
+    top: 7px;
+    left: 0;
+    width: 16px;
+    height: 1.5px;
+}
+
+.faq-mark::after {
+    top: 0;
+    left: 7px;
+    width: 1.5px;
+    height: 16px;
+    transition: opacity 0.15s;
+}
+
+.faq-item[open] .faq-mark::after {
+    opacity: 0;
+}
+
+.faq-item p {
+    max-width: 44em;
+    padding-bottom: 26px;
+    color: var(--colour-text);
+}
+
+@media (max-width: 900px) {
+    .faq-item summary {
+        gap: 16px;
+        padding: 20px 0;
+        font-size: 1.1875rem;
+    }
+
+    .faq-item p {
+        padding-bottom: 20px;
+    }
+}

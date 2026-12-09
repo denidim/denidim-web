@@ -1,0 +1,12 @@
+@model IReadOnlyList<FaqItemViewModel>
+@* One list of questions and answers (css/components/faq.css), shared between /faq and each
+   service's own page. Native <details>/<summary> works without JavaScript. *@
+<div class="faq-list">
+    @foreach (FaqItemViewModel item in this.Model)
+    {
+        <details class="faq-item">
+            <summary><span>@item.Question</span><span class="faq-mark" aria-hidden="true"></span></summary>
+            <p>@item.Answer</p>
+        </details>
+    }
+</div>

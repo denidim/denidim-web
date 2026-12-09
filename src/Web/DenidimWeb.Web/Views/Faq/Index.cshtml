@@ -1,0 +1,32 @@
+@model FaqPageViewModel
+@* Questions people ask before they start, grouped into general questions and one group per
+   service (css/components/faq.css). *@
+<article class="faq">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForFaq()" />
+        <p class="tag mono">Questions</p>
+        <h1>Questions people ask before they start.</h1>
+        <p class="lede">Straight answers on prices, ownership, timelines and how it all works. If your question is not here, <a href="@SiteAddresses.Contact">get in touch</a> and we reply within one working day.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="@SiteAddresses.Contact">Ask a question</a>
+        </div>
+    </header>
+
+    @foreach (FaqGroupViewModel group in this.Model.Groups)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>@group.Heading</h2>
+                @if (group.ServiceSlug != null)
+                {
+                    <a class="mono faq-service-link" href="@SiteAddresses.Service(group.ServiceSlug)">See service <span aria-hidden="true">→</span></a>
+                }
+            </header>
+
+            <partial name="_FaqList" model="group.Items" />
+        </section>
+    }
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

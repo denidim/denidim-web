@@ -255,5 +255,17 @@
         </section>
     }
 
+    @if (this.Model.Faqs.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>Common questions.</h2>
+                <a class="mono faq-service-link" href="@SiteAddresses.Faq">All questions <span aria-hidden="true">→</span></a>
+            </header>
+
+            <partial name="_FaqList" model="this.Model.Faqs" />
+        </section>
+    }
+
     <partial name="_Call" model="this.Model.Call" />
 </article>

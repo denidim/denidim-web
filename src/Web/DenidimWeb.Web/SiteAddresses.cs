@@ -29,6 +29,9 @@ namespace DenidimWeb.Web
         // Plain-English terms agreed in writing before work starts.
         public const string Terms = "/terms";
 
+        // Questions people ask before they start.
+        public const string Faq = "/faq";
+
         // The form that asks for a free homepage concept. Every page's button leads to it, and
         // the call at the end of every page.
         public const string Concept = "/free-homepage-design";

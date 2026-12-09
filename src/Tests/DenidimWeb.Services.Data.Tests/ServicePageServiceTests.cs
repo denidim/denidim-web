@@ -9,6 +9,7 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Faq;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Pricing;
     using DenidimWeb.Services.Data.Sectors;
@@ -380,6 +381,18 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.NotNull(await this.GetAsync(ServiceSlugs.WebsiteWithBooking));
         }
 
+        [Fact]
+        public async Task ThePageCarriesTheQuestionsAboutItsServiceWithPricesFilled()
+        {
+            await this.SeedAsync();
+
+            ServicePageViewModel customSystem = await this.GetAsync(ServiceSlugs.CustomSystem);
+
+            Assert.Single(customSystem.Faqs);
+            Assert.Contains(Pound + "500", customSystem.Faqs[0].Answer);
+            Assert.Empty(PriceMarks.In(customSystem.Faqs[0].Answer));
+        }
+
         // Every text of a page that a price may be written into.
         private static IEnumerable<string> TextsOf(ServicePageViewModel page)
         {
@@ -390,7 +403,8 @@ namespace DenidimWeb.Services.Data.Tests
                 .Concat(page.Process.SelectMany(x => new[] { x.Title, x.Text }))
                 .Concat(page.SupportLevels.SelectMany(x => new[] { x.Name, x.Includes }))
                 .Concat(page.Included.SelectMany(x => new[] { x.Title, x.Text }))
-                .Concat(page.Included.SelectMany(x => x.Choices).SelectMany(x => new[] { x.Title, x.Text }));
+                .Concat(page.Included.SelectMany(x => x.Choices).SelectMany(x => new[] { x.Title, x.Text }))
+                .Concat(page.Faqs.SelectMany(x => new[] { x.Question, x.Answer }));
         }
 
         private async Task<ServicePageViewModel> GetAsync(string slug)
@@ -399,12 +413,14 @@ namespace DenidimWeb.Services.Data.Tests
 
             var rows = new EfDeletableEntityRepository<Service>(context);
             var sectors = new EfDeletableEntityRepository<Sector>(context);
+            var servicesService = new ServicesService(rows);
             var priceList = new PriceListService(
                 new EfDeletableEntityRepository<SupportLevel>(context),
                 new EfDeletableEntityRepository<AddOn>(context));
             var portfolio = new PortfolioService(new EfDeletableEntityRepository<PortfolioProject>(context), sectors);
+            var faqs = new FaqsService(new EfDeletableEntityRepository<Faq>(context), servicesService);
 
-            return await new ServicePageService(new ServicesService(rows), priceList, portfolio, new SectorsService(sectors), rows).GetAsync(slug);
+            return await new ServicePageService(servicesService, priceList, portfolio, new SectorsService(sectors), faqs, rows).GetAsync(slug);
         }
 
         // One start of the site: each seeder runs and what it added is saved, in the order the
@@ -413,7 +429,7 @@ namespace DenidimWeb.Services.Data.Tests
         {
             using ApplicationDbContext context = this.database.NewContext();
 
-            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder(), new SectorsSeeder(), new PortfolioProjectsSeeder() })
+            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new AddOnsSeeder(), new SupportLevelsSeeder(), new SectorsSeeder(), new PortfolioProjectsSeeder(), new FaqsSeeder() })
             {
                 await seeder.SeedAsync(context);
                 await context.SaveChangesAsync();
