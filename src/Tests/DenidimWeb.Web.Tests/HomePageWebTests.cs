@@ -130,6 +130,21 @@ namespace DenidimWeb.Web.Tests
             Assert.True(main.IndexOf("id=\"work\"", StringComparison.Ordinal) < main.IndexOf("id=\"services\"", StringComparison.Ordinal));
         }
 
+        // The four steps of "How it goes" are the short version: the link under them leads to
+        // the page with every step, so a visitor who wants the rest does not have to find it
+        // in the footer.
+        [Fact]
+        public async Task TheFourStepsLeadToThePageWithEveryStep()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(await client.GetStringAsync("/"), "main");
+
+            var section = Regex.Match(main, "<section class=\"part\" id=\"process\">.*?</section>", RegexOptions.Singleline).Value;
+            Assert.Equal(4, Regex.Matches(section, "<li>").Count);
+            Assert.Matches("<a class=\"more mono\" href=\"/how-it-works\">See every step ", section);
+        }
+
         // With no example to show, the section is left off and the button leads to the prices,
         // so that it never points at a part of the page that is not there.
         [Fact]
