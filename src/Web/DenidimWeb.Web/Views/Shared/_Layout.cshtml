@@ -35,6 +35,11 @@
        and the font is fetched twice. The address is the one fonts.css names, to the letter. *@
     <link rel="preload" href="~/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/css/site.min.css" />
+    @* The site's icon, the mark's square: the drawing for a browser that reads one, the .ico for
+       one that does not, and the picture a phone puts on its home screen. *@
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/apple-touch-icon.png" asp-append-version="true" />
 </head>
 <body class="@this.ViewData["BodyClass"]">
     @* The first thing the Tab key reaches: a way over the header for a visitor who moves with

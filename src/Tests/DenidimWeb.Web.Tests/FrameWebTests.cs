@@ -76,5 +76,27 @@ namespace DenidimWeb.Web.Tests
                 Assert.True(response.IsSuccessStatusCode, address + " answers " + (int)response.StatusCode + ".");
             }
         }
+
+        // Every icon the head names is there. A browser also asks for /favicon.ico on its own,
+        // without reading the head, so that address answers too.
+        [Fact]
+        public async Task EveryIconTheHeadNamesIsThere()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var html = await client.GetStringAsync("/");
+            List<string> icons = Regex
+                .Matches(PageParts.Of(html, "head"), "<link rel=\"(?:icon|apple-touch-icon)\" href=\"([^\"]+)\"")
+                .Select(match => match.Groups[1].Value)
+                .Append("/favicon.ico")
+                .ToList();
+
+            Assert.Equal(4, icons.Count);
+            foreach (var address in icons)
+            {
+                HttpResponseMessage response = await client.GetAsync(address);
+                Assert.True(response.IsSuccessStatusCode, address + " answers " + (int)response.StatusCode + ".");
+            }
+        }
     }
 }
