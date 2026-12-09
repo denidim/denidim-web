@@ -21,6 +21,8 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal("/free-homepage-design", SiteAddresses.Concept);
             Assert.Equal("/contact", SiteAddresses.Contact);
             Assert.Equal("/privacy", SiteAddresses.Privacy);
+            Assert.Equal("/about", SiteAddresses.About);
+            Assert.Equal("/terms", SiteAddresses.Terms);
         }
     }
 }

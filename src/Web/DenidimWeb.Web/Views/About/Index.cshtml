@@ -1,0 +1,84 @@
+@model AboutPageViewModel
+@* Who builds the sites, the working system behind the offer, the four rules every job follows
+   and where we work (css/pages/about.css). *@
+<article class="about">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForAbout()" />
+        <p class="tag mono">About</p>
+        <h1>Built by one developer, from the ground up.</h1>
+        <p class="lede">Denidim Web Services is a one-person web studio based in Surrey. You talk directly to the developer who designs, writes and looks after your site.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="@SiteAddresses.Work">See example sites</a>
+        </div>
+    </header>
+
+    <section class="part">
+        <header class="head">
+            <h2>Why I work this way.</h2>
+        </header>
+
+        <div class="about-copy">
+            <p>Small UK businesses are usually offered two bad choices: cheap monthly rental templates that you never own, or big agency quotes where a salesperson hands your project to someone you never meet.</p>
+            <p>Every site here is written directly in clean code — no bloated page builders, no rented themes, and no lock-in. When the job is paid for, the domain, the code and every word on the site belong to you.</p>
+        </div>
+    </section>
+
+    <section class="part">
+        <header class="head">
+            <h2>Where this started.</h2>
+        </header>
+
+        <div class="about-copy">
+            <p>Before Denidim Web Services existed, I built Plumbing Handyman Surrey from zero for a working plumbing and handyman firm in Surrey: the brand, domain, email, website, instant quote calculator, online booking, card payments, invoices and order book.</p>
+            <p>That system took 51 days of work on the code and is used every day to take real bookings.</p>
+        </div>
+
+        <div class="about-links">
+            <a class="btn ghost" href="@SiteAddresses.Example("plumbing-handyman-surrey")">See Plumbing Handyman Surrey <span aria-hidden="true">→</span></a>
+            <a class="about-link" href="@SiteAddresses.Work">See all example sites</a>
+        </div>
+    </section>
+
+    <section class="part">
+        <header class="head">
+            <h2>How we work.</h2>
+        </header>
+
+        <ol class="about-rules">
+            <li>
+                <h3>Fixed price in writing</h3>
+                <p>You see the exact price before any work starts, from @this.Model.Prices.Website for a small-business website. No surprise bills.</p>
+            </li>
+            <li>
+                <h3>Pay once and own it</h3>
+                <p>Your domain is bought in your name and the finished code is yours. Leave our monthly care at any time and take the site with you.</p>
+            </li>
+            <li>
+                <h3>Fast on a phone</h3>
+                <p>Most local customers find you on a phone. Every site is built light, without heavy builders, and tested for speed before launch.</p>
+            </li>
+            <li>
+                <h3>See it before you pay</h3>
+                <p>Ask for a free homepage concept and see how your site could look within 24 hours, with no obligation.</p>
+            </li>
+        </ol>
+    </section>
+
+    <section class="part">
+        <header class="head">
+            <h2>Based in Surrey, working across the UK.</h2>
+        </header>
+
+        <div class="about-copy">
+            <p>Based in Surrey, working face to face or by phone with trades and independent businesses across Surrey, London and the rest of the UK.</p>
+        </div>
+
+        <div class="about-links">
+            <a class="about-link" href="@SiteAddresses.Services">All services</a>
+            <a class="about-link" href="@SiteAddresses.Pricing">All prices</a>
+        </div>
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

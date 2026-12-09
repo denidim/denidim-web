@@ -1,0 +1,78 @@
+/* The About page (Views/About/Index.cshtml): prose blocks, links under them and the four
+   rules every job follows. */
+
+.about-copy {
+    max-width: 42em;
+    color: var(--colour-text);
+}
+
+.about-copy p + p {
+    margin-top: 18px;
+}
+
+.about-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.about-link {
+    color: var(--colour-drawing);
+    font: 500 0.75rem/1.4 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--colour-line);
+    padding-bottom: 3px;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.about-link:hover {
+    color: var(--colour-ink);
+    border-color: var(--colour-drawing);
+}
+
+.about-rules {
+    counter-reset: rule;
+}
+
+.about-rules li {
+    display: grid;
+    grid-template-columns: 44px 1.1fr 2fr;
+    gap: 32px;
+    align-items: baseline;
+    padding: 28px 0;
+    border-top: 1px solid var(--colour-line);
+    counter-increment: rule;
+}
+
+.about-rules li:last-child {
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.about-rules li::before {
+    content: "0" counter(rule);
+    color: var(--colour-accent);
+    font: 500 0.75rem/1 var(--font-mono);
+    letter-spacing: 0.09em;
+}
+
+.about-rules h3 {
+    font: 600 1.5rem/1.15 var(--font-body);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+.about-rules p {
+    max-width: 36em;
+    color: var(--colour-text);
+}
+
+@media (max-width: 900px) {
+    .about-rules li {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 24px 0;
+    }
+}

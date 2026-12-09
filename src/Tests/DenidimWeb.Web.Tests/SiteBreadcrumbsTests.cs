@@ -19,6 +19,24 @@ namespace DenidimWeb.Web.Tests
         }
 
         [Fact]
+        public void TheTrailOfTheAboutPageIsTheHomePageAndThenThePageItself()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForAbout();
+
+            Assert.Equal(new[] { "Home", "About" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
+        [Fact]
+        public void TheTrailOfTheTermsPageIsTheHomePageAndThenThePageItself()
+        {
+            IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForTerms();
+
+            Assert.Equal(new[] { "Home", "Terms" }, trail.Select(x => x.Name));
+            Assert.Equal(new[] { "/", null }, trail.Select(x => x.Address));
+        }
+
+        [Fact]
         public void TheTrailOfTheContactPageIsTheHomePageAndThenThePageItself()
         {
             IReadOnlyList<BreadcrumbViewModel> trail = SiteBreadcrumbs.ForContact();

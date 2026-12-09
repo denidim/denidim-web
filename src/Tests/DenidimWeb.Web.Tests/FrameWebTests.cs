@@ -22,13 +22,11 @@ namespace DenidimWeb.Web.Tests
         // then no link in the frame can lead a visitor to "not found".
         private static readonly string[] NotBuiltYet =
         {
-            "/about",
             "/cookies",
             "/faq",
             "/how-it-works",
             "/privacy",
             "/reviews",
-            "/terms",
             "/web-design/surrey",
         };
 

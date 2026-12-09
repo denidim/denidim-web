@@ -48,6 +48,8 @@ namespace DenidimWeb.Web
             "/css/pages/sector.css",
             "/css/pages/contact.css",
             "/css/pages/concept.css",
+            "/css/pages/about.css",
+            "/css/pages/terms.css",
         };
     }
 }

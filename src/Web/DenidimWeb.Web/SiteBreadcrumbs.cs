@@ -22,6 +22,26 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the about page.
+        public static IReadOnlyList<BreadcrumbViewModel> ForAbout()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "About" },
+            };
+        }
+
+        // Home, then the terms page.
+        public static IReadOnlyList<BreadcrumbViewModel> ForTerms()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Terms" },
+            };
+        }
+
         // Home, then the contact page.
         public static IReadOnlyList<BreadcrumbViewModel> ForContact()
         {

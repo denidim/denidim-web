@@ -11,6 +11,7 @@ namespace DenidimWeb.Web
     using DenidimWeb.Services.Data.Emails;
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Services.Data.Home;
+    using DenidimWeb.Services.Data.Pages;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Pricing;
     using DenidimWeb.Services.Data.Sectors;
@@ -206,6 +207,8 @@ namespace DenidimWeb.Web
             services.AddTransient<IServicePageService, ServicePageService>();
             services.AddTransient<IAllServicesPageService, AllServicesPageService>();
             services.AddTransient<IPricingPageService, PricingPageService>();
+            services.AddTransient<IAboutPageService, AboutPageService>();
+            services.AddTransient<ITermsPageService, TermsPageService>();
             services.AddTransient<IHomePageService, HomePageService>();
             services.AddTransient<IWorkPageService, WorkPageService>();
             services.AddTransient<IExamplePageService, ExamplePageService>();

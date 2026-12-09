@@ -1,0 +1,106 @@
+@model TermsPageViewModel
+@* Plain-English terms for websites, shops, custom systems and monthly services
+   (css/pages/terms.css). Every price comes from ServicePricesViewModel. *@
+<article class="terms">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForTerms()" />
+        <p class="tag mono">Terms</p>
+        <h1>Plain terms, agreed in writing.</h1>
+        <p class="lede">No small print designed to trap you. Every job has a one-page written offer before work starts, and these are the terms behind it.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="@SiteAddresses.Pricing">See all prices</a>
+        </div>
+    </header>
+
+    <partial name="_Terms" model="this.Model.Prices" />
+
+    <section class="part">
+        <ol class="clauses">
+            <li>
+                <h2>Quotes and starting work</h2>
+                <div class="clause-body">
+                    <p>Every project starts with a fixed written offer naming the pages, what is included, what is not included, the price and the timescale. Work starts once you accept the offer in writing and pay the first instalment.</p>
+                </div>
+            </li>
+            <li>
+                <h2>How you pay</h2>
+                <div class="clause-body">
+                    <ul>
+                        <li>Small-business website (from @this.Model.Prices.Website): half to start and half before launch, or three equal payments of @this.Model.Prices.WebsiteInThree.</li>
+                        <li>Website with booking (from @this.Model.Prices.WebsiteWithBooking) and online shop (from @this.Model.Prices.OnlineShop): paid in stages set out in the written offer.</li>
+                        <li>
+                            Custom system (from @this.Model.Prices.CustomSystem):
+                            @if (this.Model.Prices.Description != null)
+                            {
+                                <text>starts with a paid written specification (@this.Model.Prices.Description), which is taken off the project price if you go ahead.</text>
+                            }
+                            else
+                            {
+                                <text>starts with a paid written specification, which is taken off the project price if you go ahead.</text>
+                            }
+                            The build is paid in three parts: at the start, when a working version is shown, and at launch.
+                        </li>
+                        <li>Business online (@this.Model.Prices.BusinessOnline): paid as set out in the offer; taken off the price if you order a website within 12 months.</li>
+                        <li>Moving up: if you upgrade from a smaller service to a larger one within 12 months, you pay only the difference (for example @this.Model.Prices.MoveUpToBooking from a website to a website with booking).</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <h2>What we need from you and timescales</h2>
+                <div class="clause-body">
+                    <p>Timescales run from the day we receive your business details, questionnaire answers, photos and domain access. If your material arrives late, the launch date moves by the same amount of time.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Design changes and extra work</h2>
+                <div class="clause-body">
+                    <p>
+                        Two rounds of changes to the design are included in the price of every website. Extra pages, new features or further rounds outside the written offer are priced in writing before we start them.
+                        @if (this.Model.Prices.Hour != null)
+                        {
+                            <text>Ad-hoc work outside a monthly plan is @this.Model.Prices.Hour an hour.</text>
+                        }
+                    </p>
+                </div>
+            </li>
+            <li>
+                <h2>Ownership of your site, domain and content</h2>
+                <div class="clause-body">
+                    <p>Once paid in full, you own 100% of your website: the code we wrote for it, the texts written for it, and your domain (registered in your own name from the start). Photos and logos you supply remain yours, and you confirm you have the right to use them. Unless agreed otherwise in writing, we may show the finished site in our portfolio and include a small "Website by Denidim Web" link in the footer.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Support, hosting and monthly services</h2>
+                <div class="clause-body">
+                    <ul>
+                        <li>Every website and online shop includes two months of hosting and support from launch. Custom systems include 30 days of free bug fixes from launch.</li>
+                        <li>After the included period, monthly support is optional and starts from @this.Model.Prices.Support a month (depending on the type of site, as listed on our <a href="@SiteAddresses.Pricing">pricing page</a>). It runs month to month and can be stopped with 30 days' written notice. If you stop, your site remains yours and we hand it over cleanly.</li>
+                        <li>Local SEO (@this.Model.Prices.LocalSeo a month) has a six-month minimum term because the audit, setup and initial pages are done in the first month. If cancelled early, the remaining months up to month six are due.</li>
+                        <li>Social media (@this.Model.Prices.SocialMedia a month) has a three-month minimum term.</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <h2>Third-party costs and legal pages</h2>
+                <div class="clause-body">
+                    <p>You pay third-party providers directly for your domain renewal, card payment fees (such as Stripe), paid advertising spend and any external software licences. Legal pages provided as part of a website or "Business online" are standard templates fitted to your details — they are not legal advice and do not replace a solicitor.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Cancelling a project</h2>
+                <div class="clause-body">
+                    <p>If you decide not to go ahead before work starts, anything paid is returned in full. Once work has started, you pay for the stage completed up to that point, and we hand over the work paid for. We may pause work if an invoice is overdue by more than 14 days.</p>
+                </div>
+            </li>
+            <li>
+                <h2>Liability and governing law</h2>
+                <div class="clause-body">
+                    <p>We test every site before launch and fix our own mistakes promptly, but we are not liable for indirect losses, loss of profit, or outages caused by third-party providers. Our total liability for any project is limited to the amount you paid for that project. These terms are governed by the laws of England and Wales. Questions about them? Write to <a href="mailto:@GlobalConstants.ContactEmail">@GlobalConstants.ContactEmail</a>.</p>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

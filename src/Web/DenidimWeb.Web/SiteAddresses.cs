@@ -23,6 +23,12 @@ namespace DenidimWeb.Web
         // with.
         public const string Work = "/work";
 
+        // Who builds the sites and how.
+        public const string About = "/about";
+
+        // Plain-English terms agreed in writing before work starts.
+        public const string Terms = "/terms";
+
         // The form that asks for a free homepage concept. Every page's button leads to it, and
         // the call at the end of every page.
         public const string Concept = "/free-homepage-design";
