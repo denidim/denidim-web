@@ -44,11 +44,15 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(11, rows.Count(x => x.StartsWith("add-on ", StringComparison.Ordinal)));
             Assert.Equal(3, rows.Count(x => x.StartsWith("level ", StringComparison.Ordinal)));
             Assert.Equal(8, rows.Count(x => x.StartsWith("kind ", StringComparison.Ordinal)));
+            Assert.Equal(1, rows.Count(x => x.StartsWith("place ", StringComparison.Ordinal)));
             Assert.Equal(7, rows.Count(x => x.StartsWith("example ", StringComparison.Ordinal)));
+            Assert.Equal(19, rows.Count(x => x.StartsWith("faq ", StringComparison.Ordinal)));
             Assert.Equal(new[] { "role Administrator ADMINISTRATOR" }, rows.Where(x => x.StartsWith("role ", StringComparison.Ordinal)));
             Assert.Contains("service website-with-booking-and-quotes, page, before small-business-website, after bespoke-booking-system", rows);
             Assert.Contains("kind garages, page, starts website-with-booking-and-quotes, google-business-profile-setup,local-seo,small-business-website,website-with-booking-and-quotes", rows);
-            Assert.Contains("example zorie-immersive-studio, page, small-business-website, consultancies, extra-page x6", rows);
+            Assert.Contains("place surrey, page, starts small-business-website", rows);
+            Assert.Contains("example plumbing-handyman-surrey, page, place surrey, bespoke-booking-system, plumbers,tradesmen", rows);
+            Assert.Contains("example zorie-immersive-studio, page, place -, small-business-website, consultancies, extra-page x6", rows);
         }
 
         // The two paths are written apart, so one could add what the other does not.
@@ -125,24 +129,40 @@ namespace DenidimWeb.Services.Data.Tests
                     + ", starts " + (x.StartService?.Slug ?? "-")
                     + ", " + Slugs(x.Services));
 
+            IEnumerable<string> places = context.Places
+                .IgnoreQueryFilters()
+                .Include(x => x.StartService)
+                .ToList()
+                .Select(x => "place " + x.Slug
+                    + (string.IsNullOrEmpty(x.Lede) ? ", no page" : ", page")
+                    + ", starts " + (x.StartService?.Slug ?? "-"));
+
             IEnumerable<string> projects = context.PortfolioProjects
                 .IgnoreQueryFilters()
+                .Include(x => x.Place)
                 .Include(x => x.Services)
                 .Include(x => x.Sectors)
                 .Include(x => x.AddOns).ThenInclude(x => x.AddOn)
                 .ToList()
                 .Select(x => "example " + x.Slug
                     + (string.IsNullOrEmpty(x.Lede) ? ", no page" : ", page")
+                    + ", place " + (x.Place?.Slug ?? "-")
                     + ", " + Slugs(x.Services)
                     + ", " + string.Join(",", x.Sectors.Select(sector => sector.Slug).OrderBy(slug => slug, StringComparer.Ordinal))
                     + string.Concat(x.AddOns.Select(pair => ", " + pair.AddOn.Code + " x" + pair.Count).OrderBy(pair => pair, StringComparer.Ordinal)));
+
+            IEnumerable<string> faqs = context.Faqs
+                .IgnoreQueryFilters()
+                .Include(x => x.Service)
+                .ToList()
+                .Select(x => "faq " + x.Code + " " + x.DisplayOrder + ", " + (x.Service?.Slug ?? "-"));
 
             IEnumerable<string> roles = context.Roles
                 .IgnoreQueryFilters()
                 .ToList()
                 .Select(x => "role " + x.Name + " " + x.NormalizedName);
 
-            return services.Concat(addOns).Concat(levels).Concat(sectors).Concat(projects).Concat(roles)
+            return services.Concat(addOns).Concat(levels).Concat(sectors).Concat(places).Concat(projects).Concat(faqs).Concat(roles)
                 .OrderBy(x => x, StringComparer.Ordinal)
                 .ToList();
         }

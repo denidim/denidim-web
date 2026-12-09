@@ -90,6 +90,24 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Null(live.WhenYours);
         }
 
+        // The live firm is in Surrey, so Surrey's page lists it. The six invented examples have
+        // no place of their own.
+        [Fact]
+        public async Task TheLiveFirmBelongsToSurreyAndTheInventedExamplesBelongToNoPlace()
+        {
+            await this.SeedAsync();
+
+            using ApplicationDbContext context = this.database.NewContext();
+            List<PortfolioProject> projects = await context.PortfolioProjects
+                .Include(x => x.Place)
+                .ToListAsync();
+
+            PortfolioProject live = projects.Single(x => x.Slug == "plumbing-handyman-surrey");
+            Assert.Equal(PlaceSlugs.Surrey, live.Place?.Slug);
+
+            Assert.All(projects.Where(x => x.IsExample), example => Assert.Null(example.PlaceId));
+        }
+
         // The service an example shows sets what a site like it costs, and its kinds are the
         // pages it stands on. A pair set wrong puts a shop on the page for garages, or prices a
         // garage as a website with no booking.
@@ -243,6 +261,8 @@ namespace DenidimWeb.Services.Data.Tests
             await new AddOnsSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
             await new SectorsSeeder().SeedAsync(context);
+            await context.SaveChangesAsync();
+            await new PlacesSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
             await new PortfolioProjectsSeeder().SeedAsync(context);
             await context.SaveChangesAsync();

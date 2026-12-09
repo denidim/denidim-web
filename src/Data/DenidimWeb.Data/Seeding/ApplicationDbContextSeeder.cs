@@ -21,7 +21,9 @@ namespace DenidimWeb.Data.Seeding
             new AddOnsSeeder(),
             new SupportLevelsSeeder(),
             new SectorsSeeder(),
+            new PlacesSeeder(),
             new PortfolioProjectsSeeder(),
+            new FaqsSeeder(),
         };
 
         // The second value says whether EF changed the database just before. Every seeder looks

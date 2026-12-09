@@ -31,6 +31,7 @@ namespace DenidimWeb.Data.Seeding
                 Taken = Taken(dbContext).ToList(),
                 Services = Services(dbContext).ToDictionary(x => x.Slug),
                 Sectors = Sectors(dbContext).ToDictionary(x => x.Slug),
+                Places = Places(dbContext).ToDictionary(x => x.Slug),
                 AddOns = AddOns(dbContext).ToDictionary(x => x.Code),
             };
 
@@ -44,6 +45,7 @@ namespace DenidimWeb.Data.Seeding
                 Taken = await Taken(dbContext).ToListAsync(cancellationToken),
                 Services = await Services(dbContext).ToDictionaryAsync(x => x.Slug, cancellationToken),
                 Sectors = await Sectors(dbContext).ToDictionaryAsync(x => x.Slug, cancellationToken),
+                Places = await Places(dbContext).ToDictionaryAsync(x => x.Slug, cancellationToken),
                 AddOns = await AddOns(dbContext).ToDictionaryAsync(x => x.Code, cancellationToken),
             };
 
@@ -83,6 +85,8 @@ namespace DenidimWeb.Data.Seeding
             Sector artists = known.Sectors[SectorSlugs.Artists];
             Sector consultancies = known.Sectors[SectorSlugs.Consultancies];
 
+            Place surrey = known.Places.GetValueOrDefault(PlaceSlugs.Surrey);
+
             AddOn extraPage = known.AddOns[AddOnCodes.ExtraPage];
 
             return new[]
@@ -98,7 +102,8 @@ namespace DenidimWeb.Data.Seeding
                     isExample: false,
                     order: 1,
                     service: system,
-                    sectors: new[] { tradesmen, plumbers }),
+                    sectors: new[] { tradesmen, plumbers },
+                    place: surrey),
                 Project(
                     "pitch-circle-wheels",
                     "Pitch Circle Wheels",
@@ -189,7 +194,8 @@ namespace DenidimWeb.Data.Seeding
             int order,
             Service service,
             Sector[] sectors,
-            PortfolioProjectAddOn[] addOns = null)
+            PortfolioProjectAddOn[] addOns = null,
+            Place place = null)
         {
             var project = new PortfolioProject
             {
@@ -205,6 +211,7 @@ namespace DenidimWeb.Data.Seeding
                 IsExample = isExample,
                 DisplayOrder = order,
                 IsVisible = true,
+                Place = place,
                 Services = { service },
             };
 
@@ -239,6 +246,11 @@ namespace DenidimWeb.Data.Seeding
             return dbContext.Sectors.IgnoreQueryFilters();
         }
 
+        private static IQueryable<Place> Places(ApplicationDbContext dbContext)
+        {
+            return dbContext.Places.IgnoreQueryFilters();
+        }
+
         // An add-on made in the admin panel has no code, and the list names none of those.
         private static IQueryable<AddOn> AddOns(ApplicationDbContext dbContext)
         {
@@ -253,6 +265,8 @@ namespace DenidimWeb.Data.Seeding
             public IReadOnlyDictionary<string, Service> Services { get; set; }
 
             public IReadOnlyDictionary<string, Sector> Sectors { get; set; }
+
+            public IReadOnlyDictionary<string, Place> Places { get; set; }
 
             public IReadOnlyDictionary<string, AddOn> AddOns { get; set; }
         }
