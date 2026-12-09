@@ -230,6 +230,18 @@ namespace DenidimWeb.Web.Tests
             Assert.DoesNotContain("id=\"cookieConsent\"", afterAccepting);
         }
 
+        // The notice says which cookies on a page of their own.
+        [Fact]
+        public async Task TheCookieNoticeLinksToTheCookiesPage()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            Match notice = Regex.Match(await client.GetStringAsync("/"), "id=\"cookieConsent\"[^>]*>(.*?)</div>", RegexOptions.Singleline);
+
+            Assert.True(notice.Success, "The page has no cookie notice.");
+            Assert.Contains("<a href=\"" + SiteAddresses.Cookies + "\">Which ones</a>", notice.Groups[1].Value);
+        }
+
         // The words of a piece of a page as a reader gets them: no tags, one space between words.
         private static string TextOf(string html)
         {

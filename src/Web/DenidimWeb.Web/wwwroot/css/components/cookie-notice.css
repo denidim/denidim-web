@@ -24,6 +24,34 @@ body:has(#cookieConsent) {
     padding-bottom: 3rem;
 }
 
+/* On a phone the spaces between the parts get smaller, so the line stays one line down to 360
+   pixels wide. Narrower than that it takes two lines, and the page ends lower still. */
+@media (max-width: 900px) {
+    #cookieConsent {
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+@media (max-width: 359px) {
+    body:has(#cookieConsent) {
+        padding-bottom: 4.5rem;
+    }
+}
+
+/* The link to the cookies page, marked as the links in the site's plain-word pages are
+   (clauses.css). */
+#cookieConsent a {
+    color: var(--colour-drawing);
+    border-bottom: 1px solid var(--colour-line);
+    transition: color 0.15s, border-color 0.15s;
+}
+
+#cookieConsent a:hover {
+    color: var(--colour-ink);
+    border-color: var(--colour-drawing);
+}
+
 /* A small copy of the site's filled button (buttons.css), sized for one line. */
 .cookie-notice-ok {
     padding: 0.5rem 0.875rem;
