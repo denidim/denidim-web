@@ -1,74 +1,12 @@
-/* The Terms page (Views/Terms/Index.cshtml): nine numbered clauses in a three-column
-   Blueprint row layout matching the other schedule pages. */
+/* The Terms page (Views/Terms/Index.cshtml): the space between the four kinds of job and the
+   nine numbered clauses (components/clauses.css). */
 
 .terms .block + .part {
     padding-top: 64px;
 }
 
-.clauses {
-    counter-reset: clause;
-}
-
-.clauses > li {
-    display: grid;
-    grid-template-columns: 44px 1.1fr 2fr;
-    gap: 32px;
-    align-items: baseline;
-    padding: 32px 0;
-    border-top: 1px solid var(--colour-line);
-    counter-increment: clause;
-}
-
-.clauses > li:last-child {
-    border-bottom: 1px solid var(--colour-line);
-}
-
-.clauses > li::before {
-    content: "0" counter(clause);
-    color: var(--colour-accent);
-    font: 500 0.75rem/1 var(--font-mono);
-    letter-spacing: 0.09em;
-}
-
-.clauses h2 {
-    font: 600 1.5rem/1.18 var(--font-body);
-    font-stretch: 112%;
-    letter-spacing: -0.02em;
-}
-
-.clause-body {
-    max-width: 40em;
-    color: var(--colour-text);
-}
-
-.clause-body ul {
-    list-style: disc;
-    padding-left: 20px;
-}
-
-.clause-body li + li {
-    margin-top: 12px;
-}
-
-.clause-body a {
-    color: var(--colour-drawing);
-    border-bottom: 1px solid var(--colour-line);
-    transition: color 0.15s, border-color 0.15s;
-}
-
-.clause-body a:hover {
-    color: var(--colour-ink);
-    border-color: var(--colour-drawing);
-}
-
 @media (max-width: 900px) {
     .terms .block + .part {
         padding-top: 40px;
-    }
-
-    .clauses > li {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 24px 0;
     }
 }

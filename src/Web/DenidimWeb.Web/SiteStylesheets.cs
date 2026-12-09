@@ -42,6 +42,7 @@ namespace DenidimWeb.Web
             "/css/components/sector-links.css",
             "/css/components/faq.css",
             "/css/components/review-card.css",
+            "/css/components/clauses.css",
             "/css/components/motion.css",
 
             "/css/pages/home.css",
