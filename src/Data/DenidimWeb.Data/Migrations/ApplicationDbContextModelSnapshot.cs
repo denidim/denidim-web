@@ -277,6 +277,10 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
 
@@ -304,6 +308,9 @@ namespace DenidimWeb.Data.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
 
                     b.HasIndex("ServiceId");
 
@@ -338,6 +345,18 @@ namespace DenidimWeb.Data.Migrations
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Lede")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("LocalHeading")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LocalPoints")
+                        .HasMaxLength(1500)
+                        .HasColumnType("character varying(1500)");
+
                     b.Property<string>("MetaDescription")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -361,10 +380,15 @@ namespace DenidimWeb.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int?>("StartServiceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Slug")
                         .IsUnique();
+
+                    b.HasIndex("StartServiceId");
 
                     b.ToTable("Places");
                 });
@@ -1002,6 +1026,15 @@ namespace DenidimWeb.Data.Migrations
                         .HasForeignKey("ServiceId");
 
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.Place", b =>
+                {
+                    b.HasOne("DenidimWeb.Data.Models.Service", "StartService")
+                        .WithMany()
+                        .HasForeignKey("StartServiceId");
+
+                    b.Navigation("StartService");
                 });
 
             modelBuilder.Entity("DenidimWeb.Data.Models.PortfolioProject", b =>

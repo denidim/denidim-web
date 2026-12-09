@@ -7,6 +7,11 @@ namespace DenidimWeb.Data.Models
     // A question customers ask, with its answer.
     public class Faq : BaseDeletableModel<int>
     {
+        // The fixed key for a question added by the seeder (FaqCodes). The admin panel
+        // neither shows it nor changes it, and a question added there has none.
+        [MaxLength(60)]
+        public string Code { get; set; }
+
         [Required]
         [MaxLength(300)]
         public string Question { get; set; }
