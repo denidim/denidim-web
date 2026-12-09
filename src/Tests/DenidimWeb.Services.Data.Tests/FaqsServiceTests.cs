@@ -108,6 +108,36 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Contains(Pound + "60", hour.Answer);
         }
 
+        // A question tied to a service names its prices as the service's own page does: there
+        // {support} is the level that looks after that service, not the cheapest level, and
+        // {move-up} is the step up from the service before it.
+        [Fact]
+        public async Task AQuestionTiedToAServiceNamesItsPricesAsTheServicesOwnPageDoes()
+        {
+            await this.SeedAsync();
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                Service booking = await context.Services.SingleAsync(x => x.Slug == ServiceSlugs.WebsiteWithBooking);
+                context.Faqs.Add(new Faq
+                {
+                    Question = "What does it cost?",
+                    Answer = "{price}, then {support} a month. From a website, {move-up}.",
+                    DisplayOrder = 200,
+                    IsVisible = true,
+                    Service = booking,
+                });
+
+                await context.SaveChangesAsync();
+            }
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+            IReadOnlyList<FaqItemViewModel> items = await NewService(fresh).GetForServiceAsync(ServiceSlugs.WebsiteWithBooking);
+
+            FaqItemViewModel added = Assert.Single(items, x => x.Question == "What does it cost?");
+            Assert.Equal("from " + Pound + "2,500, then " + Pound + "80 a month. From a website, " + Pound + "1,750.", added.Answer);
+        }
+
         private static FaqsService NewService(ApplicationDbContext context)
         {
             return new FaqsService(
@@ -118,10 +148,11 @@ namespace DenidimWeb.Services.Data.Tests
         private async Task SeedAsync()
         {
             using ApplicationDbContext context = this.database.NewContext();
-            await new ServicesSeeder().SeedAsync(context);
-            await context.SaveChangesAsync();
-            await new FaqsSeeder().SeedAsync(context);
-            await context.SaveChangesAsync();
+            foreach (ISeeder seeder in new ISeeder[] { new ServicesSeeder(), new SupportLevelsSeeder(), new FaqsSeeder() })
+            {
+                await seeder.SeedAsync(context);
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

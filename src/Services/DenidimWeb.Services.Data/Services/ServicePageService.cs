@@ -72,7 +72,7 @@ namespace DenidimWeb.Services.Data.Services
             List<ServiceRowViewModel> shown = list.Built.Concat(list.Monthly).ToList();
             ServiceRowViewModel row = shown.Single(x => x.Slug == service.Slug);
 
-            Dictionary<string, string> prices = PricesOf(service, row);
+            Dictionary<string, string> prices = PriceMarks.Of(service);
 
             return new ServicePageViewModel
             {
@@ -105,42 +105,6 @@ namespace DenidimWeb.Services.Data.Services
                 Faqs = await this.faqs.GetForServiceAsync(service.Slug),
                 Call = new CallViewModel { Label = service.Name + " " + PriceWithPeriod(row) },
             };
-        }
-
-        // The price each mark stands for on this service's page. A mark the service has no
-        // price for is not in the list, and stays in the text as it is (PriceMarks).
-        private static Dictionary<string, string> PricesOf(Service service, ServiceRowViewModel row)
-        {
-            var prices = new Dictionary<string, string>
-            {
-                [PriceMarks.Price] = row.Price,
-            };
-
-            if (service.SupportLevel != null)
-            {
-                prices[PriceMarks.Support] = PriceText.Of(service.SupportLevel.Price, service.SupportLevel.IsPriceFrom);
-            }
-
-            if (service.DescriptionPrice != null)
-            {
-                prices[PriceMarks.Description] = PriceText.Pounds(service.DescriptionPrice.Value);
-            }
-
-            if (service.HourPrice != null)
-            {
-                prices[PriceMarks.Hour] = PriceText.Pounds(service.HourPrice.Value);
-            }
-
-            if (service.StepBefore != null)
-            {
-                prices[PriceMarks.Before] = PriceText.Pounds(service.StepBefore.Price);
-
-                // Moving up costs the difference: the customer has already paid for the step
-                // before.
-                prices[PriceMarks.MoveUp] = PriceText.Pounds(service.Price - service.StepBefore.Price);
-            }
-
-            return prices;
         }
 
         // "label | the fact | a line under it", a fact to a line.

@@ -5,6 +5,7 @@ namespace DenidimWeb.Services.Data
     using System.Linq;
     using System.Text.RegularExpressions;
 
+    using DenidimWeb.Data.Models;
     using DenidimWeb.Web.ViewModels.Services;
 
     // A text kept in the database does not name one of our prices as a number. Where the price
@@ -75,6 +76,47 @@ namespace DenidimWeb.Services.Data
             AddIfSet(marks, Social, prices.SocialMedia);
             AddIfSet(marks, Description, prices.Description);
             AddIfSet(marks, Hour, prices.Hour);
+
+            return marks;
+        }
+
+        // The price each mark stands for in a text about one service: on the service's own
+        // page, and in a question tied to it. Worked out here and nowhere else, so that a mark
+        // means the same price wherever the text stands. A mark the service has no price for
+        // is not in the list, and stays in the text as it is.
+        //
+        // The level of support and the step before are read with the service by whoever asks.
+        // One that was not read counts as none.
+        public static Dictionary<string, string> Of(Service service)
+        {
+            var marks = new Dictionary<string, string>
+            {
+                [Price] = PriceText.Of(service.Price, service.IsPriceFrom),
+            };
+
+            if (service.SupportLevel != null)
+            {
+                marks[Support] = PriceText.Of(service.SupportLevel.Price, service.SupportLevel.IsPriceFrom);
+            }
+
+            if (service.DescriptionPrice != null)
+            {
+                marks[Description] = PriceText.Pounds(service.DescriptionPrice.Value);
+            }
+
+            if (service.HourPrice != null)
+            {
+                marks[Hour] = PriceText.Pounds(service.HourPrice.Value);
+            }
+
+            if (service.StepBefore != null)
+            {
+                marks[Before] = PriceText.Pounds(service.StepBefore.Price);
+
+                // Moving up costs the difference: the customer has already paid for the step
+                // before.
+                marks[MoveUp] = PriceText.Pounds(service.Price - service.StepBefore.Price);
+            }
 
             return marks;
         }

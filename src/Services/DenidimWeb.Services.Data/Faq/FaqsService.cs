@@ -27,10 +27,8 @@ namespace DenidimWeb.Services.Data.Faq
 
         public async Task<IReadOnlyList<FaqGroupViewModel>> GetGroupsAsync()
         {
-            List<Faq> rows = await this.faqs
-                .AllAsNoTracking()
-                .Include(x => x.Service)
-                .Where(x => x.IsVisible && (x.ServiceId == null || (x.Service.IsVisible && !x.Service.IsDeleted)))
+            List<Faq> rows = await this.Shown()
+                .Where(x => x.ServiceId == null || (x.Service.IsVisible && !x.Service.IsDeleted))
                 .OrderBy(x => x.DisplayOrder)
                 .ThenBy(x => x.Id)
                 .ToListAsync();
@@ -75,10 +73,8 @@ namespace DenidimWeb.Services.Data.Faq
 
         public async Task<IReadOnlyList<FaqItemViewModel>> GetForServiceAsync(string serviceSlug)
         {
-            List<Faq> rows = await this.faqs
-                .AllAsNoTracking()
-                .Include(x => x.Service)
-                .Where(x => x.IsVisible && x.Service != null && x.Service.Slug == serviceSlug)
+            List<Faq> rows = await this.Shown()
+                .Where(x => x.Service != null && x.Service.Slug == serviceSlug)
                 .OrderBy(x => x.DisplayOrder)
                 .ThenBy(x => x.Id)
                 .ToListAsync();
@@ -98,31 +94,40 @@ namespace DenidimWeb.Services.Data.Faq
             return new FaqItemViewModel
             {
                 Question = faq.Question,
-                Answer = PriceMarks.Fill(faq.Answer, BuildMarks(siteMarks, faq.Service)),
+                Answer = PriceMarks.Fill(faq.Answer, MarksOf(faq, siteMarks)),
             };
         }
 
-        private static Dictionary<string, string> BuildMarks(Dictionary<string, string> siteMarks, Service service)
+        // A question about the whole business names the prices any page may name. One tied to a
+        // service names that service's own on top of them, as the service's page does: there
+        // {price} is its price and {support} its own level of support (PriceMarks.Of).
+        private static Dictionary<string, string> MarksOf(Faq faq, Dictionary<string, string> siteMarks)
         {
+            if (faq.Service == null)
+            {
+                return siteMarks;
+            }
+
             var marks = new Dictionary<string, string>(siteMarks);
-            if (service == null)
+            foreach (KeyValuePair<string, string> mark in PriceMarks.Of(faq.Service))
             {
-                return marks;
-            }
-
-            marks[PriceMarks.Price] = PriceText.Of(service.Price, service.IsPriceFrom);
-
-            if (service.DescriptionPrice != null)
-            {
-                marks[PriceMarks.Description] = PriceText.Pounds(service.DescriptionPrice.Value);
-            }
-
-            if (service.HourPrice != null)
-            {
-                marks[PriceMarks.Hour] = PriceText.Pounds(service.HourPrice.Value);
+                marks[mark.Key] = mark.Value;
             }
 
             return marks;
+        }
+
+        // The questions that are shown, each with its service. The service's level of support
+        // and the step before it are read whether or not they are shown, a deleted one too, as
+        // the service's own page reads them: a sentence that names their price cannot leave it
+        // out.
+        private IQueryable<Faq> Shown()
+        {
+            return this.faqs
+                .AllAsNoTrackingWithDeleted()
+                .Include(x => x.Service).ThenInclude(x => x.SupportLevel)
+                .Include(x => x.Service).ThenInclude(x => x.StepBefore)
+                .Where(x => x.IsVisible && !x.IsDeleted);
         }
     }
 }

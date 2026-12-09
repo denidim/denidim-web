@@ -103,13 +103,15 @@ type(scope): short imperative title
    sentence names comes from the model (`ServicePricesViewModel`), worked out from the
    services' prices. No price is typed into a view. A text kept in the database names one of
    our prices by its mark, such as `{price}`, never as a number: the page writes the price
-   over the mark (`PriceMarks`). A price with a pound sign in such a text is somebody else's,
-   as in an example. One more kind is written as a number: the sum of a made-up job on the
-   page of a service that is a different job every time ("£8,000 to £15,000"). It is an
-   estimate and no price of the list; only where the first of them starts is the service's
-   own price, and carries its mark. What has a price and is not a service, the levels of
-   support and the add-ons, is read in one place (`PriceListService`), whichever page shows
-   it.
+   over the mark (`PriceMarks`). What a mark stands for in a text about one service, on its
+   page or in a question tied to it, is worked out in one place (`PriceMarks.Of`), so that a
+   mark means the same price wherever it stands. A price with a pound sign in such a text is
+   somebody else's, as in an example. One more kind is written as a number: the sum of a
+   made-up job on the page of a service that is a different job every time ("£8,000 to
+   £15,000"). It is an estimate and no price of the list; only where the first of them starts
+   is the service's own price, and carries its mark. What has a price and is not a service,
+   the levels of support and the add-ons, is read in one place (`PriceListService`), whichever
+   page shows it.
 9. **What is on the screen when a page opens does not wait for a script.** Its text stands
    still. `motion.js` moves only what is further down the page, and a visitor who asked the
    system for less motion gets none. A script that measures the page waits until the page

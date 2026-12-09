@@ -2,6 +2,7 @@ namespace DenidimWeb.Services.Data.Tests
 {
     using System.Collections.Generic;
 
+    using DenidimWeb.Data.Models;
     using DenidimWeb.Web.ViewModels.Services;
 
     using Xunit;
@@ -89,6 +90,30 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Equal(Pound + "240", marks[PriceMarks.Seo]);
             Assert.Equal(Pound + "180", marks[PriceMarks.Social]);
             Assert.Equal(Pound + "500", marks[PriceMarks.Description]);
+            Assert.False(marks.ContainsKey(PriceMarks.Hour));
+        }
+
+        // The marks of one service, as its own page and a question tied to it both read them.
+        // Worked out in two places, the two drifted apart: {support} in a question was the
+        // cheapest level, and on the service's page its own.
+        [Fact]
+        public void AServicesMarksAreItsOwnPriceItsLevelOfSupportAndTheStepBeforeIt()
+        {
+            var service = new Service
+            {
+                Price = 2500,
+                IsPriceFrom = true,
+                SupportLevel = new SupportLevel { Price = 80 },
+                StepBefore = new Service { Price = 750 },
+            };
+
+            Dictionary<string, string> marks = PriceMarks.Of(service);
+
+            Assert.Equal("from " + Pound + "2,500", marks[PriceMarks.Price]);
+            Assert.Equal(Pound + "80", marks[PriceMarks.Support]);
+            Assert.Equal(Pound + "750", marks[PriceMarks.Before]);
+            Assert.Equal(Pound + "1,750", marks[PriceMarks.MoveUp]);
+            Assert.False(marks.ContainsKey(PriceMarks.Description));
             Assert.False(marks.ContainsKey(PriceMarks.Hour));
         }
     }
