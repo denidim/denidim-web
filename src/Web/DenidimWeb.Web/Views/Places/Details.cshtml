@@ -1,0 +1,106 @@
+@model PlacePageViewModel
+@* The page of one county or town (css/pages/place.css): head with starting price, local proof
+   points, local projects, local reviews (when present), services and kinds of business. *@
+<article class="place">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForPlace(this.Model.Name)" />
+        <h1>@this.Model.Heading</h1>
+        <p class="lede">@this.Model.Lede</p>
+        @if (this.Model.StartService != null)
+        {
+            <p class="page-price"><span class="mono">@this.Model.StartService.Name</span><partial name="_ServicePrice" model="this.Model.StartService" /></p>
+        }
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            @if (this.Model.Cards.Count > 0)
+            {
+                <a class="btn ghost" href="#local-work">See work here</a>
+            }
+            else
+            {
+                <a class="btn ghost" href="@SiteAddresses.Pricing">See prices</a>
+            }
+        </div>
+    </header>
+
+    @if (this.Model.LocalPoints.Count > 0)
+    {
+        <section class="part">
+            @if (this.Model.LocalHeading != null)
+            {
+                <header class="head">
+                    <h2>@this.Model.LocalHeading</h2>
+                </header>
+            }
+
+            <ol class="needs">
+                @foreach (PagePointViewModel point in this.Model.LocalPoints)
+                {
+                    <li><h3>@point.Title</h3><p>@point.Text</p></li>
+                }
+            </ol>
+        </section>
+    }
+
+    @if (this.Model.Cards.Count > 0)
+    {
+        <section class="part" id="local-work">
+            <header class="head">
+                <h2>Built in @(this.Model.Name).</h2>
+            </header>
+
+            <div class="works">
+                @foreach (ExampleCardViewModel card in this.Model.Cards)
+                {
+                    <partial name="_ExampleCard" model="card" />
+                }
+            </div>
+        </section>
+    }
+
+    @if (this.Model.Reviews.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>From @this.Model.Name customers.</h2>
+            </header>
+
+            <div class="review-grid">
+                @foreach (ReviewCardViewModel review in this.Model.Reviews)
+                {
+                    <partial name="_ReviewCard" model="review" />
+                }
+            </div>
+        </section>
+    }
+
+    @if (this.Model.Services.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>What it costs.</h2>
+                <p class="mono">Pay once and own it</p>
+            </header>
+
+            <ol class="rows">
+                @foreach (ServiceRowViewModel service in this.Model.Services)
+                {
+                    <partial name="_ServiceRow" model="service" />
+                }
+            </ol>
+        </section>
+    }
+
+    @if (this.Model.Sectors.Count > 0)
+    {
+        <section class="part">
+            <header class="head">
+                <h2>Sites for your kind of work.</h2>
+            </header>
+
+            <partial name="_SectorLinks" model="this.Model.Sectors" />
+        </section>
+    }
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

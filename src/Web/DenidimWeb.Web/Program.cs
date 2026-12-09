@@ -13,8 +13,10 @@ namespace DenidimWeb.Web
     using DenidimWeb.Services.Data.Faq;
     using DenidimWeb.Services.Data.Home;
     using DenidimWeb.Services.Data.Pages;
+    using DenidimWeb.Services.Data.Places;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Pricing;
+    using DenidimWeb.Services.Data.Reviews;
     using DenidimWeb.Services.Data.Sectors;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Services.Messaging;
@@ -203,6 +205,10 @@ namespace DenidimWeb.Web
             services.AddTransient<IEnquiriesService, EnquiriesService>();
             services.AddTransient<IPortfolioService, PortfolioService>();
             services.AddTransient<ISectorsService, SectorsService>();
+            services.AddTransient<IPlacesService, PlacesService>();
+            services.AddTransient<IPlacePageService, PlacePageService>();
+            services.AddTransient<IReviewsService, ReviewsService>();
+            services.AddTransient<IReviewsPageService, ReviewsPageService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<IPriceListService, PriceListService>();
             services.AddTransient<IServicePageService, ServicePageService>();

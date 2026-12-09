@@ -12,9 +12,12 @@ namespace DenidimWeb.Web.Tests
     using DenidimWeb.Common;
     using DenidimWeb.Data;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Places;
+    using DenidimWeb.Services.Data.Reviews;
     using DenidimWeb.Services.Data.Sectors;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
+    using DenidimWeb.Web.ViewModels.Reviews;
     using DenidimWeb.Web.ViewModels.Services;
 
     using Microsoft.AspNetCore.Hosting;
@@ -159,6 +162,57 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(HttpStatusCode.OK, pricing.StatusCode);
             Assert.DoesNotContain("href=\"/websites-for/", foot);
             Assert.Contains("href=\"/services/local-seo\"", foot);
+        }
+
+        [Fact]
+        public async Task TheFooterListsTheActivePlacesAndStaysUpWhenPlacesOrReviewsFail()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var foot = PageParts.Of(await client.GetStringAsync("/"), "footer");
+            Assert.Contains("<a href=\"/web-design/surrey\">Web design in Surrey</a>", foot);
+
+            using WebApplicationFactory<Program> broken = this.server.WithWebHostBuilder(builder => builder
+                .UseEnvironment(Environments.Staging)
+                .ConfigureTestServices(services =>
+                {
+                    services.AddTransient<IPlacesService, PlacesThatCannotBeRead>();
+                    services.AddTransient<IReviewsService, ReviewsThatCannotBeRead>();
+                }));
+            HttpClient brokenClient = broken.CreateClient();
+
+            HttpResponseMessage pricing = await brokenClient.GetAsync("/pricing");
+            var brokenFoot = PageParts.Of(await pricing.Content.ReadAsStringAsync(), "footer");
+
+            Assert.Equal(HttpStatusCode.OK, pricing.StatusCode);
+            Assert.DoesNotContain("href=\"/web-design/", brokenFoot);
+            Assert.DoesNotContain("href=\"/reviews\"", brokenFoot);
+        }
+
+        private sealed class PlacesThatCannotBeRead : IPlacesService
+        {
+            public Task<IReadOnlyList<PageLinkViewModel>> GetLinksAsync()
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
+        }
+
+        private sealed class ReviewsThatCannotBeRead : IReviewsService
+        {
+            public Task<bool> HasAnyAsync()
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
+
+            public Task<IReadOnlyList<ReviewCardViewModel>> GetAllAsync()
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
+
+            public Task<IReadOnlyList<ReviewCardViewModel>> GetForPlaceAsync(string placeSlug)
+            {
+                throw new InvalidOperationException("The database does not answer.");
+            }
         }
 
         // Stands for a database that does not answer.

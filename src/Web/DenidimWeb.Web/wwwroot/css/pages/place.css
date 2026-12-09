@@ -1,0 +1,11 @@
+/* The page of one county or town (Views/Places/Details.cshtml): keeps the starting service
+   price visible on desktop in the head, matching the sector pages. */
+
+.place .page-price {
+    display: block;
+    color: var(--colour-text-muted);
+}
+
+.place .page-price .mono {
+    margin-right: 14px;
+}

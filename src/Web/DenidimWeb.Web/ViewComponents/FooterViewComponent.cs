@@ -4,6 +4,8 @@ namespace DenidimWeb.Web.ViewComponents
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
+    using DenidimWeb.Services.Data.Places;
+    using DenidimWeb.Services.Data.Reviews;
     using DenidimWeb.Services.Data.Sectors;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
@@ -12,18 +14,27 @@ namespace DenidimWeb.Web.ViewComponents
     using Microsoft.Extensions.Logging;
 
     // The foot of every page. A view component and not a partial view, because its lists of
-    // services and of kinds of business come from the database and a view asks for nothing
+    // services, kinds of business and places come from the database and a view asks for nothing
     // itself.
     public class FooterViewComponent : ViewComponent
     {
         private readonly IServicesService services;
         private readonly ISectorsService sectors;
+        private readonly IPlacesService places;
+        private readonly IReviewsService reviews;
         private readonly ILogger<FooterViewComponent> logger;
 
-        public FooterViewComponent(IServicesService services, ISectorsService sectors, ILogger<FooterViewComponent> logger)
+        public FooterViewComponent(
+            IServicesService services,
+            ISectorsService sectors,
+            IPlacesService places,
+            IReviewsService reviews,
+            ILogger<FooterViewComponent> logger)
         {
             this.services = services;
             this.sectors = sectors;
+            this.places = places;
+            this.reviews = reviews;
             this.logger = logger;
         }
 
@@ -33,6 +44,8 @@ namespace DenidimWeb.Web.ViewComponents
             {
                 Services = await this.OrNoneAsync(this.services.GetLinksAsync, "services"),
                 Sectors = await this.OrNoneAsync(this.sectors.GetLinksAsync, "kinds of business"),
+                Places = await this.OrNoneAsync(this.places.GetLinksAsync, "places"),
+                HasReviews = await this.OrFalseAsync(this.reviews.HasAnyAsync, "reviews"),
             };
 
             return this.View(model);
@@ -52,6 +65,19 @@ namespace DenidimWeb.Web.ViewComponents
             {
                 this.logger.LogError(exception, "The footer could not read the {What} and is shown without them.", what);
                 return Array.Empty<PageLinkViewModel>();
+            }
+        }
+
+        private async Task<bool> OrFalseAsync(Func<Task<bool>> read, string what)
+        {
+            try
+            {
+                return await read();
+            }
+            catch (Exception exception)
+            {
+                this.logger.LogError(exception, "The footer could not check {What} and leaves the link off.", what);
+                return false;
             }
         }
     }

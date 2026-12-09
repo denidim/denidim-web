@@ -41,6 +41,7 @@ namespace DenidimWeb.Web
             "/css/components/example-card.css",
             "/css/components/sector-links.css",
             "/css/components/faq.css",
+            "/css/components/review-card.css",
             "/css/components/motion.css",
 
             "/css/pages/home.css",
@@ -51,6 +52,7 @@ namespace DenidimWeb.Web
             "/css/pages/concept.css",
             "/css/pages/about.css",
             "/css/pages/terms.css",
+            "/css/pages/place.css",
         };
     }
 }

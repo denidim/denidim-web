@@ -25,8 +25,6 @@ namespace DenidimWeb.Web.Tests
             "/cookies",
             "/how-it-works",
             "/privacy",
-            "/reviews",
-            "/web-design/surrey",
         };
 
         private readonly SqliteWebApplicationFactory server;

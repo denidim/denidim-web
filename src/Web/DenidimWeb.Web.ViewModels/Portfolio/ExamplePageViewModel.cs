@@ -35,6 +35,9 @@ namespace DenidimWeb.Web.ViewModels.Portfolio
         // What a site like it costs, a row each: its service, then each add-on it shows.
         public IReadOnlyList<PriceRowViewModel> Costs { get; set; }
 
+        // The place the business works in, when that place has a page of its own.
+        public PageLinkViewModel Place { get; set; }
+
         // The call the page ends with.
         public CallViewModel Call { get; set; }
     }

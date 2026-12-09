@@ -61,6 +61,13 @@ namespace DenidimWeb.Services.Data.Portfolio
             return this.CardsAsync(this.Visible().Where(x => x.Services.Any(service => service.Slug == wanted)));
         }
 
+        public Task<IReadOnlyList<ExampleCardViewModel>> GetCardsForPlaceAsync(string placeSlug)
+        {
+            string wanted = placeSlug?.Trim();
+
+            return this.CardsAsync(this.Visible().Where(x => x.Place != null && x.Place.Slug == wanted));
+        }
+
         // The service an example is priced by: of the services it shows that are built and
         // shown, the dearest. Most examples show one. A monthly service is never the price of a
         // site. None when no service fits.

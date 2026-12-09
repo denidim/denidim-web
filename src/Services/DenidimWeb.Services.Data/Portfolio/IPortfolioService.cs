@@ -19,5 +19,8 @@ namespace DenidimWeb.Services.Data.Portfolio
 
         // The cards of the examples that show one service, named by its slug.
         Task<IReadOnlyList<ExampleCardViewModel>> GetCardsForServiceAsync(string serviceSlug);
+
+        // The cards of the examples built for firms in one place, named by its slug.
+        Task<IReadOnlyList<ExampleCardViewModel>> GetCardsForPlaceAsync(string placeSlug);
     }
 }

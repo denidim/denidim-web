@@ -7,6 +7,7 @@ namespace DenidimWeb.Services.Data.Portfolio
 
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Places;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Portfolio;
@@ -20,15 +21,18 @@ namespace DenidimWeb.Services.Data.Portfolio
     public class ExamplePageService : IExamplePageService
     {
         private readonly IPortfolioService portfolio;
+        private readonly IPlacesService places;
         private readonly IServicesService services;
         private readonly IDeletableEntityRepository<PortfolioProject> projects;
 
         public ExamplePageService(
             IPortfolioService portfolio,
+            IPlacesService places,
             IServicesService services,
             IDeletableEntityRepository<PortfolioProject> projects)
         {
             this.portfolio = portfolio;
+            this.places = places;
             this.services = services;
             this.projects = projects;
         }
@@ -47,6 +51,7 @@ namespace DenidimWeb.Services.Data.Portfolio
             // read again by its slug; one hidden between the two reads has no page.
             PortfolioProject project = await this.projects
                 .AllAsNoTracking()
+                .Include(x => x.Place)
                 .Include(x => x.Services)
                 .Include(x => x.AddOns).ThenInclude(x => x.AddOn)
                 .AsSplitQuery()
@@ -65,6 +70,9 @@ namespace DenidimWeb.Services.Data.Portfolio
             }
 
             ServicePricesViewModel listPrices = await this.services.GetPricesAsync();
+            PageLinkViewModel placeLink = project.Place == null
+                ? null
+                : (await this.places.GetLinksAsync()).FirstOrDefault(x => x.Slug == project.Place.Slug);
 
             return new ExamplePageViewModel
             {
@@ -78,6 +86,7 @@ namespace DenidimWeb.Services.Data.Portfolio
                 Does = PageLines.Points(PriceMarks.Fill(project.Does, prices)),
                 WhenYours = PageLines.Points(PriceMarks.Fill(project.WhenYours, prices)),
                 Costs = CostsOf(project),
+                Place = placeLink,
                 Call = new CallViewModel { Label = "Websites from " + listPrices.Website },
             };
         }

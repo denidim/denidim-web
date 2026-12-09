@@ -32,6 +32,12 @@ namespace DenidimWeb.Web
         // Questions people ask before they start.
         public const string Faq = "/faq";
 
+        // Customer reviews, shown once at least one real review is visible.
+        public const string Reviews = "/reviews";
+
+        // What the address of each place's page starts with.
+        public const string PlacesStart = "/web-design";
+
         // The form that asks for a free homepage concept. Every page's button leads to it, and
         // the call at the end of every page.
         public const string Concept = "/free-homepage-design";
@@ -55,6 +61,11 @@ namespace DenidimWeb.Web
         public static string Sector(string slug)
         {
             return SectorsStart + "/" + slug;
+        }
+
+        public static string Place(string slug)
+        {
+            return PlacesStart + "/" + slug;
         }
     }
 }

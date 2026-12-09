@@ -35,7 +35,10 @@
             <h2 class="mono" id="foot-company">Company</h2>
             <ul>
                 <li><a href="@SiteAddresses.Work">Example sites</a></li>
-                <li><a href="/reviews">Reviews</a></li>
+                @if (this.Model.HasReviews)
+                {
+                    <li><a href="@SiteAddresses.Reviews">Reviews</a></li>
+                }
                 <li><a href="@SiteAddresses.About">About</a></li>
                 <li><a href="/how-it-works">How it goes</a></li>
                 <li><a href="@SiteAddresses.Faq">Questions</a></li>
@@ -47,7 +50,10 @@
             <ul>
                 <li><a href="mailto:@GlobalConstants.ContactEmail">@GlobalConstants.ContactEmail</a></li>
                 <li><a href="tel:@GlobalConstants.ContactPhoneNumber">@GlobalConstants.ContactPhoneText</a></li>
-                <li><a href="/web-design/surrey">Web design in Surrey</a></li>
+                @foreach (PageLinkViewModel place in this.Model.Places)
+                {
+                    <li><a href="@SiteAddresses.Place(place.Slug)">Web design in @place.Name</a></li>
+                }
             </ul>
         </div>
     </div>

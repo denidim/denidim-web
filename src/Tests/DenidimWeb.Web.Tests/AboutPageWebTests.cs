@@ -40,6 +40,7 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("Home", main);
             Assert.Contains("51 days of work on the code", main);
             Assert.Contains("href=\"/work/plumbing-handyman-surrey\"", main);
+            Assert.Contains("href=\"/web-design/surrey\"", main);
             Assert.Contains("from " + Pound + "750", main);
             Assert.DoesNotMatch("\\{[a-z-]+\\}", main);
             Assert.DoesNotMatch("\\bAI\\b", main);

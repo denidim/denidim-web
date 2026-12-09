@@ -8,6 +8,7 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Data.Models;
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
+    using DenidimWeb.Services.Data.Places;
     using DenidimWeb.Services.Data.Portfolio;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Web.ViewModels.Portfolio;
@@ -88,6 +89,7 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Empty(page.WhenYours);
             Assert.Equal(7, page.Does.Count);
             Assert.StartsWith("Custom systems start from " + Pound + "5,000.", page.PriceNote);
+            Assert.Equal(PlaceSlugs.Surrey, page.Place?.Slug);
         }
 
         // A page left with "{price}" in it would show the mark to every visitor.
@@ -137,6 +139,7 @@ namespace DenidimWeb.Services.Data.Tests
 
             return new ExamplePageService(
                 new PortfolioService(projects, new EfDeletableEntityRepository<Sector>(context)),
+                new PlacesService(new EfDeletableEntityRepository<Place>(context)),
                 new ServicesService(new EfDeletableEntityRepository<Service>(context)),
                 projects);
         }
@@ -151,6 +154,8 @@ namespace DenidimWeb.Services.Data.Tests
             await new AddOnsSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
             await new SectorsSeeder().SeedAsync(context);
+            await context.SaveChangesAsync();
+            await new PlacesSeeder().SeedAsync(context);
             await context.SaveChangesAsync();
             await new PortfolioProjectsSeeder().SeedAsync(context);
             await context.SaveChangesAsync();

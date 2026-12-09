@@ -1,0 +1,73 @@
+/* Customer review cards (_ReviewCard.cshtml, Views/Reviews/Index.cshtml, Views/Places/Details.cshtml). */
+
+.review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.review-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.review-quote {
+    color: var(--colour-ink);
+    font-size: 1.1875rem;
+    line-height: 1.55;
+}
+
+.review-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--colour-line);
+}
+
+.review-author {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--colour-ink);
+}
+
+.review-meta .mono {
+    color: var(--colour-text-muted);
+}
+
+.review-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.review-links a {
+    color: var(--colour-drawing);
+    font: 500 0.71875rem/1.4 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--colour-line);
+    padding-bottom: 2px;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.review-links a:hover {
+    color: var(--colour-ink);
+    border-color: var(--colour-drawing);
+}
+
+@media (max-width: 900px) {
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .review-card {
+        padding: 24px 20px;
+    }
+}

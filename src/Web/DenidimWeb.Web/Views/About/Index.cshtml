@@ -75,6 +75,10 @@
         </div>
 
         <div class="about-links">
+            @if (this.Model.SurreyPlace != null)
+            {
+                <a class="about-link" href="@SiteAddresses.Place(this.Model.SurreyPlace.Slug)">Web design in @this.Model.SurreyPlace.Name</a>
+            }
             <a class="about-link" href="@SiteAddresses.Services">All services</a>
             <a class="about-link" href="@SiteAddresses.Pricing">All prices</a>
         </div>

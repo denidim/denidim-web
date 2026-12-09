@@ -131,6 +131,10 @@
                         {
                             <a href="@SiteAddresses.Service(this.Model.Example.Service.Slug)">@this.Model.Example.Service.Name</a>
                         }
+                        @if (this.Model.Place != null)
+                        {
+                            <a href="@SiteAddresses.Place(this.Model.Place.Slug)">@this.Model.Place.Name</a>
+                        }
                     </div>
                 </div>
             </aside>

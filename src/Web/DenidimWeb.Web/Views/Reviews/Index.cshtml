@@ -1,0 +1,26 @@
+@model ReviewsPageViewModel
+@* Customer reviews (css/components/review-card.css). Only shown once at least one visible
+   review exists in the database. *@
+<article class="reviews">
+    <header class="page-head">
+        <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForReviews()" />
+        <p class="tag mono">Reviews</p>
+        <h1>What our customers say.</h1>
+        <p class="lede">Real words from real UK business owners, with their name, their town and the work we did. Nothing bought, and nothing given in return for a discount.</p>
+        <div class="cta">
+            <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="@SiteAddresses.Work">See example sites</a>
+        </div>
+    </header>
+
+    <section class="part">
+        <div class="review-grid">
+            @foreach (ReviewCardViewModel review in this.Model.Reviews)
+            {
+                <partial name="_ReviewCard" model="review" />
+            }
+        </div>
+    </section>
+
+    <partial name="_Call" model="this.Model.Call" />
+</article>

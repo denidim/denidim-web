@@ -52,6 +52,26 @@ namespace DenidimWeb.Web
             };
         }
 
+        // Home, then the reviews page.
+        public static IReadOnlyList<BreadcrumbViewModel> ForReviews()
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Reviews" },
+            };
+        }
+
+        // Home, then a place's page ("Web design in Surrey").
+        public static IReadOnlyList<BreadcrumbViewModel> ForPlace(string name)
+        {
+            return new[]
+            {
+                new BreadcrumbViewModel { Name = "Home", Address = SiteAddresses.Home },
+                new BreadcrumbViewModel { Name = "Web design in " + name },
+            };
+        }
+
         // Home, then the contact page.
         public static IReadOnlyList<BreadcrumbViewModel> ForContact()
         {

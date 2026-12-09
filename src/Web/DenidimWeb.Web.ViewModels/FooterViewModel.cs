@@ -10,5 +10,11 @@ namespace DenidimWeb.Web.ViewModels
 
         // The kinds of business that have a page, in their own order.
         public IReadOnlyList<PageLinkViewModel> Sectors { get; set; }
+
+        // The places that have a page, in their own order.
+        public IReadOnlyList<PageLinkViewModel> Places { get; set; }
+
+        // True when at least one visible review exists and /reviews has a page.
+        public bool HasReviews { get; set; }
     }
 }

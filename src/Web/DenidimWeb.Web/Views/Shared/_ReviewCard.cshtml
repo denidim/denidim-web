@@ -1,0 +1,29 @@
+@model ReviewCardViewModel
+@* One real customer review (css/components/review-card.css), shared between /reviews and a
+   place's own page. *@
+<figure class="review-card">
+    <blockquote>
+        <p class="review-quote">“@this.Model.Text”</p>
+    </blockquote>
+    <figcaption class="review-meta">
+        <cite class="review-author">@this.Model.AuthorName</cite>
+        <span class="mono">@this.Model.Town · @this.Model.Job · @this.Model.GivenOnText</span>
+        @if (this.Model.Project != null || this.Model.Service != null || this.Model.Place != null)
+        {
+            <div class="review-links">
+                @if (this.Model.Project != null)
+                {
+                    <a href="@SiteAddresses.Example(this.Model.Project.Slug)">@this.Model.Project.Name</a>
+                }
+                @if (this.Model.Service != null)
+                {
+                    <a href="@SiteAddresses.Service(this.Model.Service.Slug)">@this.Model.Service.Name</a>
+                }
+                @if (this.Model.Place != null)
+                {
+                    <a href="@SiteAddresses.Place(this.Model.Place.Slug)">@this.Model.Place.Name</a>
+                }
+            </div>
+        }
+    </figcaption>
+</figure>

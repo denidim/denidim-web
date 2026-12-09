@@ -9,6 +9,7 @@ namespace DenidimWeb.Web.Tests
 
     using DenidimWeb.Data;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Places;
 
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
@@ -52,6 +53,37 @@ namespace DenidimWeb.Web.Tests
                     Assert.True(
                         links.TryGetValue(to, out HashSet<string> back) && back.Contains(page.Key),
                         page.Key + " leads to " + to + ", which does not lead back.");
+                }
+            }
+        }
+
+        [Fact]
+        public async Task EveryLinkBetweenAPlaceAndItsExamplesRunsBothWays()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            using IServiceScope scope = this.server.Services.CreateScope();
+            ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            List<Place> places = await database.Places
+                .Where(PlacePageRule.HasPage)
+                .Include(x => x.PortfolioProjects.Where(p => p.IsVisible))
+                .ToListAsync();
+
+            Assert.NotEmpty(places);
+
+            foreach (Place place in places)
+            {
+                string placeAddress = SiteAddresses.Place(place.Slug);
+                string placeMain = PageParts.Of(await client.GetStringAsync(placeAddress), "main");
+
+                foreach (PortfolioProject project in place.PortfolioProjects)
+                {
+                    string projectAddress = SiteAddresses.Example(project.Slug);
+                    string projectMain = PageParts.Of(await client.GetStringAsync(projectAddress), "main");
+
+                    Assert.Contains("href=\"" + projectAddress + "\"", placeMain);
+                    Assert.Contains("href=\"" + placeAddress + "\"", projectMain);
                 }
             }
         }

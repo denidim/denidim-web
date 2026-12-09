@@ -10,6 +10,8 @@ namespace DenidimWeb.Web.ViewModels.Pages
 
         public ServicePricesViewModel Prices { get; set; }
 
+        public PageLinkViewModel SurreyPlace { get; set; }
+
         public CallViewModel Call { get; set; }
     }
 }
