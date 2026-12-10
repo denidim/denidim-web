@@ -244,6 +244,43 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.False(result.Succeeded);
         }
 
+        // The buttons of the list change whether the site shows a review, and nothing else.
+        [Fact]
+        public async Task ShowingAndHidingChangesOnlyWhetherTheSiteShowsIt()
+        {
+            var id = await this.SaveAsync(Review("Switched Example", new DateOnly(2026, 12, 8), shown: false));
+
+            bool shown;
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                shown = await NewService(context).SetVisibleAsync(id, shown: true);
+            }
+
+            using (ApplicationDbContext fresh = this.database.NewContext())
+            {
+                Review saved = await fresh.Reviews.SingleAsync();
+                Assert.True(shown);
+                Assert.True(saved.IsVisible);
+                Assert.Equal("Switched Example", saved.AuthorName);
+            }
+
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                await NewService(context).SetVisibleAsync(id, shown: false);
+            }
+
+            using ApplicationDbContext after = this.database.NewContext();
+            Assert.False((await after.Reviews.SingleAsync()).IsVisible);
+        }
+
+        [Fact]
+        public async Task ShowingANumberWithNoReviewSaysSo()
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+
+            Assert.False(await NewService(context).SetVisibleAsync(404, shown: true));
+        }
+
         private static ReviewAdminService NewService(ApplicationDbContext context)
         {
             return new ReviewAdminService(

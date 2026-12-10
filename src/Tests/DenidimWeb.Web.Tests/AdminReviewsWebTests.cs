@@ -81,6 +81,32 @@ namespace DenidimWeb.Web.Tests
             Assert.DoesNotContain("/reviews</loc>", hiddenSitemap);
         }
 
+        // The buttons of the list do the same as the tick box, and land back on the list.
+        [Fact]
+        public async Task TheListsButtonsShowAndHideAReview()
+        {
+            HttpClient client = await this.server.SignedInClientAsync();
+            var id = await this.SaveAsync("Switched In List");
+
+            var hiddenList = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Reviews));
+            HttpResponseMessage shown = await FormPages.PostAsync(client, AdminAddresses.Reviews, AdminAddresses.ShowReview(id), new Dictionary<string, string>());
+            var shownList = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Reviews));
+            HttpResponseMessage shownPage = await client.GetAsync("/reviews");
+
+            Assert.Contains("action=\"" + AdminAddresses.ShowReview(id) + "\"", hiddenList);
+            Assert.Equal(HttpStatusCode.Redirect, shown.StatusCode);
+            Assert.Equal(AdminAddresses.Reviews, shown.Headers.Location.OriginalString);
+            Assert.Contains("The review is saved and on the site.", shownList);
+            Assert.Contains("action=\"" + AdminAddresses.HideReview(id) + "\"", shownList);
+            Assert.Equal(HttpStatusCode.OK, shownPage.StatusCode);
+
+            HttpResponseMessage hidden = await FormPages.PostAsync(client, AdminAddresses.Reviews, AdminAddresses.HideReview(id), new Dictionary<string, string>());
+            HttpResponseMessage hiddenPage = await client.GetAsync("/reviews");
+
+            Assert.Equal(AdminAddresses.Reviews, hidden.Headers.Location.OriginalString);
+            Assert.Equal(HttpStatusCode.NotFound, hiddenPage.StatusCode);
+        }
+
         [Fact]
         public async Task AWrongFormComesBackAsTypedWithEachMessageUnderItsBox()
         {

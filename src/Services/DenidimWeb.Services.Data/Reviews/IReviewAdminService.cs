@@ -27,5 +27,8 @@ namespace DenidimWeb.Services.Data.Reviews
         // Saves the changes to a review, or says what was wrong, or that there is none with the
         // number.
         Task<ReviewSaveResult> UpdateAsync(int id, ReviewInputModel input);
+
+        // Shows the review on the site, or hides it. False when there is none with the number.
+        Task<bool> SetVisibleAsync(int id, bool shown);
     }
 }

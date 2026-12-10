@@ -153,6 +153,19 @@ namespace DenidimWeb.Services.Data.Reviews
             return ReviewSaveResult.Saved();
         }
 
+        public async Task<bool> SetVisibleAsync(int id, bool shown)
+        {
+            Review review = await this.reviews.All().FirstOrDefaultAsync(review => review.Id == id);
+            if (review == null)
+            {
+                return false;
+            }
+
+            review.IsVisible = shown;
+            await this.reviews.SaveChangesAsync();
+            return true;
+        }
+
         private static string SummaryOf(int count)
         {
             return count switch

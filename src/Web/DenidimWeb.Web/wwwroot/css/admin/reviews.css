@@ -7,3 +7,9 @@
 .admin-kind.is-shown {
     color: var(--colour-ink);
 }
+
+/* The button that shows or hides a review, smaller than a page's own so the row stays one
+   line. */
+.admin-row .btn {
+    padding: 10px 14px;
+}

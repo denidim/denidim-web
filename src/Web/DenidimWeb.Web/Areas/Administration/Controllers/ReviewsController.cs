@@ -9,7 +9,7 @@ namespace DenidimWeb.Web.Areas.Administration.Controllers
 
     using Microsoft.AspNetCore.Mvc;
 
-    // The reviews: the list of them, shown and hidden, and a review added or edited. The public
+    // The reviews: the list of them, a review added or edited, and shown or hidden. The public
     // site has a controller of the same name, the one /reviews is drawn by. Every action here
     // therefore names its address from AdminAddresses and never leads by an action's name,
     // which could land on the public one.
@@ -92,6 +92,30 @@ namespace DenidimWeb.Web.Areas.Administration.Controllers
             }
 
             return await this.ShowEditAsync(id, form);
+        }
+
+        // The buttons of the list. Each answers with the line a saved review gets, which says
+        // what the site shows now.
+        [HttpPost(AdminAddresses.ShowReviewPattern)]
+        public Task<IActionResult> Show(int id)
+        {
+            return this.SetVisibleAsync(id, shown: true);
+        }
+
+        [HttpPost(AdminAddresses.HideReviewPattern)]
+        public Task<IActionResult> Hide(int id)
+        {
+            return this.SetVisibleAsync(id, shown: false);
+        }
+
+        private async Task<IActionResult> SetVisibleAsync(int id, bool shown)
+        {
+            if (!await this.reviews.SetVisibleAsync(id, shown))
+            {
+                return this.NotFound();
+            }
+
+            return this.BackToList(ReviewRules.SavedMessage(shown));
         }
 
         private IActionResult BackToList(string notice)

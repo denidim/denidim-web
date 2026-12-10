@@ -2,7 +2,8 @@
 @model ReviewListViewModel
 @* The reviews, shown and hidden, the newest first (css/admin/list.css, css/admin/reviews.css).
    Each row says in words whether the site shows the review, so the colour is only a help, and
-   its name leads to the review's own page. On a phone a row becomes a small card. *@
+   its name leads to the review's own page. Its button shows or hides it: a form, since it
+   changes the site. On a phone a row becomes a small card. *@
 @if (this.Model.Notice != null)
 {
     <p class="admin-notice" role="status">@this.Model.Notice</p>
@@ -26,6 +27,18 @@
                 <time datetime="@row.GivenOnMachine">@row.GivenOn</time>
                 <span class="admin-kind mono @row.StateClass">@row.State</span>
                 <span class="admin-from"><strong><a class="admin-link" href="@AdminAddresses.Review(row.Id)">@row.AuthorName</a></strong><small>@row.Town · @row.Job</small></span>
+                @if (row.IsVisible)
+                {
+                    <form class="admin-flags" method="post" action="@AdminAddresses.HideReview(row.Id)" asp-antiforgery="true">
+                        <button class="btn ghost" type="submit" aria-label="Hide the review by @row.AuthorName">Hide</button>
+                    </form>
+                }
+                else
+                {
+                    <form class="admin-flags" method="post" action="@AdminAddresses.ShowReview(row.Id)" asp-antiforgery="true">
+                        <button class="btn ghost" type="submit" aria-label="Show the review by @row.AuthorName">Show</button>
+                    </form>
+                }
             </li>
         }
     </ol>
