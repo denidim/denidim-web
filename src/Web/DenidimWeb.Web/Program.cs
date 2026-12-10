@@ -80,6 +80,16 @@ namespace DenidimWeb.Web
             services.AddIdentity<ApplicationUser, ApplicationRole>(IdentityOptionsProvider.GetIdentityOptions)
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+            // Where a browser is sent from an address of the admin panel when it is not signed
+            // in as the administrator. Set after AddIdentity, which sets its own: /Account/Login,
+            // a page this site does not have. The cookie keeps the framework's name, which
+            // /cookies names (SiteCookies).
+            services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = AdminAddresses.SignIn;
+                options.AccessDeniedPath = AdminAddresses.SignIn;
+            });
+
             // The keys that sign the login cookie, the antiforgery tokens and the time stamp on
             // each public form. Told nothing, the framework keeps them in the user's profile,
             // which on the server is inside the container, and a deploy throws the container
@@ -291,6 +301,15 @@ namespace DenidimWeb.Web
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
                 headers["X-Frame-Options"] = "SAMEORIGIN";
                 headers["Cross-Origin-Opener-Policy"] = "same-origin";
+
+                // The admin panel stays out of search results through this header, and robots.txt
+                // does not name it: a search engine that robots.txt keeps off a page never reads
+                // the page's noindex, and may still list its address.
+                if (context.Request.Path.StartsWithSegments(AdminAddresses.Start))
+                {
+                    headers["X-Robots-Tag"] = "noindex, nofollow";
+                }
+
                 return next(context);
             });
 
@@ -351,6 +370,9 @@ namespace DenidimWeb.Web
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // The admin panel is one area, at AdminAddresses.Start. Its route comes first: the
+            // default one would take "administration" for the name of a controller.
+            app.MapControllerRoute("areas", "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
             app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
         }
 

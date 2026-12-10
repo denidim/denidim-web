@@ -1,0 +1,16 @@
+namespace DenidimWeb.Web
+{
+    // The addresses of the admin panel that more than one place names, each written once: the
+    // sign-in cookie's options, the panel's menu, its forms and the tests all take them from
+    // here. The public pages' addresses are in SiteAddresses.
+    public static class AdminAddresses
+    {
+        // What every address of the panel starts with, and the dashboard's own address. An
+        // answer under it is kept out of search engines (Program.cs).
+        public const string Start = "/administration";
+
+        // The door: where a browser that is not signed in is sent from any address of the
+        // panel.
+        public const string SignIn = Start + "/sign-in";
+    }
+}

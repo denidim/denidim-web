@@ -176,6 +176,13 @@ type(scope): short imperative title
     one the page does not name. What `/privacy` says is a promise too: a change that alters a
     fact on it (a new form, a new company that handles the data, counting visits) changes the
     page in the same commit.
+21. **The admin panel is one area on one base controller.** Every controller under
+    `Areas/Administration` inherits `AdministrationController`, which asks for the
+    administrator's role. Its addresses are in `AdminAddresses`, and its menu in `AdminMenu`,
+    where a place joins with the page it leads to. Its styles are a bundle of their own
+    (`AdminStylesheets`), so no visitor downloads them. Its answers carry
+    `X-Robots-Tag: noindex`, and `robots.txt` does not name it. A test walks every action of the
+    area (`AdministrationGateWebTests`).
 
 ---
 

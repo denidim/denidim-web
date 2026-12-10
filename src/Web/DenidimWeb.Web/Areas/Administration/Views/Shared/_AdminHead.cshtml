@@ -1,0 +1,11 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@* What every page of the admin panel puts in its head, the door's too. No description, no
+   canonical link and no share card: the panel is for the business alone and is kept out of
+   search (the X-Robots-Tag header, Program.cs). The title ends with the business's name, as on
+   any page Google never shows (PageTitle). *@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>@EnvironmentMark.TitlePrefix(HostEnvironment)@PageTitle.Full(this.ViewData["Title"] as string, null)</title>
+<link rel="stylesheet" href="~/css/admin.min.css" />
+<link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+<link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true" />

@@ -15,29 +15,29 @@
         }
     }
 
-    // The menu on a phone (_Header.cshtml). The button with three lines opens and shuts the
-    // list under the bar, and says which of the two it is to a screen reader. Escape shuts it
-    // and puts the keyboard back on the button. On a wide screen the button is not drawn and
+    // The menu on a phone: the public pages' (_Header.cshtml, the button with three lines) and
+    // the admin panel's (_AdminLayout.cshtml, the "Menu" button). The button opens and shuts
+    // the list under the bar, and says which of the two it is to a screen reader. Escape shuts
+    // it and puts the keyboard back on the button. On a wide screen the button is not drawn and
     // none of this is reached.
-    const bar = document.querySelector('.bar');
-    const burger = bar ? bar.querySelector('.burger') : null;
-    if (burger) {
+    document.querySelectorAll('.bar .burger, .admin-menu .admin-menu-button').forEach(function (button) {
+        const bar = button.closest('.bar, .admin-menu');
         const setOpen = function (open) {
             bar.classList.toggle('is-open', open);
-            burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
         };
 
-        burger.addEventListener('click', function () {
+        button.addEventListener('click', function () {
             setOpen(!bar.classList.contains('is-open'));
         });
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && bar.classList.contains('is-open')) {
                 setOpen(false);
-                burger.focus();
+                button.focus();
             }
         });
-    }
+    });
 
     // Cloudflare's "are you a person" check (the _FormGuard partial) is fetched the first time the
     // visitor touches a form that carries it, not with the page: fetched with the page it is the

@@ -1,0 +1,43 @@
+@* The frame of every page of the admin panel but its door: the menu across the top, and the
+   page under it (css/admin/frame.css). On a phone the menu folds under one "Menu" button,
+   which site.js opens.
+
+   No cookie notice, no footer and no motion: the panel is a tool for the business, not a page
+   for visitors. site.js comes for the menu, and for the lock that stops a form being sent
+   twice. *@
+@{
+    var places = AdminMenu.For(this.ViewContext.RouteData.Values["controller"] as string);
+}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <partial name="_AdminHead" />
+</head>
+<body class="admin">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <partial name="_EnvironmentStrip" />
+
+    <div class="admin-frame">
+        <header class="admin-menu">
+            <partial name="_AdminMark" />
+            <button class="admin-menu-button mono" type="button" aria-expanded="false" aria-controls="admin-nav admin-out">Menu</button>
+            <nav id="admin-nav" class="admin-nav mono" aria-label="Admin panel">
+                @foreach (var place in places)
+                {
+                    <a href="@place.Address" aria-current="@(place.IsCurrent ? "page" : null)">@place.Name</a>
+                }
+            </nav>
+            <div id="admin-out" class="admin-out mono">
+                <a href="@SiteAddresses.Home">View the site</a>
+            </div>
+        </header>
+
+        <main id="main" class="admin-main">
+            @this.RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await this.RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
