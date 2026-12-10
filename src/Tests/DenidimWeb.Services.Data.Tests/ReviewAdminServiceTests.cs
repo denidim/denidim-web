@@ -13,11 +13,13 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Web.ViewModels.Administration.Reviews;
 
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging.Abstractions;
 
     using Xunit;
 
     // The reviews in the admin panel, on a real database: the list of them, shown and hidden,
-    // and a review added and edited with its ties to a service, an example and a place.
+    // a review added and edited with its ties to a service, an example and a place, shown and
+    // hidden, and deleted.
     public sealed class ReviewAdminServiceTests : IDisposable
     {
         private readonly TestDatabase database = new TestDatabase();
@@ -281,13 +283,56 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.False(await NewService(context).SetVisibleAsync(404, shown: true));
         }
 
+        // The page that asks before a delete says whose review it is, in the list's own words.
+        [Fact]
+        public async Task OneReviewIsGivenAsTheListShowsIt()
+        {
+            var id = await this.SaveAsync(Review("Asked Example", new DateOnly(2026, 12, 8), shown: true));
+
+            using ApplicationDbContext context = this.database.NewContext();
+            ReviewRowViewModel row = await NewService(context).GetRowAsync(id);
+
+            Assert.Equal("Asked Example", row.AuthorName);
+            Assert.Equal("8 Dec 2026", row.GivenOn);
+            Assert.Equal("Shown", row.State);
+            Assert.Null(await NewService(context).GetRowAsync(404));
+        }
+
+        // A review holds a person's name, so a deleted one is gone from the table, not hidden
+        // in it. The others stay.
+        [Fact]
+        public async Task ADeletedReviewIsGoneFromTheTableAndTheOthersStay()
+        {
+            var goneId = await this.SaveAsync(Review("Gone Example", new DateOnly(2026, 12, 7), shown: true));
+            var keptId = await this.SaveAsync(Review("Kept Example", new DateOnly(2026, 12, 8), shown: true));
+
+            bool deleted;
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                deleted = await NewService(context).DeleteAsync(goneId);
+            }
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+            Assert.True(deleted);
+            Assert.Equal(new[] { keptId }, fresh.Reviews.Select(review => review.Id).ToArray());
+        }
+
+        [Fact]
+        public async Task DeletingANumberWithNoReviewSaysSo()
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+
+            Assert.False(await NewService(context).DeleteAsync(404));
+        }
+
         private static ReviewAdminService NewService(ApplicationDbContext context)
         {
             return new ReviewAdminService(
                 new EfRepository<Review>(context),
                 new EfDeletableEntityRepository<Service>(context),
                 new EfDeletableEntityRepository<PortfolioProject>(context),
-                new EfDeletableEntityRepository<Place>(context));
+                new EfDeletableEntityRepository<Place>(context),
+                NullLogger<ReviewAdminService>.Instance);
         }
 
         private static Review Review(string author, DateOnly givenOn, bool shown)

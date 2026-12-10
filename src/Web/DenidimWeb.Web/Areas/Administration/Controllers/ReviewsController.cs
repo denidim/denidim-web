@@ -9,10 +9,10 @@ namespace DenidimWeb.Web.Areas.Administration.Controllers
 
     using Microsoft.AspNetCore.Mvc;
 
-    // The reviews: the list of them, a review added or edited, and shown or hidden. The public
-    // site has a controller of the same name, the one /reviews is drawn by. Every action here
-    // therefore names its address from AdminAddresses and never leads by an action's name,
-    // which could land on the public one.
+    // The reviews: the list of them, a review added or edited, shown or hidden, and deleted for
+    // good. The public site has a controller of the same name, the one /reviews is drawn by.
+    // Every action here therefore names its address from AdminAddresses and never leads by an
+    // action's name, which could land on the public one.
     public class ReviewsController : AdministrationController
     {
         // Carries the line of what was just done across the redirect back to the list.
@@ -108,6 +108,32 @@ namespace DenidimWeb.Web.Areas.Administration.Controllers
             return this.SetVisibleAsync(id, shown: false);
         }
 
+        // The page that asks, and says what will be gone. Deleting is a form sent from it, so no
+        // link and no script can delete a review by itself.
+        [HttpGet(AdminAddresses.DeleteReviewPattern)]
+        public async Task<IActionResult> Delete(int id)
+        {
+            ReviewRowViewModel model = await this.reviews.GetRowAsync(id);
+            if (model == null)
+            {
+                return this.NotFound();
+            }
+
+            this.SetPageMeta("Delete this review", description: null, canonical: null);
+            return this.View(model);
+        }
+
+        [HttpPost(AdminAddresses.DeleteReviewPattern)]
+        public async Task<IActionResult> DeleteForGood(int id)
+        {
+            if (!await this.reviews.DeleteAsync(id))
+            {
+                return this.NotFound();
+            }
+
+            return this.BackToList(ReviewRules.DeletedMessage);
+        }
+
         private async Task<IActionResult> SetVisibleAsync(int id, bool shown)
         {
             if (!await this.reviews.SetVisibleAsync(id, shown))
@@ -141,8 +167,11 @@ namespace DenidimWeb.Web.Areas.Administration.Controllers
 
         private async Task<IActionResult> ShowEditAsync(int id, ReviewInputModel form)
         {
+            ReviewFormPageViewModel model = await this.FormPageAsync(AdminAddresses.Review(id), form);
+            model.DeleteAddress = AdminAddresses.DeleteReview(id);
+
             this.SetPageMeta("Edit the review", description: null, canonical: null);
-            return this.View(nameof(this.Edit), await this.FormPageAsync(AdminAddresses.Review(id), form));
+            return this.View(nameof(this.Edit), model);
         }
 
         private async Task<ReviewFormPageViewModel> FormPageAsync(string address, ReviewInputModel form)

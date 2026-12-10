@@ -41,8 +41,9 @@ namespace DenidimWeb.Web
 
         // The list of reviews, shown and hidden, the form of a new one, and the form of one that
         // is there, by its number, which is its page. The buttons of the list that show a review
-        // and hide it send a form each to an address of its own. A route is the pattern; a link
-        // is made with Review(id), ShowReview(id) or HideReview(id).
+        // and hide it send a form each to an address of its own, and the page that asks before
+        // one is deleted is sent back to its own. A route is the pattern; a link is made with
+        // Review(id), ShowReview(id), HideReview(id) or DeleteReview(id).
         public const string Reviews = Start + "/reviews";
 
         public const string NewReview = Reviews + "/new";
@@ -52,6 +53,8 @@ namespace DenidimWeb.Web
         public const string ShowReviewPattern = ReviewPattern + "/show";
 
         public const string HideReviewPattern = ReviewPattern + "/hide";
+
+        public const string DeleteReviewPattern = ReviewPattern + "/delete";
 
         public static string Enquiry(int id)
         {
@@ -76,6 +79,11 @@ namespace DenidimWeb.Web
         public static string HideReview(int id)
         {
             return Review(id) + "/hide";
+        }
+
+        public static string DeleteReview(int id)
+        {
+            return Review(id) + "/delete";
         }
     }
 }

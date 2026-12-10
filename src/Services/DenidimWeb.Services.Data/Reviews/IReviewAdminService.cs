@@ -30,5 +30,12 @@ namespace DenidimWeb.Services.Data.Reviews
 
         // Shows the review on the site, or hides it. False when there is none with the number.
         Task<bool> SetVisibleAsync(int id, bool shown);
+
+        // One review as the list shows it, for the page that asks before it is deleted, or null
+        // when there is none with the number.
+        Task<ReviewRowViewModel> GetRowAsync(int id);
+
+        // Takes the review out of the table for good. False when there is none with the number.
+        Task<bool> DeleteAsync(int id);
     }
 }

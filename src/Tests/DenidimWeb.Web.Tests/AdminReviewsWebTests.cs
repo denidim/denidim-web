@@ -165,14 +165,40 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("<option value=\"" + PlaceSlugs.Surrey + "\" selected=\"selected\">", page);
         }
 
+        // A review's page leads to the page that asks, which names the review, and only its form
+        // deletes it. Then the browser is back on the panel's list.
+        [Fact]
+        public async Task AReviewDeletedThroughThePageThatAsksIsGone()
+        {
+            HttpClient client = await this.server.SignedInClientAsync();
+            var id = await this.SaveAsync("Deleted Example");
+
+            var page = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Review(id)));
+            var asking = await FormPages.PageOf(await client.GetAsync(AdminAddresses.DeleteReview(id)));
+            var stillThere = this.CountOf("Deleted Example");
+            HttpResponseMessage deleted = await FormPages.PostAsync(client, AdminAddresses.DeleteReview(id), new Dictionary<string, string>());
+            var list = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Reviews));
+
+            Assert.Contains("href=\"" + AdminAddresses.DeleteReview(id) + "\"", page);
+            Assert.Contains("<h1>Delete this review for good?</h1>", asking);
+            Assert.Contains("<strong>Deleted Example</strong>, Epsom", asking);
+            Assert.Equal(1, stillThere);
+            Assert.Equal(HttpStatusCode.Redirect, deleted.StatusCode);
+            Assert.Equal(AdminAddresses.Reviews, deleted.Headers.Location.OriginalString);
+            Assert.Contains("The review has been deleted for good.", list);
+            Assert.Equal(0, this.CountOf("Deleted Example"));
+        }
+
         [Fact]
         public async Task ANumberWithNoReviewAnswersNotFound()
         {
             HttpClient client = await this.server.SignedInClientAsync();
 
-            HttpResponseMessage answer = await client.GetAsync(AdminAddresses.Review(999999));
+            HttpResponseMessage page = await client.GetAsync(AdminAddresses.Review(999999));
+            HttpResponseMessage asking = await client.GetAsync(AdminAddresses.DeleteReview(999999));
 
-            Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, page.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, asking.StatusCode);
         }
 
         // The form as a person fills it in, tied to nothing.

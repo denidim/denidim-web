@@ -12,6 +12,7 @@ namespace DenidimWeb.Services.Data.Reviews
     using DenidimWeb.Web.ViewModels.Administration.Reviews;
 
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
 
     // The reviews in the admin panel. A review is shown on the site only when it is marked so,
     // and the public pages ask nothing else: /reviews, its link in the footer and its line in
@@ -29,52 +30,41 @@ namespace DenidimWeb.Services.Data.Reviews
         private readonly IDeletableEntityRepository<Service> services;
         private readonly IDeletableEntityRepository<PortfolioProject> projects;
         private readonly IDeletableEntityRepository<Place> places;
+        private readonly ILogger<ReviewAdminService> logger;
 
         public ReviewAdminService(
             IRepository<Review> reviews,
             IDeletableEntityRepository<Service> services,
             IDeletableEntityRepository<PortfolioProject> projects,
-            IDeletableEntityRepository<Place> places)
+            IDeletableEntityRepository<Place> places,
+            ILogger<ReviewAdminService> logger)
         {
             this.reviews = reviews;
             this.services = services;
             this.projects = projects;
             this.places = places;
+            this.logger = logger;
         }
 
         // The same order as the public pages, so the list reads as /reviews does.
         public async Task<ReviewListViewModel> GetListAsync()
         {
-            var rows = await this.reviews.AllAsNoTracking()
+            List<Review> rows = await this.reviews.AllAsNoTracking()
                 .OrderByDescending(review => review.GivenOn)
                 .ThenByDescending(review => review.Id)
-                .Select(review => new
-                {
-                    review.Id,
-                    review.GivenOn,
-                    review.AuthorName,
-                    review.Town,
-                    review.Job,
-                    review.IsVisible,
-                })
                 .ToListAsync();
 
             return new ReviewListViewModel
             {
                 Summary = SummaryOf(rows.Count),
-                Rows = rows
-                    .Select(row => new ReviewRowViewModel
-                    {
-                        Id = row.Id,
-                        GivenOn = row.GivenOn.ToString(ShownFormat, CultureInfo.InvariantCulture),
-                        GivenOnMachine = row.GivenOn.ToString(MachineFormat, CultureInfo.InvariantCulture),
-                        AuthorName = row.AuthorName,
-                        Town = row.Town,
-                        Job = row.Job,
-                        IsVisible = row.IsVisible,
-                    })
-                    .ToList(),
+                Rows = rows.Select(RowOf).ToList(),
             };
+        }
+
+        public async Task<ReviewRowViewModel> GetRowAsync(int id)
+        {
+            Review review = await this.reviews.AllAsNoTracking().FirstOrDefaultAsync(review => review.Id == id);
+            return review == null ? null : RowOf(review);
         }
 
         public ReviewInputModel NewForm()
@@ -164,6 +154,37 @@ namespace DenidimWeb.Services.Data.Reviews
             review.IsVisible = shown;
             await this.reviews.SaveChangesAsync();
             return true;
+        }
+
+        // A review holds a person's name and has no "deleted" mark, so deleting takes the row
+        // out of the table. The log keeps its number only: nothing the customer wrote.
+        public async Task<bool> DeleteAsync(int id)
+        {
+            Review review = await this.reviews.All().FirstOrDefaultAsync(review => review.Id == id);
+            if (review == null)
+            {
+                return false;
+            }
+
+            this.reviews.Delete(review);
+            await this.reviews.SaveChangesAsync();
+
+            this.logger.LogInformation("Review {ReviewId} was deleted in the admin panel.", id);
+            return true;
+        }
+
+        private static ReviewRowViewModel RowOf(Review review)
+        {
+            return new ReviewRowViewModel
+            {
+                Id = review.Id,
+                GivenOn = review.GivenOn.ToString(ShownFormat, CultureInfo.InvariantCulture),
+                GivenOnMachine = review.GivenOn.ToString(MachineFormat, CultureInfo.InvariantCulture),
+                AuthorName = review.AuthorName,
+                Town = review.Town,
+                Job = review.Job,
+                IsVisible = review.IsVisible,
+            };
         }
 
         private static string SummaryOf(int count)
