@@ -15,5 +15,13 @@ namespace DenidimWeb.Web
 
         // The button in the panel's menu sends a form here.
         public const string SignOut = Start + "/sign-out";
+
+        // The administrator's own account, and the two forms on its page: the password and the
+        // email they sign in with.
+        public const string Account = Start + "/account";
+
+        public const string ChangePassword = Account + "/password";
+
+        public const string ChangeEmail = Account + "/email";
     }
 }

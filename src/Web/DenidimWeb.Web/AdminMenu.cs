@@ -16,6 +16,7 @@ namespace DenidimWeb.Web
             return new[]
             {
                 Place("Dashboard", AdminAddresses.Start, "Dashboard", controller),
+                Place("Account", AdminAddresses.Account, "Account", controller),
             };
         }
 

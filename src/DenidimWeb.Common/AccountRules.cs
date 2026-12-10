@@ -10,13 +10,35 @@ namespace DenidimWeb.Common
 
         public const int PauseMinutes = 5;
 
+        // The longest address the email standard allows. Identity's column holds 256, so a
+        // longer one would fail in the database instead of under its box.
+        public const int EmailMaxLength = 254;
+
         public const string EmailRequiredMessage = "Enter the email you sign in with.";
 
         public const string EmailShapeMessage = "Enter a full email address, for example name@example.com.";
 
         public const string PasswordRequiredMessage = "Enter your password.";
 
+        public const string NewPasswordRequiredMessage = "Enter a new password.";
+
+        // {1} is the shortest length, written in by the attribute that checks it ([MinLength]),
+        // so the page says GlobalConstants.PasswordMinimumLength, the number Identity counts by.
+        public const string PasswordTooShortMessage = "Use at least {1} characters.";
+
+        public const string PasswordAgainRequiredMessage = "Type the new password again.";
+
+        public const string PasswordsDifferMessage = "The two passwords are not the same.";
+
+        public const string WrongCurrentPasswordMessage = "That is not your current password.";
+
+        public const string PasswordChangedMessage = "Your password has been changed. Use the new one the next time you sign in.";
+
         public const string SignedOutMessage = "You've signed out.";
+
+        // Under the box of a new password, wherever one is chosen.
+        public static readonly string NewPasswordHint =
+            $"At least {GlobalConstants.PasswordMinimumLength} characters. A few words in a row work well.";
 
         // Said after every sign-in that fails, whatever the reason: a wrong password, an address
         // that is not the login, a login that is paused. One sentence for all three tells a
@@ -24,5 +46,10 @@ namespace DenidimWeb.Common
         // just have run into.
         public static readonly string SignInFailedMessage =
             $"That email and password don't match. After {WrongPasswordsBeforePause} wrong tries in a row, sign-in pauses for {PauseMinutes} minutes.";
+
+        public static string EmailChangedMessage(string email)
+        {
+            return $"You now sign in as {email}. A forgotten password is reset through it too.";
+        }
     }
 }

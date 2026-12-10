@@ -33,6 +33,7 @@ namespace DenidimWeb.Web
             "/css/admin/frame.css",
             "/css/admin/form.css",
             "/css/admin/door.css",
+            "/css/admin/account.css",
         };
     }
 }

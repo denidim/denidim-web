@@ -1,5 +1,6 @@
 namespace DenidimWeb.Web.Services.Accounts
 {
+    using System.Security.Claims;
     using System.Threading.Tasks;
 
     using DenidimWeb.Data.Models;
@@ -43,6 +44,65 @@ namespace DenidimWeb.Web.Services.Accounts
         public Task SignOutAsync()
         {
             return this.signInManager.SignOutAsync();
+        }
+
+        public async Task<string> GetLoginEmailAsync(ClaimsPrincipal admin)
+        {
+            ApplicationUser user = await this.signInManager.UserManager.GetUserAsync(admin);
+            return user?.Email;
+        }
+
+        public async Task<IdentityResult> ChangePasswordAsync(ClaimsPrincipal admin, string currentPassword, string newPassword)
+        {
+            UserManager<ApplicationUser> users = this.signInManager.UserManager;
+            ApplicationUser user = await users.GetUserAsync(admin);
+            if (user == null)
+            {
+                return IdentityResult.Failed(users.ErrorDescriber.DefaultError());
+            }
+
+            IdentityResult result = await users.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (result.Succeeded)
+            {
+                // A new password ends every sign-in made with the old one, this one included.
+                // Signing this browser in again keeps the administrator where they are. Any other
+                // browser is signed out the next time Identity checks, within half an hour.
+                await this.signInManager.RefreshSignInAsync(user);
+                this.logger.LogInformation("The administrator's password was changed in the admin panel.");
+            }
+
+            return result;
+        }
+
+        public async Task<IdentityResult> ChangeLoginEmailAsync(ClaimsPrincipal admin, string newEmail, string currentPassword)
+        {
+            UserManager<ApplicationUser> users = this.signInManager.UserManager;
+            ApplicationUser user = await users.GetUserAsync(admin);
+            if (user == null)
+            {
+                return IdentityResult.Failed(users.ErrorDescriber.DefaultError());
+            }
+
+            if (!await users.CheckPasswordAsync(user, currentPassword))
+            {
+                return IdentityResult.Failed(users.ErrorDescriber.PasswordMismatch());
+            }
+
+            // The user name is kept the same as the email, as FirstAdministrator made it. One
+            // save, which also ends every other sign-in to the account. Identity refuses a name
+            // another account holds, and then nothing is saved.
+            user.UserName = newEmail;
+            user.Email = newEmail;
+            user.EmailConfirmed = true;
+
+            IdentityResult result = await users.UpdateSecurityStampAsync(user);
+            if (result.Succeeded)
+            {
+                await this.signInManager.RefreshSignInAsync(user);
+                this.logger.LogInformation("The administrator's login email was changed in the admin panel.");
+            }
+
+            return result;
         }
     }
 }

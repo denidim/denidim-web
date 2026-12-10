@@ -1,0 +1,24 @@
+/* The account page (Areas/Administration/Views/Account/Index.cshtml): its two forms side by
+   side, each in a card, and under them the button that signs out. On a phone, one under the
+   other. */
+
+.admin-account {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-card h2 {
+    margin-bottom: 24px;
+}
+
+.admin-account-out {
+    margin-top: 32px;
+}
+
+@media (max-width: 900px) {
+    .admin-account {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

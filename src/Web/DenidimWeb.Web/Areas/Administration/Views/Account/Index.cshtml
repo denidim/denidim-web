@@ -1,0 +1,75 @@
+@using DenidimWeb.Web.ViewModels.Administration.Account
+@model AccountPageViewModel
+@* The administrator's own account (css/admin/account.css). Two forms, each sent to an address
+   of its own and answered on this page: one that is wrong comes back with a message under each
+   box, the other one empty. A password box never comes back filled in. The words are written
+   here, and the messages are AccountRules'.
+
+   The forms work without a script: the server checks them and answers. forms.js checks them in
+   the browser first, by the same rules, read from the data-val attributes. *@
+@if (this.Model.Notice != null)
+{
+    <p class="admin-notice" role="status">@this.Model.Notice</p>
+}
+<div class="admin-head">
+    <div>
+        <h1>Account</h1>
+        <p>You sign in as @this.Model.LoginEmail.</p>
+    </div>
+</div>
+
+<div class="admin-account">
+    <section class="admin-card" aria-labelledby="password-heading">
+        <h2 id="password-heading">Change password</h2>
+        <form method="post" asp-action="ChangePassword" novalidate>
+            <div class="field">
+                <label asp-for="Password.CurrentPassword">Current password</label>
+                <input asp-for="Password.CurrentPassword" type="password" autocomplete="current-password" />
+                <span class="validation-error" asp-validation-for="Password.CurrentPassword"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password.NewPassword">New password</label>
+                <p class="field-hint" id="new-password-hint">@AccountRules.NewPasswordHint</p>
+                <input asp-for="Password.NewPassword" type="password" autocomplete="new-password" aria-describedby="new-password-hint" />
+                <span class="validation-error" asp-validation-for="Password.NewPassword"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password.ConfirmPassword">New password again</label>
+                <input asp-for="Password.ConfirmPassword" type="password" autocomplete="new-password" />
+                <span class="validation-error" asp-validation-for="Password.ConfirmPassword"></span>
+            </div>
+            <div class="form-send">
+                <button class="btn" type="submit">Change password <span aria-hidden="true">→</span></button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-card" aria-labelledby="email-heading">
+        <h2 id="email-heading">Change the email you sign in with</h2>
+        <form method="post" asp-action="ChangeEmail" novalidate>
+            <div class="field">
+                <label asp-for="Email.NewEmail">New email</label>
+                <input asp-for="Email.NewEmail" type="email" inputmode="email" autocomplete="email" />
+                <span class="validation-error" asp-validation-for="Email.NewEmail"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Email.CurrentPassword">Current password</label>
+                <input asp-for="Email.CurrentPassword" type="password" autocomplete="current-password" />
+                <span class="validation-error" asp-validation-for="Email.CurrentPassword"></span>
+            </div>
+            <div class="form-send">
+                <button class="btn" type="submit">Change email <span aria-hidden="true">→</span></button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@* The same form as the menu's button: signing out changes something, so it is sent, not
+   followed. *@
+<form class="admin-account-out" method="post" action="@AdminAddresses.SignOut" asp-antiforgery="true">
+    <button class="btn ghost" type="submit">Sign out</button>
+</form>
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+}
