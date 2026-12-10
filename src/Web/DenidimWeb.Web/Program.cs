@@ -147,6 +147,11 @@ namespace DenidimWeb.Web
                     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
                 });
 
+            // An address built from a controller's and an action's names is written in lower
+            // case, like every address written out in SiteAddresses. Without it it keeps their
+            // capitals, and the same page has two spellings.
+            services.AddRouting(options => options.LowercaseUrls = true);
+
             // WebOptimizer: the stylesheets combined into one minified file, in the order
             // SiteStylesheets lists them. Its tag helper stamps the layout's link with a hash of
             // the combined content, so a change in any source file changes the address and no
