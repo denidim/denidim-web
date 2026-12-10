@@ -70,5 +70,21 @@ namespace DenidimWeb.Web.Tests
 
             Assert.Contains("<dd>" + EnquiryRules.KeepMonths + " months after we last hear from you, unless it turns into a job.</dd>", main);
         }
+
+        // The count of visits is named on the page from the commit that starts it, with the way
+        // to switch it off: the law's exception for counting asks for both.
+        [Fact]
+        public async Task ThePageNamesTheCountOfVisitsAndLinksToTheSwitch()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync(Address)), "main");
+
+            Assert.Contains("We also count visits, as plain numbers that say nothing about you.", main);
+            Assert.Contains("<dt>Counting visits</dt>", main);
+            Assert.Contains("<a href=\"" + SiteAddresses.CountSwitch + "\">cookies page</a>", main);
+            Assert.Contains("<dt>The count of visits</dt>", main);
+            Assert.DoesNotContain("has no analytics", main);
+        }
     }
 }

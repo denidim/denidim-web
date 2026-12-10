@@ -37,6 +37,20 @@
         </div>
         <partial name="_CountRows" model="this.Model.Visitors" />
         <p class="fine">Counting since <time datetime="@this.Model.Visitors.CountingSinceMachine">@this.Model.Visitors.CountingSince</time>. A visit is a page reached from outside the site, so the same person coming back is counted again.</p>
+        @if (this.Model.ThisBrowserIsCounted)
+        {
+            <form class="admin-state" method="post" action="@AdminAddresses.DontCountThisBrowser" asp-antiforgery="true">
+                <span>This browser is counted.</span>
+                <button class="btn ghost" type="submit">Don't count this browser</button>
+            </form>
+        }
+        else
+        {
+            <form class="admin-state" method="post" action="@AdminAddresses.CountThisBrowser" asp-antiforgery="true">
+                <span>This browser is not counted.</span>
+                <button class="btn ghost" type="submit">Count this browser</button>
+            </form>
+        }
     </section>
 
     <section id="@AdminAddresses.HeardAboutTable" aria-labelledby="heard-about-heading">

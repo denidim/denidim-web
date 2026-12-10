@@ -16,5 +16,10 @@ namespace DenidimWeb.Web.ViewModels.Administration
 
         // How the people who sent an enquiry heard about us.
         public CountTableViewModel HeardAbout { get; set; }
+
+        // Whether this browser's looks at the public site are counted once it is signed out. A
+        // browser that has opened the panel is not, unless the button under the first table
+        // put it back.
+        public bool ThisBrowserIsCounted { get; set; }
     }
 }

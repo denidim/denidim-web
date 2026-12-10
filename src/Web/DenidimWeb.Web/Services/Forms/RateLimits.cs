@@ -26,9 +26,16 @@ namespace DenidimWeb.Web.Services.Forms
         // forms, and the forms do not use up the door's tries.
         public const string AccountPolicy = "account";
 
+        // The pages' script saying what a visitor did, and the switch on /cookies that leaves a
+        // browser out of the count. A page sends three words at the most. An allowance of its
+        // own, so the count cannot use up the forms' tries, and the other way round.
+        public const string CountsPolicy = "counts";
+
         public const string FormPostsKey = "RateLimiting:FormPostsPerWindow";
 
         public const string FormWindowMinutesKey = "RateLimiting:FormWindowMinutes";
+
+        public const string CountsKey = "RateLimiting:CountsPerMinute";
 
         // Ten, not fewer: a submission the form's own rules refuse counts too, and a mobile
         // network can put many visitors behind one address.
@@ -36,11 +43,14 @@ namespace DenidimWeb.Web.Services.Forms
 
         private const int DefaultFormWindowMinutes = 10;
 
+        private const int DefaultCountsPerMinute = 60;
+
         public static void Configure(RateLimiterOptions options)
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(FormsPolicy, httpContext => SentFormsWindow(httpContext, FormsPolicy));
             options.AddPolicy(AccountPolicy, httpContext => SentFormsWindow(httpContext, AccountPolicy));
+            options.AddPolicy(CountsPolicy, CountsWindow);
             options.OnRejected = OnRejectedAsync;
         }
 
@@ -85,6 +95,22 @@ namespace DenidimWeb.Web.Services.Forms
                 {
                     PermitLimit = permits,
                     Window = TimeSpan.FromMinutes(minutes),
+                    QueueLimit = 0,
+                });
+        }
+
+        // A minute's allowance for each visitor, read the same way as the forms' own.
+        private static RateLimitPartition<string> CountsWindow(HttpContext httpContext)
+        {
+            IConfiguration configuration = httpContext.RequestServices.GetRequiredService<IConfiguration>();
+            var permits = Read(configuration, CountsKey, DefaultCountsPerMinute);
+
+            return RateLimitPartition.GetFixedWindowLimiter(
+                CountsPolicy + ":" + ClientKey(httpContext.Connection.RemoteIpAddress),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = permits,
+                    Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 });
         }

@@ -8,12 +8,13 @@ namespace DenidimWeb.Services.Data.Pages
     // each by its name in SiteCookies.
     public class CookiesPageService : ICookiesPageService
     {
-        public CookiesPageViewModel Get()
+        public CookiesPageViewModel Get(bool visitsAreCounted)
         {
             return new CookiesPageViewModel
             {
                 MetaTitle = "Cookies",
                 MetaDescription = "The few cookies the Denidim Web Services website sets, what each one does and how long it stays. No advertising or analytics cookies.",
+                VisitsAreCounted = visitsAreCounted,
                 Call = new CallViewModel { Label = "Cookies" },
             };
         }

@@ -54,6 +54,20 @@ namespace DenidimWeb.Web
         // Every cookie the site can set. The cookie notice and the footer lead to it.
         public const string Cookies = "/cookies";
 
+        // The clause of /cookies with the switch that leaves a browser out of the count of
+        // visits. /privacy leads to it, and the switch's two forms return to it.
+        public const string CountSwitchId = "counting";
+
+        public const string CountSwitch = Cookies + "#" + CountSwitchId;
+
+        // Where the pages' script sends what a visitor did (CountController).
+        public const string Count = "/count";
+
+        // The switch's two forms: leave this browser out of the count, and count it again.
+        public const string CountOff = Count + "/off";
+
+        public const string CountOn = Count + "/on";
+
         public static string Service(string slug)
         {
             return Services + "/" + slug;

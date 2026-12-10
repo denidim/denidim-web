@@ -44,26 +44,29 @@ namespace DenidimWeb.Web.Tests
         }
 
         [Fact]
-        public async Task TheThreeClausesNameTheFourCookiesAndLinkToPrivacy()
+        public async Task TheFourClausesNameTheFiveCookiesAndLinkToPrivacy()
         {
             HttpClient client = this.server.CreateClient();
 
             var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync(Address)), "main");
 
-            Assert.Equal(3, Regex.Matches(main, "<h2>[^<]+</h2>\\s*<div class=\"clause-body\">").Count);
+            Assert.Equal(4, Regex.Matches(main, "<h2>[^<]+</h2>\\s*<div class=\"clause-body\">").Count);
             Assert.Equal(
-                new[] { SiteCookies.Consent, SiteCookies.AntiforgeryStart, SiteCookies.TempData, SiteCookies.SignIn },
+                new[] { SiteCookies.Consent, SiteCookies.AntiforgeryStart, SiteCookies.TempData, SiteCookies.SignIn, SiteCookies.CountMark },
                 NamesOn(main));
+            Assert.Matches("<li id=\"" + SiteAddresses.CountSwitchId + "\">\\s*<h2>Counting visits\\.</h2>", main);
+            Assert.Contains("<button class=\"btn ghost\" type=\"submit\">Don't count my visits</button>", main);
             Assert.Contains("href=\"" + SiteAddresses.Privacy + "\"", main);
             Assert.Contains("href=\"https://www.cloudflare.com/turnstile-privacy-policy/\"", main);
             Assert.DoesNotMatch("\\{[a-z-]+\\}", main);
             Assert.DoesNotMatch("\\bAI\\b", main);
         }
 
-        // A visitor's whole way through the site: a page, a form, the form sent, and the thanks
-        // after it. Every cookie the site sets on the way has to be on the cookies page, so a
-        // cookie that nobody wrote down there fails the build. A cookie whose name ends in a code
-        // is named there by how it starts.
+        // A visitor's whole way through the site: a page, a form, the form sent, the thanks after
+        // it, and the switch that leaves the browser out of the count of visits. Every cookie the
+        // site sets on the way has to be on the cookies page, so a cookie that nobody wrote down
+        // there fails the build. A cookie whose name ends in a code is named there by how it
+        // starts.
         [Fact]
         public async Task EveryCookieTheSiteSetsIsNamedOnTheCookiesPage()
         {
@@ -83,10 +86,12 @@ namespace DenidimWeb.Web.Tests
             set.UnionWith(CookiesSetBy(sent));
             Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
             set.UnionWith(CookiesSetBy(await client.GetAsync(sent.Headers.Location)));
+            set.UnionWith(CookiesSetBy(await FormPages.PostAsync(client, Address, SiteAddresses.CountOff, new Dictionary<string, string>())));
 
             // The way did set the cookies a visitor gets, so the check below is not empty.
             Assert.Contains(SiteCookies.Consent, set);
             Assert.Contains(SiteCookies.TempData, set);
+            Assert.Contains(SiteCookies.CountMark, set);
             Assert.Contains(set, name => name.StartsWith(SiteCookies.AntiforgeryStart, System.StringComparison.Ordinal));
 
             List<string> named = NamesOn(PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync(Address)), "main"));

@@ -103,6 +103,21 @@
     text-align: right;
 }
 
+/* Whether this browser is counted, and the button that changes it. */
+.admin-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 22px;
+    color: var(--colour-text);
+}
+
+/* Smaller than a page's own button: it is a setting, not the page's purpose. */
+.admin-state .btn {
+    padding: 11px 14px;
+}
+
 @media (max-width: 900px) {
     /* Two columns, the first figure across the whole row, so an odd number leaves no place
        empty. */

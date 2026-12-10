@@ -1,6 +1,6 @@
 namespace DenidimWeb.Web
 {
-    // The names of the cookies the site can set, each written once. They are the framework's own
+    // The names of the cookies the site can set, each written once. Most are the framework's own
     // names, left as it gives them. The cookies page lists them from here, and a test
     // (CookiesPageWebTests) fails when the site sets a cookie that the page does not name.
     public static class SiteCookies
@@ -19,5 +19,10 @@ namespace DenidimWeb.Web
 
         // Keeps us signed in while we manage the site. Visitors never get it.
         public const string SignIn = ".AspNetCore.Identity.Application";
+
+        // Remembers that a browser is left out of the count of visits: one that pressed "Don't
+        // count my visits" on /cookies, and our own (SiteCounting). The site's own name, not the
+        // framework's.
+        public const string CountMark = "DenidimWeb.CountThisBrowser";
     }
 }

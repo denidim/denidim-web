@@ -72,6 +72,12 @@ namespace DenidimWeb.Web
 
         public const string HeardAboutTable = "heard-about";
 
+        // The button under the table of what visitors did: whether this browser's looks at the
+        // public site, once signed out, are counted.
+        public const string CountThisBrowser = Start + "/count-this-browser";
+
+        public const string DontCountThisBrowser = Start + "/dont-count-this-browser";
+
         public static string Dashboard(bool visitsSinceCountBegan, bool heardAboutSinceCountBegan, string table)
         {
             var query = new List<string>();

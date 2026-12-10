@@ -1,7 +1,9 @@
 @model CookiesPageViewModel
-@* Every cookie the site can set, in three numbered clauses (css/components/clauses.css). Each
-   name comes from SiteCookies. A test sets every cookie a visitor can get and fails if one of
-   them is not named here. *@
+@* Every cookie the site can set, and the count of visits, in four numbered clauses
+   (css/components/clauses.css). Each name comes from SiteCookies. A test sets every cookie a
+   visitor can get and fails if one of them is not named here. The clause on counting visits
+   holds the switch that leaves this browser out of the count (CountController): an ordinary
+   form, so it works without a script. *@
 <article class="cookies">
     <header class="page-head">
         <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForCookies()" />
@@ -47,8 +49,32 @@
                                 <td>Keeps us signed in while we manage the site. Visitors never get this one.</td>
                                 <td data-label="How long it stays">As long as the sign-in lasts</td>
                             </tr>
+                            <tr>
+                                <td><code>@SiteCookies.CountMark</code></td>
+                                <td>Remembers that a browser asked not to be counted, so its visits stay out of our numbers. It's only set if you press the button below, and in our own browsers.</td>
+                                <td data-label="How long it stays">About 13 months</td>
+                            </tr>
                         </tbody>
                     </table>
+                </div>
+            </li>
+            <li id="@SiteAddresses.CountSwitchId">
+                <h2>Counting visits.</h2>
+                <div class="clause-body">
+                    <p>We count visits to the site as plain numbers for each day, to see how it's used and to make it better. The count sets no cookie and keeps nothing that could tell you from anyone else. Our <a href="@SiteAddresses.Privacy">privacy page</a> says exactly what is counted. If you'd rather your visits weren't counted, press the button and this browser is left out.</p>
+                    @if (this.Model.VisitsAreCounted)
+                    {
+                        <form method="post" action="@SiteAddresses.CountOff" asp-antiforgery="true">
+                            <button class="btn ghost" type="submit">Don't count my visits</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>Visits from this browser are not counted.</p>
+                        <form method="post" action="@SiteAddresses.CountOn" asp-antiforgery="true">
+                            <button class="btn ghost" type="submit">Count my visits again</button>
+                        </form>
+                    }
                 </div>
             </li>
             <li>
@@ -60,7 +86,7 @@
             <li>
                 <h2>Turning cookies off.</h2>
                 <div class="clause-body">
-                    <p>You can block or delete cookies in your browser's settings. Because ours are all needed, the forms may not work without them. What we do with the details you send is on our <a href="@SiteAddresses.Privacy">privacy page</a>.</p>
+                    <p>You can block or delete cookies in your browser's settings. Because ours are all needed, the forms may not work without them. What we do with the details you send is on our <a href="@SiteAddresses.Privacy">privacy page</a>. If you clear your cookies, your "don't count" choice is cleared with them, so press the button again.</p>
                 </div>
             </li>
         </ol>

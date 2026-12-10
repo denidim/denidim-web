@@ -62,6 +62,8 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @* What moves on a page. A file of its own: the page works the same if it never arrives. *@
     <script src="~/js/motion.js" asp-append-version="true"></script>
+    @* The count of visits. A file of its own, sent only to a browser that is counted. *@
+    @await this.Component.InvokeAsync("CountScript")
     @await this.RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

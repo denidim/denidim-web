@@ -1,3 +1,4 @@
+@using DenidimWeb.Web.Services.Counts
 @using DenidimWeb.Web.Services.Forms
 @model ContactPageViewModel
 @* The contact page, from the top: the head, the form with the address and the phone number
@@ -9,7 +10,8 @@
    browser first, by the same rules, read from the data-val attributes; novalidate keeps the
    browser's own bubbles from standing over its messages. Whatever the server answers opens at
    the form (#form): a form that comes back wrong, and the thanks that stands where the form
-   stood once it was sent. *@
+   stood once it was sent. The form names itself to the count of visits (data-count-form, read
+   by count.js). *@
 
 <header class="page-head">
     <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForContact()" />
@@ -34,7 +36,7 @@
     }
     else
     {
-        <form method="post" asp-action="Contact" asp-fragment="form" novalidate>
+        <form method="post" asp-action="Contact" asp-fragment="form" novalidate data-count-form="@SiteCounting.ContactWord">
             @if (this.Model.Problem != null)
             {
                 <p class="form-problem" role="alert">@this.Model.Problem</p>

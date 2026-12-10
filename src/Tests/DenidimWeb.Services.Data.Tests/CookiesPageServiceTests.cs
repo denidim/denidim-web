@@ -10,11 +10,13 @@ namespace DenidimWeb.Services.Data.Tests
         [Fact]
         public void TheModelCarriesItsMetaDataAndTheCall()
         {
-            CookiesPageViewModel model = new CookiesPageService().Get();
+            CookiesPageViewModel model = new CookiesPageService().Get(visitsAreCounted: true);
 
             Assert.Equal("Cookies", model.MetaTitle);
             Assert.InRange(model.MetaDescription.Length, 100, 170);
             Assert.Equal("Cookies", model.Call.Label);
+            Assert.True(model.VisitsAreCounted);
+            Assert.False(new CookiesPageService().Get(visitsAreCounted: false).VisitsAreCounted);
         }
     }
 }

@@ -1,3 +1,4 @@
+@using DenidimWeb.Web.Services.Counts
 @using DenidimWeb.Web.Services.Forms
 @model ConceptPageViewModel
 @* The page of the free homepage concept, the form every button of the site leads to. From the
@@ -9,7 +10,8 @@
 
    The form works without a script, as the contact form does (Contact.cshtml). Whatever the
    server answers opens at the form (#form): a form that comes back wrong, and the thanks that
-   stands where the form stood once it was sent. *@
+   stands where the form stood once it was sent. The form names itself to the count of visits
+   (data-count-form, read by count.js). *@
 
 <header class="page-head concept-head">
     <partial name="_Breadcrumbs" model="SiteBreadcrumbs.ForConcept()" />
@@ -39,7 +41,7 @@
     }
     else
     {
-        <form class="concept-form" method="post" asp-action="Concept" asp-fragment="form" novalidate>
+        <form class="concept-form" method="post" asp-action="Concept" asp-fragment="form" novalidate data-count-form="@SiteCounting.ConceptWord">
             @if (this.Model.Problem != null)
             {
                 <p class="form-problem" role="alert">@this.Model.Problem</p>

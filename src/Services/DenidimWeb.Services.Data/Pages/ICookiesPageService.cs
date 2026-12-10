@@ -4,6 +4,8 @@ namespace DenidimWeb.Services.Data.Pages
 
     public interface ICookiesPageService
     {
-        CookiesPageViewModel Get();
+        // visitsAreCounted: whether the browser that asks is counted, for the switch of the
+        // clause on counting visits.
+        CookiesPageViewModel Get(bool visitsAreCounted);
     }
 }

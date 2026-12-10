@@ -1,6 +1,7 @@
 namespace DenidimWeb.Web.Controllers
 {
     using DenidimWeb.Services.Data.Pages;
+    using DenidimWeb.Web.Services.Counts;
     using DenidimWeb.Web.ViewModels.Pages;
 
     using Microsoft.AspNetCore.Authorization;
@@ -19,7 +20,7 @@ namespace DenidimWeb.Web.Controllers
         [HttpGet(SiteAddresses.Cookies)]
         public IActionResult Index()
         {
-            CookiesPageViewModel model = this.cookiesPage.Get();
+            CookiesPageViewModel model = this.cookiesPage.Get(!SiteCounting.IsMarkedNotCounted(this.Request));
 
             this.SetPageMeta(
                 model.MetaTitle,
