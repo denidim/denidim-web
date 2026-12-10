@@ -67,8 +67,11 @@
                 </div>
             </fieldset>
             @* Written here, after the block whose answers it shows, where it stands on a phone.
-               On a computer it stands beside the first two blocks. *@
-            <partial name="_ConceptDrawing" />
+               On a computer it stands beside the first two blocks, and stays in view inside a
+               box of its own that ends with the second block (concept.css). *@
+            <div class="concept-drawing-rail">
+                <partial name="_ConceptDrawing" />
+            </div>
             <fieldset class="concept-block concept-block-2">
                 <legend><span>2</span>Where to send it</legend>
                 <div class="field">

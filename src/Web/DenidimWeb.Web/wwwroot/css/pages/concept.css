@@ -75,9 +75,14 @@
 }
 
 /* The drawing is written after the first block, where it stands on a phone. On a computer it
-   stands beside the first two blocks and stays in view while they are filled in. */
-.concept-form > .concept-drawing {
+   stands beside the first two blocks and stays in view while they are filled in. It sticks
+   inside a box of its own, the rail, which ends with the second block. A row of a grid is no
+   box, so the drawing alone would stick down to the end of the whole grid, over "How it goes". */
+.concept-form > .concept-drawing-rail {
     grid-area: 1 / 2 / span 3;
+}
+
+.concept-drawing-rail > .concept-drawing {
     position: sticky;
     top: 24px;
 }
@@ -275,7 +280,7 @@
 }
 
 @media (max-width: 900px) {
-    .concept-form > .concept-drawing {
+    .concept-drawing-rail > .concept-drawing {
         position: static;
         margin-bottom: 44px;
         padding: 16px 16px 14px;
