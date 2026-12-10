@@ -147,6 +147,32 @@
     color: var(--colour-ink);
 }
 
+/* The link back to a list, above the page of one thing in it. */
+.admin-back {
+    margin-bottom: 24px;
+}
+
+/* A sentence to read before anything else on the page: a mark that says what to do, or what
+   the page that asks is about to delete. */
+.admin-alert {
+    max-width: 46em;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+    color: var(--colour-ink);
+}
+
+/* The page that asks before something is deleted for good: the real button, and the link that
+   keeps it. */
+.admin-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 32px;
+}
+
 @media (max-width: 900px) {
     .admin-logo {
         font-size: 1.125rem;
