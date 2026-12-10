@@ -214,6 +214,7 @@ namespace DenidimWeb.Web
                 throw new InvalidOperationException("Brevo is not configured for this environment. Set Brevo:ApiKey before the forms take enquiries.");
             });
             services.AddTransient<IEnquiryEmails, EnquiryEmails>();
+            services.AddTransient<IAccountEmails, AccountEmails>();
             services.AddTransient<IEnquiriesService, EnquiriesService>();
             services.AddTransient<IPortfolioService, PortfolioService>();
             services.AddTransient<ISectorsService, SectorsService>();

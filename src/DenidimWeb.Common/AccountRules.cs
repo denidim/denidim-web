@@ -10,6 +10,10 @@ namespace DenidimWeb.Common
 
         public const int PauseMinutes = 5;
 
+        // How long a link for a new password works. Program.cs gives the same number to
+        // Identity, which is what enforces it; the pages and the email say it.
+        public const int ResetLinkHours = 2;
+
         // The longest address the email standard allows. Identity's column holds 256, so a
         // longer one would fail in the database instead of under its box.
         public const int EmailMaxLength = 254;
