@@ -1,19 +1,24 @@
 namespace DenidimWeb.Web.Tests
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using DenidimWeb.Common;
+    using DenidimWeb.Web.Services.Forms;
 
     using Microsoft.AspNetCore.Mvc.Testing;
 
     using Xunit;
 
     // The administrator's own account, sent as a browser sends it: the password and the login
-    // email changed in the panel. A test that changes the account runs on a site of its own, so
-    // the shared one keeps the account every other test signs in with.
+    // email changed in the panel, and a forgotten password reset through the emailed link. A
+    // test that changes the account, or counts the emails, runs on a site of its own, so the
+    // shared one keeps the account every other test signs in with.
     public class AccountWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
         private const string NewPassword = "a new password for the tests";
@@ -154,6 +159,173 @@ namespace DenidimWeb.Web.Tests
             Assert.Contains("value=\"owner@example\"", FormPages.FieldOf(page, "Email_NewEmail"));
         }
 
+        // The page says the same for the login and for a stranger's address, so it tells a
+        // stranger nothing. Only the login is sent a link, and to the address the account holds:
+        // nothing typed into the form reaches the email.
+        [Fact]
+        public async Task AForgottenPasswordIsAnsweredTheSameAndOnlyTheLoginGetsALink()
+        {
+            using var site = new SqliteWebApplicationFactory();
+            HttpClient client = ClientOf(site);
+
+            HttpResponseMessage stranger = await FormPages.PostAsync(client, AdminAddresses.ForgotPassword, ForgotFields("nobody@example.com"));
+            Assert.Equal(HttpStatusCode.Redirect, stranger.StatusCode);
+            Assert.Equal(AdminAddresses.ForgotPassword, stranger.Headers.Location.OriginalString);
+            var strangersPage = await FormPages.PageOf(await client.GetAsync(AdminAddresses.ForgotPassword));
+            Assert.Empty(site.Emails.Sent);
+
+            HttpResponseMessage login = await FormPages.PostAsync(client, AdminAddresses.ForgotPassword, ForgotFields("OWNER@EXAMPLE.COM"));
+            Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+            var loginsPage = await FormPages.PageOf(await client.GetAsync(AdminAddresses.ForgotPassword));
+
+            Assert.Contains("If that address is the one this site signs in with, an email with a link is on its way.", strangersPage);
+            Assert.Equal(strangersPage, loginsPage);
+
+            FakeEmailSender.SentEmail email = Assert.Single(site.Emails.Sent);
+            Assert.Equal(SqliteWebApplicationFactory.AdministratorEmail, email.To);
+            Assert.DoesNotContain("OWNER@EXAMPLE.COM", email.HtmlContent);
+        }
+
+        // A program fills in the box no person sees. It is answered as a person is, and no email
+        // goes.
+        [Fact]
+        public async Task AProgramsRequestIsAnsweredTheSameAndSendsNothing()
+        {
+            using var site = new SqliteWebApplicationFactory();
+            Dictionary<string, string> fields = ForgotFields(SqliteWebApplicationFactory.AdministratorEmail);
+            fields[FormGuard.HoneypotFieldName] = "filled in";
+
+            HttpResponseMessage answer = await FormPages.PostAsync(ClientOf(site), AdminAddresses.ForgotPassword, fields);
+
+            Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+            Assert.Empty(site.Emails.Sent);
+        }
+
+        [Fact]
+        public async Task AnEmptyForgottenPasswordFormGetsItsMessage()
+        {
+            HttpResponseMessage answer = await FormPages.PostAsync(ClientOf(this.server), AdminAddresses.ForgotPassword, ForgotFields(string.Empty));
+
+            FormPages.AssertWrong(await FormPages.PageOf(answer), "Form_Email", AccountRules.EmailRequiredMessage);
+        }
+
+        [Fact]
+        public async Task TheSignInPageLinksToTheForgottenPassword()
+        {
+            var page = await ClientOf(this.server).GetStringAsync(AdminAddresses.SignIn);
+
+            Assert.Contains("href=\"" + AdminAddresses.ForgotPassword + "\"", page);
+        }
+
+        // The link sets a new password, and opens a login that wrong passwords paused: a
+        // forgotten password is the usual reason for them. A link works once.
+        [Fact]
+        public async Task TheLinkSetsANewPasswordLiftsAPauseAndWorksOnce()
+        {
+            using var site = new SqliteWebApplicationFactory();
+            for (var i = 0; i < AccountRules.WrongPasswordsBeforePause; i++)
+            {
+                await SignsInAsync(site, SqliteWebApplicationFactory.AdministratorEmail, WrongPassword);
+            }
+
+            string link = await AskForALinkAsync(site);
+            HttpClient client = ClientOf(site);
+            Assert.Contains("<h1>Choose a new password</h1>", await FormPages.PageOf(await client.GetAsync(link)));
+
+            HttpResponseMessage answer = await FormPages.PostAsync(client, link, AdminAddresses.ResetPassword, ResetFields(NewPassword, NewPassword));
+
+            Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+            Assert.Equal(AdminAddresses.SignIn, answer.Headers.Location.OriginalString);
+            Assert.Contains(AccountRules.PasswordResetMessage, await FormPages.PageOf(await client.GetAsync(AdminAddresses.SignIn)));
+
+            Assert.True(await SignsInAsync(site, SqliteWebApplicationFactory.AdministratorEmail, NewPassword));
+            Assert.False(await SignsInAsync(site, SqliteWebApplicationFactory.AdministratorEmail, SqliteWebApplicationFactory.AdministratorPassword));
+
+            Assert.Contains("<h1>This link no longer works.</h1>", await FormPages.PageOf(await client.GetAsync(link)));
+        }
+
+        // A mail program can cut a long link short. Cut by one letter, it says so when it is
+        // opened, and a form sent with it sets nothing.
+        [Fact]
+        public async Task ALinkWithALetterCutOffNoLongerWorks()
+        {
+            using var site = new SqliteWebApplicationFactory();
+            string link = await AskForALinkAsync(site);
+            string cut = link.Substring(0, link.Length - 1);
+            HttpClient client = ClientOf(site);
+
+            var opened = await FormPages.PageOf(await client.GetAsync(cut));
+            Assert.Contains("<h1>This link no longer works.</h1>", opened);
+            Assert.Contains("href=\"" + AdminAddresses.ForgotPassword + "\"", opened);
+            Assert.DoesNotContain("Form.NewPassword", opened);
+
+            Dictionary<string, string> fields = ResetFields(NewPassword, NewPassword);
+            fields["Form.Code"] = cut.Substring(cut.IndexOf("code=", StringComparison.Ordinal) + "code=".Length);
+            HttpResponseMessage sent = await FormPages.PostAsync(client, link, AdminAddresses.ResetPassword, fields);
+
+            Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+            Assert.Contains("<h1>This link no longer works.</h1>", await FormPages.PageOf(sent));
+            Assert.True(await SignsInAsync(site, SqliteWebApplicationFactory.AdministratorEmail, SqliteWebApplicationFactory.AdministratorPassword));
+        }
+
+        [Fact]
+        public async Task TheResetPageOpenedWithoutALinkIsNotFound()
+        {
+            HttpResponseMessage answer = await ClientOf(this.server).GetAsync(AdminAddresses.ResetPassword);
+
+            Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
+        }
+
+        // The link stays in the form, so the person can try again, and no password comes back.
+        [Fact]
+        public async Task AWrongResetFormComesBackWithItsMessagesAndNoPassword()
+        {
+            string link = await AskForALinkAsync(this.server);
+
+            HttpResponseMessage answer = await FormPages.PostAsync(ClientOf(this.server), link, AdminAddresses.ResetPassword, ResetFields("too short", "not the same"));
+            var page = await FormPages.PageOf(answer);
+
+            Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+            FormPages.AssertWrong(page, "Form_NewPassword", $"Use at least {GlobalConstants.PasswordMinimumLength} characters.");
+            FormPages.AssertWrong(page, "Form_ConfirmPassword", AccountRules.PasswordsDifferMessage);
+            Assert.DoesNotContain("value=", FormPages.FieldOf(page, "Form_NewPassword"));
+            Assert.DoesNotContain("value=", FormPages.FieldOf(page, "Form_ConfirmPassword"));
+            Assert.Contains("name=\"Form.Code\"", page);
+        }
+
+        private static Dictionary<string, string> ForgotFields(string email)
+        {
+            return new Dictionary<string, string>
+            {
+                ["Form.Email"] = email,
+            };
+        }
+
+        private static Dictionary<string, string> ResetFields(string newPassword, string again)
+        {
+            return new Dictionary<string, string>
+            {
+                ["Form.NewPassword"] = newPassword,
+                ["Form.ConfirmPassword"] = again,
+            };
+        }
+
+        // Asks for a link for the tests' administrator, and gives the address it leads to on the
+        // site, read from the last email as a mail program reads it.
+        private static async Task<string> AskForALinkAsync(SqliteWebApplicationFactory site)
+        {
+            await FormPages.PostAsync(ClientOf(site), AdminAddresses.ForgotPassword, ForgotFields(SqliteWebApplicationFactory.AdministratorEmail));
+
+            var html = site.Emails.Sent.Last().HtmlContent;
+            var href = Regex.Match(html, "href=\"([^\"]+)\"").Groups[1].Value;
+            return new Uri(WebUtility.HtmlDecode(href)).PathAndQuery;
+        }
+
+        private static HttpClient ClientOf(SqliteWebApplicationFactory site)
+        {
+            return site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        }
+
         private static Dictionary<string, string> PasswordFields(string current, string newPassword, string again)
         {
             return new Dictionary<string, string>
@@ -176,8 +348,7 @@ namespace DenidimWeb.Web.Tests
         // Whether the sign-in form, sent from a browser of its own, opens the panel.
         private static async Task<bool> SignsInAsync(SqliteWebApplicationFactory site, string email, string password)
         {
-            HttpClient client = site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-            HttpResponseMessage answer = await FormPages.PostAsync(client, AdminAddresses.SignIn, new Dictionary<string, string>
+            HttpResponseMessage answer = await FormPages.PostAsync(ClientOf(site), AdminAddresses.SignIn, new Dictionary<string, string>
             {
                 ["Form.Email"] = email,
                 ["Form.Password"] = password,

@@ -12,6 +12,10 @@ namespace DenidimWeb.Web.Services.Forms
         // The request for a free homepage concept.
         public const string Concept = "concept";
 
+        // The admin panel's forgotten password: as public as the two above, and each request
+        // that passes is an email.
+        public const string ForgotPassword = "forgot-password";
+
         // What a person is told when the Turnstile check did not pass. It is said out loud,
         // because a person can fail it: a slow connection, a blocked widget.
         public const string ChallengeFailedMessage =

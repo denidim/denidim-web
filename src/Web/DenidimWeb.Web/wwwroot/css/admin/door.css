@@ -37,6 +37,12 @@
     justify-content: center;
 }
 
+/* The line under a card's heading, before its form or its button. */
+.admin-lede {
+    margin: -12px 0 24px;
+    color: var(--colour-text-muted);
+}
+
 .admin-under {
     margin-top: 22px;
 }

@@ -16,6 +16,12 @@ namespace DenidimWeb.Web
         // The button in the panel's menu sends a form here.
         public const string SignOut = Start + "/sign-out";
 
+        // A forgotten password: the page that emails a link, and the page the link opens. Both
+        // are part of the door, open to anyone.
+        public const string ForgotPassword = Start + "/forgot-password";
+
+        public const string ResetPassword = Start + "/reset-password";
+
         // The administrator's own account, and the two forms on its page: the password and the
         // email they sign in with.
         public const string Account = Start + "/account";

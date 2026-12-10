@@ -178,8 +178,8 @@ type(scope): short imperative title
     page in the same commit.
 21. **The admin panel is one area on one base controller.** Every controller under
     `Areas/Administration` inherits `AdministrationController`, which asks for the
-    administrator's role. The door (`AccessController`: signing in and out) is the one
-    controller of the area that is open, on `BaseController` directly. The panel's addresses are
+    administrator's role. The door (`AccessController`: signing in and out, and a forgotten
+    password) is the one controller of the area that is open, on `BaseController` directly. The panel's addresses are
     in `AdminAddresses`, and its menu in `AdminMenu`, where a place joins with the page it leads
     to. Its styles are a bundle of their own (`AdminStylesheets`), so no visitor downloads them.
     Its answers carry `X-Robots-Tag: noindex`, and `robots.txt` does not name it. A test walks

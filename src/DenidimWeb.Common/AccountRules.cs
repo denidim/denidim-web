@@ -40,6 +40,9 @@ namespace DenidimWeb.Common
 
         public const string SignedOutMessage = "You've signed out.";
 
+        // At the top of the sign-in page, after a new password was chosen through a link.
+        public const string PasswordResetMessage = "Your password has been changed. Sign in with the new one.";
+
         // Under the box of a new password, wherever one is chosen.
         public static readonly string NewPasswordHint =
             $"At least {GlobalConstants.PasswordMinimumLength} characters. A few words in a row work well.";

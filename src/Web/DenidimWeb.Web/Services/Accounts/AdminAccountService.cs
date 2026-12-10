@@ -1,21 +1,31 @@
 namespace DenidimWeb.Web.Services.Accounts
 {
+    using System;
     using System.Security.Claims;
+    using System.Text;
     using System.Threading.Tasks;
 
+    using DenidimWeb.Common;
     using DenidimWeb.Data.Models;
+    using DenidimWeb.Services.Data.Emails;
 
     using Microsoft.AspNetCore.Identity;
+    using Microsoft.AspNetCore.WebUtilities;
     using Microsoft.Extensions.Logging;
 
     public class AdminAccountService : IAdminAccountService
     {
         private readonly SignInManager<ApplicationUser> signInManager;
+        private readonly IAccountEmails accountEmails;
         private readonly ILogger<AdminAccountService> logger;
 
-        public AdminAccountService(SignInManager<ApplicationUser> signInManager, ILogger<AdminAccountService> logger)
+        public AdminAccountService(
+            SignInManager<ApplicationUser> signInManager,
+            IAccountEmails accountEmails,
+            ILogger<AdminAccountService> logger)
         {
             this.signInManager = signInManager;
+            this.accountEmails = accountEmails;
             this.logger = logger;
         }
 
@@ -103,6 +113,81 @@ namespace DenidimWeb.Web.Services.Accounts
             }
 
             return result;
+        }
+
+        public async Task SendPasswordResetLinkAsync(string email, Func<string, string, string> linkFor)
+        {
+            UserManager<ApplicationUser> users = this.signInManager.UserManager;
+            ApplicationUser user = await users.FindByEmailAsync(email);
+            if (user == null || !await users.IsInRoleAsync(user, GlobalConstants.AdministratorRoleName))
+            {
+                // No address in the line: the log says it happened, not who was asked about.
+                this.logger.LogInformation("A new password was asked for an address that is not the administrator's login. Nothing was sent.");
+                return;
+            }
+
+            // The code is made of signs a link cannot carry as they are ("+", "/", "="), so it
+            // travels in the link in a form that can, and is turned back on the way in.
+            var code = await users.GeneratePasswordResetTokenAsync(user);
+            var link = linkFor(user.Id, WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code)));
+
+            // To the address the account holds, not the one typed: the two may differ in their
+            // capitals, and nothing typed into a public form goes into an email.
+            await this.accountEmails.PasswordResetLinkAsync(user.Email, link);
+        }
+
+        public async Task<bool> IsResetLinkValidAsync(string userId, string code)
+        {
+            UserManager<ApplicationUser> users = this.signInManager.UserManager;
+            (ApplicationUser user, string token) = await this.FromLinkAsync(userId, code);
+
+            return user != null
+                && await users.VerifyUserTokenAsync(user, users.Options.Tokens.PasswordResetTokenProvider, UserManager<ApplicationUser>.ResetPasswordTokenPurpose, token);
+        }
+
+        public async Task<IdentityResult> ResetPasswordAsync(string userId, string code, string newPassword)
+        {
+            UserManager<ApplicationUser> users = this.signInManager.UserManager;
+            (ApplicationUser user, string token) = await this.FromLinkAsync(userId, code);
+            if (user == null)
+            {
+                return IdentityResult.Failed(users.ErrorDescriber.InvalidToken());
+            }
+
+            IdentityResult result = await users.ResetPasswordAsync(user, token, newPassword);
+            if (result.Succeeded)
+            {
+                // The link proved who is asking, so a login paused by wrong passwords opens
+                // again: a forgotten password is the usual reason for them, and the way out of the
+                // pause must not be a second wait.
+                await users.SetLockoutEndDateAsync(user, null);
+                await users.ResetAccessFailedCountAsync(user);
+                this.logger.LogInformation("The administrator's password was reset through an emailed link.");
+            }
+
+            return result;
+        }
+
+        // The account and the code a link carries. No account when the link names none of ours,
+        // or when its code cannot be turned back: cut short in a mail program, or made up.
+        private async Task<(ApplicationUser User, string Token)> FromLinkAsync(string userId, string code)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(code))
+            {
+                return (null, null);
+            }
+
+            string token;
+            try
+            {
+                token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+            }
+            catch (FormatException)
+            {
+                return (null, null);
+            }
+
+            return (await this.signInManager.UserManager.FindByIdAsync(userId), token);
         }
     }
 }

@@ -4,6 +4,7 @@ namespace DenidimWeb.Web
     using System.IO;
     using System.Threading.Tasks;
 
+    using DenidimWeb.Common;
     using DenidimWeb.Data;
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
@@ -76,9 +77,16 @@ namespace DenidimWeb.Web
 
             // Accounts for the admin panel. AddIdentity, not AddDefaultIdentity: it brings the
             // sign-in services without the ready-made pages, so nobody can open a "Register"
-            // page that nobody wrote.
+            // page that nobody wrote. It brings no maker of one-time codes either, and the link
+            // for a forgotten password carries one: AddDefaultTokenProviders adds them.
             services.AddIdentity<ApplicationUser, ApplicationRole>(IdentityOptionsProvider.GetIdentityOptions)
-                .AddEntityFrameworkStores<ApplicationDbContext>();
+                .AddEntityFrameworkStores<ApplicationDbContext>()
+                .AddDefaultTokenProviders();
+
+            // A link for a new password works for two hours, not Identity's one day: a link left
+            // in an inbox opens the whole panel, and two hours is long enough to use it.
+            services.Configure<DataProtectionTokenProviderOptions>(
+                options => options.TokenLifespan = TimeSpan.FromHours(AccountRules.ResetLinkHours));
 
             // Where a browser is sent from an address of the admin panel when it is not signed
             // in as the administrator. Set after AddIdentity, which sets its own: /Account/Login,
