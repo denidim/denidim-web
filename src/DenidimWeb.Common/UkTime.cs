@@ -17,6 +17,13 @@ namespace DenidimWeb.Common
             return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone);
         }
 
+        // The other way: a time on a UK clock as the moment to compare saved ones with, such as
+        // the start of the day the count of visits began.
+        public static DateTime ToUtc(DateTime uk)
+        {
+            return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(uk, DateTimeKind.Unspecified), Zone);
+        }
+
         // The zone goes by one name on Linux and another on Windows. A machine that knows
         // neither shows the time as it was saved, rather than an error page.
         private static TimeZoneInfo FindZone()

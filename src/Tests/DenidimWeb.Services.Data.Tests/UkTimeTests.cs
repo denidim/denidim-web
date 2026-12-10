@@ -25,5 +25,21 @@ namespace DenidimWeb.Services.Data.Tests
 
             Assert.Equal(DateTime.Parse(shownAs, CultureInfo.InvariantCulture), UkTime.FromUtc(saved));
         }
+
+        // The start of a UK day as the moment the database compares with. In summer it is an
+        // hour before midnight UTC: read as UTC, an enquiry sent in that hour would be left out
+        // of its day on the dashboard.
+        [Theory]
+        [InlineData("2026-07-01T00:00:00", "2026-06-30T23:00:00")] // summer
+        [InlineData("2026-01-15T00:00:00", "2026-01-15T00:00:00")] // winter
+        public void ToUtcShouldGiveTheMomentOfATimeOnAClockInTheUk(string onAUkClock, string savedAs)
+        {
+            DateTime moment = UkTime.ToUtc(DateTime.Parse(onAUkClock, CultureInfo.InvariantCulture));
+
+            Assert.Equal(DateTime.Parse(savedAs, CultureInfo.InvariantCulture), moment);
+
+            // The database driver refuses a moment that is not marked as UTC.
+            Assert.Equal(DateTimeKind.Utc, moment.Kind);
+        }
     }
 }

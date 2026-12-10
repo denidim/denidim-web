@@ -1,5 +1,7 @@
 namespace DenidimWeb.Web
 {
+    using System.Collections.Generic;
+
     // The addresses of the admin panel that more than one place names, each written once: the
     // sign-in cookie's options, the panel's menu, its forms and the tests all take them from
     // here. The public pages' addresses are in SiteAddresses.
@@ -55,6 +57,36 @@ namespace DenidimWeb.Web
         public const string HideReviewPattern = ReviewPattern + "/hide";
 
         public const string DeleteReviewPattern = ReviewPattern + "/delete";
+
+        // The dashboard's two tables each show the last 30 days, unless the address names the
+        // other period for it: ?visits=all for what visitors did, ?heard=all for how people heard
+        // about us. A link is made with Dashboard(...), which keeps the other table's period.
+        public const string VisitsPeriod = "visits";
+
+        public const string HeardAboutPeriod = "heard";
+
+        public const string SinceCountBegan = "all";
+
+        // Where each table stands on the dashboard, so that a link to it lands on it.
+        public const string VisitorsTable = "visitors";
+
+        public const string HeardAboutTable = "heard-about";
+
+        public static string Dashboard(bool visitsSinceCountBegan, bool heardAboutSinceCountBegan, string table)
+        {
+            var query = new List<string>();
+            if (visitsSinceCountBegan)
+            {
+                query.Add(VisitsPeriod + "=" + SinceCountBegan);
+            }
+
+            if (heardAboutSinceCountBegan)
+            {
+                query.Add(HeardAboutPeriod + "=" + SinceCountBegan);
+            }
+
+            return Start + (query.Count > 0 ? "?" + string.Join("&", query) : string.Empty) + "#" + table;
+        }
 
         public static string Enquiry(int id)
         {

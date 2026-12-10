@@ -1,5 +1,5 @@
 /* The dashboard (Areas/Administration/Views/Dashboard/Index.cshtml): the strip of figures,
-   each a link to the list it counts. */
+   each a link to the list it counts, and the two tables of numbers. */
 
 /* As many columns as there are figures, so a figure added later needs no change here. The lines
    between them are the gaps of the grid, so they stay right however the figures wrap. */
@@ -41,6 +41,68 @@
     color: var(--colour-accent);
 }
 
+/* The two tables of numbers, side by side. */
+.admin-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+    margin-top: 56px;
+}
+
+.admin-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+/* The two periods of a table: the one shown is filled. */
+.admin-periods {
+    display: inline-flex;
+    box-shadow: inset 0 0 0 1px var(--colour-line);
+}
+
+.admin-periods a {
+    padding: 9px 12px;
+    color: var(--colour-text-muted);
+}
+
+.admin-periods a:hover {
+    color: var(--colour-ink);
+}
+
+.admin-periods a[aria-current] {
+    background: var(--colour-ink);
+    color: var(--colour-background);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.admin-table th {
+    color: var(--colour-text);
+    font-weight: 400;
+    text-align: left;
+}
+
+.admin-table td {
+    color: var(--colour-ink);
+    font: 500 1rem/1.4 var(--font-mono);
+    text-align: right;
+}
+
 @media (max-width: 900px) {
     /* Two columns, the first figure across the whole row, so an odd number leaves no place
        empty. */
@@ -51,5 +113,12 @@
 
     .admin-figures li:first-child {
         grid-column: 1 / -1;
+    }
+
+    /* One table under the other. */
+    .admin-pair {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        margin-top: 40px;
     }
 }

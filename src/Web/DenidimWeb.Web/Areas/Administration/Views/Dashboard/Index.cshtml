@@ -1,7 +1,9 @@
 @using DenidimWeb.Web.ViewModels.Administration.Enquiries
 @model DashboardViewModel
 @* The panel's start page (css/admin/dashboard.css): a strip of figures, each a link to the list
-   it counts. A figure of a mark stands out only when there is something to do about it. *@
+   it counts, then the two tables of numbers side by side. A figure of a mark stands out only
+   when there is something to do about it. Each table has two periods; a link to one keeps the
+   other table's own (AdminAddresses.Dashboard). *@
 <div class="admin-head">
     <h1>Dashboard</h1>
 </div>
@@ -23,3 +25,28 @@
         <a href="@AdminAddresses.Reviews"><span class="mono">Reviews hidden</span><strong>@this.Model.Reviews.Hidden</strong></a>
     </li>
 </ul>
+
+<div class="admin-pair">
+    <section id="@AdminAddresses.VisitorsTable" aria-labelledby="visitors-heading">
+        <div class="admin-section-head">
+            <h2 id="visitors-heading">What visitors did</h2>
+            <p class="admin-periods mono">
+                <a href="@AdminAddresses.Dashboard(false, this.Model.HeardAbout.IsSinceCountBegan, AdminAddresses.VisitorsTable)" aria-current="@(this.Model.Visitors.IsSinceCountBegan ? null : "true")">Last 30 days</a>
+                <a href="@AdminAddresses.Dashboard(true, this.Model.HeardAbout.IsSinceCountBegan, AdminAddresses.VisitorsTable)" aria-current="@(this.Model.Visitors.IsSinceCountBegan ? "true" : null)">Since counting began</a>
+            </p>
+        </div>
+        <partial name="_CountRows" model="this.Model.Visitors" />
+        <p class="fine">Counting since <time datetime="@this.Model.Visitors.CountingSinceMachine">@this.Model.Visitors.CountingSince</time>. A visit is a page reached from outside the site, so the same person coming back is counted again.</p>
+    </section>
+
+    <section id="@AdminAddresses.HeardAboutTable" aria-labelledby="heard-about-heading">
+        <div class="admin-section-head">
+            <h2 id="heard-about-heading">How people heard about us</h2>
+            <p class="admin-periods mono">
+                <a href="@AdminAddresses.Dashboard(this.Model.Visitors.IsSinceCountBegan, false, AdminAddresses.HeardAboutTable)" aria-current="@(this.Model.HeardAbout.IsSinceCountBegan ? null : "true")">Last 30 days</a>
+                <a href="@AdminAddresses.Dashboard(this.Model.Visitors.IsSinceCountBegan, true, AdminAddresses.HeardAboutTable)" aria-current="@(this.Model.HeardAbout.IsSinceCountBegan ? "true" : null)">Since counting began</a>
+            </p>
+        </div>
+        <partial name="_CountRows" model="this.Model.HeardAbout" />
+    </section>
+</div>

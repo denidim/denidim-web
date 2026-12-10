@@ -1,0 +1,14 @@
+@using DenidimWeb.Web.ViewModels.Administration.Dashboard
+@model CountTableViewModel
+@* The rows of one of the dashboard's tables of numbers: what was counted, and how many. *@
+<table class="admin-table">
+    <tbody>
+        @foreach (CountRowViewModel row in this.Model.Rows)
+        {
+            <tr>
+                <th scope="row">@row.Label</th>
+                <td>@row.Count</td>
+            </tr>
+        }
+    </tbody>
+</table>

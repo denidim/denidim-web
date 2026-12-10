@@ -11,6 +11,7 @@ namespace DenidimWeb.Web
     using DenidimWeb.Data.Repositories;
     using DenidimWeb.Data.Seeding;
     using DenidimWeb.Services.Data.Business;
+    using DenidimWeb.Services.Data.Dashboard;
     using DenidimWeb.Services.Data.Emails;
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Services.Data.Faq;
@@ -234,6 +235,7 @@ namespace DenidimWeb.Web
             services.AddTransient<IReviewsPageService, ReviewsPageService>();
             services.AddTransient<IReviewAdminService, ReviewAdminService>();
             services.AddTransient<ISiteCountsService, SiteCountsService>();
+            services.AddTransient<IDashboardService, DashboardService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<IPriceListService, PriceListService>();
             services.AddTransient<IServicePageService, ServicePageService>();
