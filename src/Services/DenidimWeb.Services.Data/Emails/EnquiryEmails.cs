@@ -11,15 +11,13 @@ namespace DenidimWeb.Services.Data.Emails
 
     using Microsoft.Extensions.Logging;
 
-    // Every word of the emails a sent form brings. They are plain on purpose: paragraphs and one
-    // list of rows, no picture. EnquiriesService decides when they go: after the enquiry is
-    // saved, never before.
+    using static DenidimWeb.Services.Data.Emails.EmailLayout;
+
+    // Every word of the emails a sent form brings, put together from EmailLayout's parts:
+    // paragraphs and one list of rows. EnquiriesService decides when they go: after the enquiry
+    // is saved, never before.
     public class EnquiryEmails : IEnquiryEmails
     {
-        // The name a notice shows in the business's inbox, so that it stands apart from the
-        // emails people write to the business themselves.
-        private const string WebsiteFromName = GlobalConstants.SystemName + " website";
-
         private readonly IEmailSender emailSender;
         private readonly ILogger<EnquiryEmails> logger;
 
@@ -154,39 +152,6 @@ namespace DenidimWeb.Services.Data.Emails
                 + Link("tel:" + GlobalConstants.ContactPhoneNumber, GlobalConstants.ContactPhoneText)
                 + " &#183; "
                 + Link(GlobalConstants.SiteUrl, site));
-        }
-
-        // The parts below take HTML that is ready: whatever was typed is encoded before it
-        // reaches them.
-        private static string Document(string body)
-        {
-            return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"></head>"
-                + "<body style=\"font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1a1a1a;\">"
-                + body
-                + "</body></html>";
-        }
-
-        private static string Paragraph(string html)
-        {
-            return "<p style=\"margin: 0 0 16px;\">" + html + "</p>";
-        }
-
-        private static string Rows(StringBuilder rows)
-        {
-            return "<table cellpadding=\"0\" cellspacing=\"0\" style=\"margin: 0 0 16px; border-collapse: collapse;\">"
-                + rows
-                + "</table>";
-        }
-
-        private static string Row(string label, string html)
-        {
-            return "<tr><td style=\"padding: 4px 16px 4px 0; color: #555555; vertical-align: top;\">" + label + "</td>"
-                + "<td style=\"padding: 4px 0; vertical-align: top;\">" + html + "</td></tr>";
-        }
-
-        private static string Link(string href, string html)
-        {
-            return $"<a href=\"{href}\">{html}</a>";
         }
 
         // Sends one email and says whether it went. A send that fails is logged and does not
