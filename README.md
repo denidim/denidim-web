@@ -22,7 +22,8 @@ tests beside them.
 
 ## Running it on your machine
 
-You need the .NET 10 SDK and Docker.
+You need the .NET 10 SDK and Docker. A value in angle brackets in the commands below, such as
+`<your password>`, is yours to fill in: type it without the brackets.
 
 1. **The database.** Copy `.env.example` to `.env`, choose a password in it, then start
    PostgreSQL:
@@ -65,6 +66,14 @@ Then start the site and sign in at http://localhost:5100/administration/sign-in.
 starts with no administrator and says so in the log; on a server it does not start at all. They
 are read only by a start that finds no administrator, so once the account is made, changing them
 changes nothing.
+
+A forgotten password is reset through a link sent by email, so on your machine it needs a Brevo
+key, as in "Trying the forms" below. Without one the page answers as usual and nothing is sent.
+
+The dashboard shows the count of visits. A browser signed in to the panel is never counted, and
+the panel marks a browser that opens it as one of ours, which stays out after signing out too.
+To watch the count rise on your machine, visit the site from a private window or another
+browser, or press "Count this browser" on the dashboard and sign out.
 
 ## Build and tests
 
