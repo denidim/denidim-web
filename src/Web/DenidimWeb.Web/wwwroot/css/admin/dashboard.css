@@ -1,0 +1,55 @@
+/* The dashboard (Areas/Administration/Views/Dashboard/Index.cshtml): the strip of figures,
+   each a link to the list it counts. */
+
+/* As many columns as there are figures, so a figure added later needs no change here. The lines
+   between them are the gaps of the grid, so they stay right however the figures wrap. */
+.admin-figures {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 1px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-line);
+}
+
+.admin-figures a {
+    display: block;
+    height: 100%;
+    padding: 20px 22px 22px;
+    background: var(--colour-surface);
+    color: var(--colour-ink);
+}
+
+.admin-figures a:hover {
+    background: var(--colour-accent-wash);
+}
+
+.admin-figures .mono {
+    color: var(--colour-text-muted);
+}
+
+.admin-figures strong {
+    display: block;
+    margin-top: 10px;
+    font: 600 2rem/1 var(--font-body);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+/* A figure that asks for something to be done. */
+.admin-figures .is-due strong {
+    color: var(--colour-accent);
+}
+
+@media (max-width: 900px) {
+    /* Two columns, the first figure across the whole row, so an odd number leaves no place
+       empty. */
+    .admin-figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row;
+    }
+
+    .admin-figures li:first-child {
+        grid-column: 1 / -1;
+    }
+}

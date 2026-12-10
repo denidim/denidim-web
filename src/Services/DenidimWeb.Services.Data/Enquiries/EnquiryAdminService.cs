@@ -124,6 +124,22 @@ namespace DenidimWeb.Services.Data.Enquiries
             return true;
         }
 
+        // The marks are counted by the same two rules as the list's, so a figure and the rows it
+        // leads to agree.
+        public async Task<EnquiryFiguresViewModel> GetFiguresAsync()
+        {
+            DateTime oldestKept = OldestKept();
+            IQueryable<Enquiry> all = this.enquiries.AllAsNoTracking();
+
+            return new EnquiryFiguresViewModel
+            {
+                All = await all.CountAsync(),
+                EmailNotSent = await all.CountAsync(enquiry => enquiry.NoticeSentOn == null),
+                OverKeepTime = await all.CountAsync(enquiry => enquiry.CreatedOn < oldestKept),
+                KeepMonths = EnquiryRules.KeepMonths,
+            };
+        }
+
         // An enquiry that arrived before this moment is over the keep time.
         private static DateTime OldestKept()
         {

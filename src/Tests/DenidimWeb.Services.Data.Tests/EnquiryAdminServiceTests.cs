@@ -16,7 +16,8 @@ namespace DenidimWeb.Services.Data.Tests
     using Xunit;
 
     // The enquiries in the admin panel, on a real database: the order of the list, the two
-    // marks, one enquiry with everything that was typed, and deleting one.
+    // marks, one enquiry with everything that was typed, deleting one, and the dashboard's
+    // figures.
     public sealed class EnquiryAdminServiceTests : IDisposable
     {
         private readonly TestDatabase database = new TestDatabase();
@@ -166,6 +167,31 @@ namespace DenidimWeb.Services.Data.Tests
             using ApplicationDbContext fresh = this.database.NewContext();
             Assert.True(deleted);
             Assert.Equal(new[] { keptId }, fresh.Enquiries.Select(enquiry => enquiry.Id).ToArray());
+        }
+
+        // The dashboard's figures count by the list's own two rules, so a figure and the rows it
+        // leads to agree.
+        [Fact]
+        public async Task TheFiguresCountEveryEnquiryAndEachMark()
+        {
+            DateTime keepTimeAgo = DateTime.UtcNow.AddMonths(-EnquiryRules.KeepMonths);
+            Enquiry sent = Contact("Sent Example", DateTime.UtcNow.AddHours(-1));
+            sent.NoticeSentOn = DateTime.UtcNow.AddHours(-1);
+            await this.SaveAsync(sent);
+            await this.SaveAsync(Contact("Unsent Example", DateTime.UtcNow.AddHours(-2)));
+            await this.SaveAsync(Contact("Within Example", keepTimeAgo.AddDays(1)));
+            await this.SaveAsync(Contact("Over Example", keepTimeAgo.AddDays(-1)));
+
+            EnquiryFiguresViewModel figures;
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                figures = await NewService(context).GetFiguresAsync();
+            }
+
+            Assert.Equal(4, figures.All);
+            Assert.Equal(3, figures.EmailNotSent);
+            Assert.Equal(1, figures.OverKeepTime);
+            Assert.Equal(EnquiryRules.KeepMonths, figures.KeepMonths);
         }
 
         [Fact]

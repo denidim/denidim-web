@@ -16,5 +16,8 @@ namespace DenidimWeb.Services.Data.Enquiries
 
         // Takes the enquiry out of the table for good. False when there is none with the number.
         Task<bool> DeleteAsync(int id);
+
+        // How many there are, and how many carry each mark, for the dashboard.
+        Task<EnquiryFiguresViewModel> GetFiguresAsync();
     }
 }

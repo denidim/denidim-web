@@ -1,4 +1,19 @@
-@* The panel's start page. *@
+@using DenidimWeb.Web.ViewModels.Administration.Enquiries
+@model DashboardViewModel
+@* The panel's start page (css/admin/dashboard.css): a strip of figures, each a link to the list
+   it counts. A figure of a mark stands out only when there is something to do about it. *@
 <div class="admin-head">
     <h1>Dashboard</h1>
 </div>
+
+<ul class="admin-figures">
+    <li>
+        <a href="@AdminAddresses.Enquiries"><span class="mono">Enquiries</span><strong>@this.Model.Enquiries.All</strong></a>
+    </li>
+    <li class="@(this.Model.Enquiries.EmailNotSentIsDue ? "is-due" : null)">
+        <a href="@AdminAddresses.Enquiries"><span class="mono">@EnquiryMarks.EmailNotSent</span><strong>@this.Model.Enquiries.EmailNotSent</strong></a>
+    </li>
+    <li class="@(this.Model.Enquiries.OverKeepTimeIsDue ? "is-due" : null)">
+        <a href="@AdminAddresses.Enquiries"><span class="mono">@EnquiryMarks.OverKeepTime(this.Model.Enquiries.KeepMonths)</span><strong>@this.Model.Enquiries.OverKeepTime</strong></a>
+    </li>
+</ul>

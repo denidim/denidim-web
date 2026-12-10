@@ -4,6 +4,7 @@ namespace DenidimWeb.Web.Tests
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using DenidimWeb.Common;
@@ -98,8 +99,25 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(AdminAddresses.Enquiry(id))).StatusCode);
         }
 
+        // Signing in lands on the dashboard, so what is waiting is the first thing seen. It runs
+        // on a site of its own, so the enquiries of the other tests are not in its count.
+        [Fact]
+        public async Task TheDashboardCountsTheEnquiriesAndEachFigureLeadsToTheList()
+        {
+            using var site = new SqliteWebApplicationFactory();
+            HttpClient client = await site.SignedInClientAsync();
+            await SendContactAsync(site, client, "counted@example.com", "Do you build shops?");
+
+            var dashboard = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Start));
+
+            Assert.Contains("<span class=\"mono\">Enquiries</span><strong>1</strong>", dashboard);
+            Assert.Contains("<span class=\"mono\">Email not sent</span><strong>0</strong>", dashboard);
+            Assert.Contains("<span class=\"mono\">Over " + EnquiryRules.KeepMonths + " months</span><strong>0</strong>", dashboard);
+            Assert.Equal(3, Regex.Matches(PageParts.Of(dashboard, "main"), "<a href=\"" + AdminAddresses.Enquiries + "\">").Count);
+        }
+
         // Sent through the contact form, as a visitor sends it, and found by its address.
-        private async Task<int> SendContactAsync(HttpClient client, string email, string message)
+        private static async Task<int> SendContactAsync(SqliteWebApplicationFactory site, HttpClient client, string email, string message)
         {
             HttpResponseMessage sent = await FormPages.PostAsync(client, SiteAddresses.Contact, new Dictionary<string, string>
             {
@@ -111,9 +129,14 @@ namespace DenidimWeb.Web.Tests
             });
             Assert.True(sent.IsSuccessStatusCode || sent.StatusCode == HttpStatusCode.Redirect, $"The form answered {(int)sent.StatusCode}.");
 
-            using IServiceScope scope = this.server.Services.CreateScope();
+            using IServiceScope scope = site.Services.CreateScope();
             ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             return database.Enquiries.Single(enquiry => enquiry.Email == email).Id;
+        }
+
+        private Task<int> SendContactAsync(HttpClient client, string email, string message)
+        {
+            return SendContactAsync(this.server, client, email, message);
         }
     }
 }
