@@ -4,8 +4,8 @@ namespace DenidimWeb.Services.Data.Enquiries
 
     using DenidimWeb.Web.ViewModels.Administration.Enquiries;
 
-    // The enquiries as the admin panel reads them. Saving what a form sent is IEnquiriesService's
-    // work; this one only reads what is saved.
+    // The enquiries in the admin panel. Saving what a form sent is IEnquiriesService's work; this
+    // one reads what is saved, and deletes it.
     public interface IEnquiryAdminService
     {
         // Every enquiry, the newest first, each with its two marks.
@@ -13,5 +13,8 @@ namespace DenidimWeb.Services.Data.Enquiries
 
         // One enquiry with everything that was typed, or null when there is none with the number.
         Task<EnquiryPageViewModel> GetAsync(int id);
+
+        // Takes the enquiry out of the table for good. False when there is none with the number.
+        Task<bool> DeleteAsync(int id);
     }
 }

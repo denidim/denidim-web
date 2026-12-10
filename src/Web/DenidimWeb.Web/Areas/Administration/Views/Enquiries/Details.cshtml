@@ -11,6 +11,8 @@
         <h1>@this.Model.Name</h1>
         <p>@this.Model.Form, <time datetime="@this.Model.ArrivedOnMachine">@this.Model.ArrivedOn</time></p>
     </div>
+    @* A link to the page that asks first: nothing is deleted from here. *@
+    <a class="btn ghost" href="@AdminAddresses.DeleteEnquiry(this.Model.Id)">Delete</a>
 </div>
 
 @if (this.Model.EmailNotSent)

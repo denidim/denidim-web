@@ -6,6 +6,7 @@ namespace DenidimWeb.Web.Tests
     using System.Net.Http;
     using System.Threading.Tasks;
 
+    using DenidimWeb.Common;
     using DenidimWeb.Data;
 
     using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +14,7 @@ namespace DenidimWeb.Web.Tests
     using Xunit;
 
     // The enquiries in the admin panel, through the whole stack: what a visitor sent through the
-    // contact form is what the panel shows. A stranger is sent to the sign-in page from every
+    // contact form is what the panel shows, until it is deleted there. A stranger is sent to the sign-in page from every
     // address here by the gate's own test (AdministrationGateWebTests), which walks them all.
     public class AdminEnquiriesWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
@@ -68,6 +69,33 @@ namespace DenidimWeb.Web.Tests
             HttpResponseMessage answer = await client.GetAsync(AdminAddresses.Enquiry(999999));
 
             Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
+        }
+
+        // The button on the enquiry's page leads to a page that asks, and its form deletes. The
+        // public site has a controller of the same name: an admin action that led by an
+        // action's name could land the browser on the public form instead of the panel's list.
+        [Fact]
+        public async Task ADeleteIsAskedOnAPageOfItsOwnThenTheEnquiryIsGoneAndTheBrowserIsOnThePanelsList()
+        {
+            HttpClient client = await this.server.SignedInClientAsync();
+            var id = await this.SendContactAsync(client, "deleted@example.com", "Please forget me.");
+
+            var details = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Enquiry(id)));
+            var asks = await FormPages.PageOf(await client.GetAsync(AdminAddresses.DeleteEnquiry(id)));
+            HttpResponseMessage deleted = await FormPages.PostAsync(client, AdminAddresses.DeleteEnquiry(id), new Dictionary<string, string>());
+
+            Assert.Contains("href=\"" + AdminAddresses.DeleteEnquiry(id) + "\"", details);
+            Assert.Contains("<h1>Delete this enquiry for good?</h1>", asks);
+            Assert.Contains("deleted@example.com", asks);
+            Assert.Equal(HttpStatusCode.Redirect, deleted.StatusCode);
+            Assert.Equal(AdminAddresses.Enquiries, deleted.Headers.Location.OriginalString);
+            Assert.StartsWith(AdminAddresses.Start + "/", deleted.Headers.Location.OriginalString);
+
+            var list = await FormPages.PageOf(await client.GetAsync(deleted.Headers.Location));
+            Assert.Contains(EnquiryRules.DeletedMessage, list);
+            Assert.DoesNotContain("deleted@example.com", list);
+            Assert.Equal(0, FormPages.RowsFrom(this.server, "deleted@example.com"));
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(AdminAddresses.Enquiry(id))).StatusCode);
         }
 
         // Sent through the contact form, as a visitor sends it, and found by its address.

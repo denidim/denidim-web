@@ -29,6 +29,9 @@ namespace DenidimWeb.Common
         // hand, since only they know whether it became a job or was heard from again.
         public const int KeepMonths = 12;
 
+        // At the top of the admin panel's list, after an enquiry was deleted there.
+        public const string DeletedMessage = "The enquiry has been deleted for good.";
+
         public const string NameRequiredMessage = "Please tell us your name.";
 
         public const string NameShapeMessage = "Please use letters only. Spaces, hyphens and apostrophes are fine.";

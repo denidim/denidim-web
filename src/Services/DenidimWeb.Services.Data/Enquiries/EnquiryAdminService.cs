@@ -11,6 +11,7 @@ namespace DenidimWeb.Services.Data.Enquiries
     using DenidimWeb.Web.ViewModels.Administration.Enquiries;
 
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
 
     // The enquiries in the admin panel. Two marks are worked out here. "Email not sent": the
     // email that tells the business about it did not go (NoticeSentOn is empty), so it is not
@@ -28,10 +29,12 @@ namespace DenidimWeb.Services.Data.Enquiries
         private const string MachineFormat = "yyyy-MM-dd'T'HH:mm'Z'";
 
         private readonly IRepository<Enquiry> enquiries;
+        private readonly ILogger<EnquiryAdminService> logger;
 
-        public EnquiryAdminService(IRepository<Enquiry> enquiries)
+        public EnquiryAdminService(IRepository<Enquiry> enquiries, ILogger<EnquiryAdminService> logger)
         {
             this.enquiries = enquiries;
+            this.logger = logger;
         }
 
         public async Task<EnquiryListViewModel> GetListAsync()
@@ -102,6 +105,23 @@ namespace DenidimWeb.Services.Data.Enquiries
                 IsOverKeepTime = enquiry.CreatedOn < OldestKept(),
                 KeepMonths = EnquiryRules.KeepMonths,
             };
+        }
+
+        // An enquiry holds a person's details and has no "deleted" mark, so deleting takes the
+        // row out of the table. The log keeps its number only: nothing the visitor typed.
+        public async Task<bool> DeleteAsync(int id)
+        {
+            Enquiry enquiry = await this.enquiries.All().FirstOrDefaultAsync(enquiry => enquiry.Id == id);
+            if (enquiry == null)
+            {
+                return false;
+            }
+
+            this.enquiries.Delete(enquiry);
+            await this.enquiries.SaveChangesAsync();
+
+            this.logger.LogInformation("Enquiry {EnquiryId} was deleted in the admin panel.", id);
+            return true;
         }
 
         // An enquiry that arrived before this moment is over the keep time.

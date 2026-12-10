@@ -12,5 +12,8 @@ namespace DenidimWeb.Web.ViewModels.Administration.Enquiries
         public int KeepMonths { get; set; }
 
         public IReadOnlyList<EnquiryRowViewModel> Rows { get; set; }
+
+        // A line carried across the redirect after an enquiry was deleted. Empty otherwise.
+        public string Notice { get; set; }
     }
 }

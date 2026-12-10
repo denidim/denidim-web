@@ -1,5 +1,6 @@
 /* The enquiries (Areas/Administration/Views/Enquiries): the list, a row a link to its page,
-   and the page of one with everything that was typed. On a phone a row becomes a small card. */
+   the page of one with everything that was typed, and the page that asks before one is
+   deleted. On a phone a row becomes a small card. */
 
 /* ---------- The list ---------- */
 
@@ -124,6 +125,16 @@ a.admin-row:hover {
 /* A message keeps the lines it was written in. */
 .admin-message {
     white-space: pre-line;
+}
+
+/* ---------- The page that asks before one is deleted ---------- */
+
+.admin-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 32px;
 }
 
 @media (max-width: 900px) {

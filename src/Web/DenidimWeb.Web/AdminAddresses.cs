@@ -30,15 +30,23 @@ namespace DenidimWeb.Web
 
         public const string ChangeEmail = Account + "/email";
 
-        // The list of enquiries, and the page of one, by its number. The route of the page is
-        // the pattern; a link is made with Enquiry(id).
+        // The list of enquiries, the page of one, by its number, and the page that asks before
+        // one is deleted, which its form is sent back to. A route is the pattern; a link is made
+        // with Enquiry(id) or DeleteEnquiry(id).
         public const string Enquiries = Start + "/enquiries";
 
         public const string EnquiryPattern = Enquiries + "/{id:int}";
 
+        public const string DeleteEnquiryPattern = EnquiryPattern + "/delete";
+
         public static string Enquiry(int id)
         {
             return Enquiries + "/" + id;
+        }
+
+        public static string DeleteEnquiry(int id)
+        {
+            return Enquiry(id) + "/delete";
         }
     }
 }

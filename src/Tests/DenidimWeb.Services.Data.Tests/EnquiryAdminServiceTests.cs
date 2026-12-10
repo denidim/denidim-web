@@ -11,10 +11,12 @@ namespace DenidimWeb.Services.Data.Tests
     using DenidimWeb.Services.Data.Enquiries;
     using DenidimWeb.Web.ViewModels.Administration.Enquiries;
 
+    using Microsoft.Extensions.Logging.Abstractions;
+
     using Xunit;
 
-    // The enquiries as the admin panel reads them, on a real database: the order of the list,
-    // the two marks, and one enquiry with everything that was typed.
+    // The enquiries in the admin panel, on a real database: the order of the list, the two
+    // marks, one enquiry with everything that was typed, and deleting one.
     public sealed class EnquiryAdminServiceTests : IDisposable
     {
         private readonly TestDatabase database = new TestDatabase();
@@ -147,6 +149,38 @@ namespace DenidimWeb.Services.Data.Tests
             Assert.Null(await this.GetAsync(404));
         }
 
+        // An enquiry holds a person's details, so a deleted one is gone from the table, not
+        // hidden in it. The others stay.
+        [Fact]
+        public async Task ADeletedEnquiryIsGoneFromTheTableAndTheOthersStay()
+        {
+            var goneId = await this.SaveAsync(Contact("Gone Example", DateTime.UtcNow.AddHours(-2)));
+            var keptId = await this.SaveAsync(Contact("Kept Example", DateTime.UtcNow.AddHours(-1)));
+
+            bool deleted;
+            using (ApplicationDbContext context = this.database.NewContext())
+            {
+                deleted = await NewService(context).DeleteAsync(goneId);
+            }
+
+            using ApplicationDbContext fresh = this.database.NewContext();
+            Assert.True(deleted);
+            Assert.Equal(new[] { keptId }, fresh.Enquiries.Select(enquiry => enquiry.Id).ToArray());
+        }
+
+        [Fact]
+        public async Task DeletingANumberWithNoEnquirySaysSo()
+        {
+            using ApplicationDbContext context = this.database.NewContext();
+
+            Assert.False(await NewService(context).DeleteAsync(404));
+        }
+
+        private static EnquiryAdminService NewService(ApplicationDbContext context)
+        {
+            return new EnquiryAdminService(new EfRepository<Enquiry>(context), NullLogger<EnquiryAdminService>.Instance);
+        }
+
         private static Enquiry Contact(string name, DateTime createdOn)
         {
             return new Enquiry
@@ -170,13 +204,13 @@ namespace DenidimWeb.Services.Data.Tests
         private async Task<EnquiryListViewModel> GetListAsync()
         {
             using ApplicationDbContext context = this.database.NewContext();
-            return await new EnquiryAdminService(new EfRepository<Enquiry>(context)).GetListAsync();
+            return await NewService(context).GetListAsync();
         }
 
         private async Task<EnquiryPageViewModel> GetAsync(int id)
         {
             using ApplicationDbContext context = this.database.NewContext();
-            return await new EnquiryAdminService(new EfRepository<Enquiry>(context)).GetAsync(id);
+            return await NewService(context).GetAsync(id);
         }
     }
 }
