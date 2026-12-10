@@ -24,6 +24,11 @@ namespace DenidimWeb.Common
         // The word a choice of "How did you hear about us?" posts.
         public const int HeardAboutMaxLength = 40;
 
+        // How long an enquiry is kept, counted from the day it arrived. /privacy promises it,
+        // and the admin panel marks an enquiry that is older; the developer deletes it there by
+        // hand, since only they know whether it became a job or was heard from again.
+        public const int KeepMonths = 12;
+
         public const string NameRequiredMessage = "Please tell us your name.";
 
         public const string NameShapeMessage = "Please use letters only. Spaces, hyphens and apostrophes are fine.";

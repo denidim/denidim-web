@@ -1,5 +1,6 @@
 namespace DenidimWeb.Services.Data.Pages
 {
+    using DenidimWeb.Common;
     using DenidimWeb.Web.ViewModels;
     using DenidimWeb.Web.ViewModels.Pages;
 
@@ -13,6 +14,7 @@ namespace DenidimWeb.Services.Data.Pages
             {
                 MetaTitle = "Privacy",
                 MetaDescription = "What Denidim Web Services does with the details you send through its forms: what we keep, why, who else handles it, for how long, and your rights under UK law.",
+                EnquiryKeepMonths = EnquiryRules.KeepMonths,
                 Call = new CallViewModel { Label = "Privacy" },
             };
         }

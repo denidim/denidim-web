@@ -58,5 +58,17 @@ namespace DenidimWeb.Web.Tests
             Assert.DoesNotMatch("\\{[a-z-]+\\}", main);
             Assert.DoesNotMatch("\\bAI\\b", main);
         }
+
+        // The admin panel marks an enquiry kept longer than this number. Typed into the page, a
+        // change to it would leave the page promising one time and the panel keeping another.
+        [Fact]
+        public async Task ThePageSaysHowLongAnEnquiryIsKeptFromTheOneNumber()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var main = PageParts.Of(WebUtility.HtmlDecode(await client.GetStringAsync(Address)), "main");
+
+            Assert.Contains("<dd>" + EnquiryRules.KeepMonths + " months after we last hear from you, unless it turns into a job.</dd>", main);
+        }
     }
 }
