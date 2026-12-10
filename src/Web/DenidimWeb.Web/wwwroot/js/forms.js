@@ -16,7 +16,8 @@
     };
 
     // The rules ASP.NET writes, in the order the server finds them: is it there, is it too
-    // long, has it the right shape. A field that may stay empty is checked only when filled.
+    // long or too short, has it the right shape, is it the same as the field it repeats. A
+    // field that may stay empty is checked only when filled.
     const messageFor = function (form, field) {
         const value = valueOf(form, field);
         const data = field.dataset;
@@ -26,10 +27,21 @@
         const max = data.valMaxlengthMax || data.valLengthMax;
         if (max && value.length > Number(max)) return data.valMaxlength || data.valLength;
 
+        const min = data.valMinlengthMin || data.valLengthMin;
+        if (min && value.length < Number(min)) return data.valMinlength || data.valLength;
+
         if (data.valRegexPattern) {
             // The whole value has to match, as on the server.
             const match = new RegExp(data.valRegexPattern).exec(value);
             if (!match || match.index !== 0 || match[0].length !== value.length) return data.valRegex;
+        }
+
+        if (data.valEqualtoOther) {
+            // ASP.NET names the other field as "*.Name", where "*." stands for the start this
+            // field's own name has: "Form." in "Form.ConfirmPassword".
+            const start = field.name.substring(0, field.name.lastIndexOf('.') + 1);
+            const other = form.querySelector('[name="' + data.valEqualtoOther.replace('*.', start) + '"]');
+            if (other && other.value !== value) return data.valEqualto;
         }
 
         return '';
