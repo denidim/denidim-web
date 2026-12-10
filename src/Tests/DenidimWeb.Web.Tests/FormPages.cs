@@ -20,9 +20,16 @@ namespace DenidimWeb.Web.Tests
     {
         // The form's hidden fields (the antiforgery token and the stamp among them) as a browser
         // sends them back, with the given fields on top.
-        public static async Task<HttpResponseMessage> PostAsync(HttpClient client, string address, Dictionary<string, string> fields)
+        public static Task<HttpResponseMessage> PostAsync(HttpClient client, string address, Dictionary<string, string> fields)
         {
-            Dictionary<string, string> form = HiddenFieldsOf(await (await client.GetAsync(address)).Content.ReadAsStringAsync());
+            return PostAsync(client, address, address, fields);
+        }
+
+        // The same, for a form that stands on one page and is sent to another address: the
+        // button that signs out, in the admin panel's menu.
+        public static async Task<HttpResponseMessage> PostAsync(HttpClient client, string page, string address, Dictionary<string, string> fields)
+        {
+            Dictionary<string, string> form = HiddenFieldsOf(await (await client.GetAsync(page)).Content.ReadAsStringAsync());
             Assert.Contains("__RequestVerificationToken", form.Keys);
             foreach (KeyValuePair<string, string> field in fields)
             {

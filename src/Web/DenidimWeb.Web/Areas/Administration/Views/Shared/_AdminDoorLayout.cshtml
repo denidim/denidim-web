@@ -1,0 +1,25 @@
+@* The frame of the door of the admin panel, the pages anyone can open: the mark, and one card
+   under it, with no menu (css/admin/door.css). Whoever is here is not signed in yet. site.js
+   comes for the lock that stops a form being sent twice. *@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <partial name="_AdminHead" />
+</head>
+<body class="admin admin-door">
+    <partial name="_EnvironmentStrip" />
+
+    <div class="admin-frame">
+        <header class="admin-menu">
+            <partial name="_AdminMark" />
+        </header>
+
+        <main id="main" class="admin-main">
+            @this.RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await this.RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

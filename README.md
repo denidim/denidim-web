@@ -61,9 +61,10 @@ dotnet user-secrets set "Admin:SeedEmail" "<your email>" --project src/Web/Denid
 dotnet user-secrets set "Admin:SeedPassword" "<a password>" --project src/Web/DenidimWeb.Web
 ```
 
-Then start the site. Without them it starts with no administrator and says so in the log; on a
-server it does not start at all. They are read only by a start that finds no administrator, so
-once the account is made, changing them changes nothing.
+Then start the site and sign in at http://localhost:5100/administration/sign-in. Without them it
+starts with no administrator and says so in the log; on a server it does not start at all. They
+are read only by a start that finds no administrator, so once the account is made, changing them
+changes nothing.
 
 ## Build and tests
 

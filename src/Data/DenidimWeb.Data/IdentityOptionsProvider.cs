@@ -8,12 +8,6 @@ namespace DenidimWeb.Data
 
     public static class IdentityOptionsProvider
     {
-        // After this many wrong passwords in a row an account's login pauses, for this long. The
-        // login page tells the visitor both numbers.
-        public const int WrongPasswordsBeforePause = 5;
-
-        public const int PauseMinutes = 5;
-
         public static void GetIdentityOptions(IdentityOptions options)
         {
             // Length is what makes a password hard to guess, so that is the one rule: a long
@@ -24,8 +18,10 @@ namespace DenidimWeb.Data
             options.Password.RequireNonAlphanumeric = false;
             options.Password.RequiredLength = GlobalConstants.PasswordMinimumLength;
 
-            options.Lockout.MaxFailedAccessAttempts = WrongPasswordsBeforePause;
-            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(PauseMinutes);
+            // The pause after wrong passwords. Its numbers are AccountRules', because the sign-in
+            // page tells the administrator both of them.
+            options.Lockout.MaxFailedAccessAttempts = AccountRules.WrongPasswordsBeforePause;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(AccountRules.PauseMinutes);
             options.Lockout.AllowedForNewUsers = true;
         }
     }

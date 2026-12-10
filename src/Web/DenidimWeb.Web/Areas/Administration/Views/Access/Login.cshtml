@@ -1,0 +1,39 @@
+@using DenidimWeb.Web.ViewModels.Administration.Access
+@model LoginPageViewModel
+@* The sign-in page. Its words are written here, and its messages are AccountRules'. Whatever
+   stops a sign-in, the page says the same sentence: it never says whether an address is the one
+   the panel signs in with.
+
+   The form works without a script: the server checks it and answers. forms.js checks it in the
+   browser first, by the same rules, read from the data-val attributes. *@
+<div class="admin-card">
+    @if (this.Model.Notice != null)
+    {
+        <p class="admin-notice" role="status">@this.Model.Notice</p>
+    }
+    <h1>Sign in</h1>
+    <form method="post" asp-action="Login" asp-route-returnUrl="@this.Model.ReturnUrl" novalidate>
+        @if (this.Model.Problem != null)
+        {
+            <p class="form-problem" role="alert">@this.Model.Problem</p>
+        }
+        <div class="field">
+            <label asp-for="Form.Email">Email</label>
+            <input asp-for="Form.Email" type="email" inputmode="email" autocomplete="username" />
+            <span class="validation-error" asp-validation-for="Form.Email"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Form.Password">Password</label>
+            <input asp-for="Form.Password" type="password" autocomplete="current-password" />
+            <span class="validation-error" asp-validation-for="Form.Password"></span>
+        </div>
+        <label class="admin-tick"><input asp-for="Form.KeepSignedIn" /> Keep me signed in on this device</label>
+        <div class="form-send">
+            <button class="btn" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+}

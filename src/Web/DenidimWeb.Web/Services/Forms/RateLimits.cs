@@ -21,6 +21,11 @@ namespace DenidimWeb.Web.Services.Forms
         // One allowance for the public forms together.
         public const string FormsPolicy = "forms";
 
+        // The door of the admin panel: the sign-in form and signing out. The same numbers as the
+        // public forms, counted apart, so a run of tries at the door does not stop the public
+        // forms, and the forms do not use up the door's tries.
+        public const string AccountPolicy = "account";
+
         public const string FormPostsKey = "RateLimiting:FormPostsPerWindow";
 
         public const string FormWindowMinutesKey = "RateLimiting:FormWindowMinutes";
@@ -34,7 +39,8 @@ namespace DenidimWeb.Web.Services.Forms
         public static void Configure(RateLimiterOptions options)
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(FormsPolicy, ForForms);
+            options.AddPolicy(FormsPolicy, httpContext => SentFormsWindow(httpContext, FormsPolicy));
+            options.AddPolicy(AccountPolicy, httpContext => SentFormsWindow(httpContext, AccountPolicy));
             options.OnRejected = OnRejectedAsync;
         }
 
@@ -63,16 +69,18 @@ namespace DenidimWeb.Web.Services.Forms
             return new IPAddress(bytes) + "/64";
         }
 
-        // The limits are read when a visitor's counter is first made, not when the app starts, so
-        // a test host can set its own.
-        private static RateLimitPartition<string> ForForms(HttpContext httpContext)
+        // A policy's own counter for each visitor. Only a form that is sent is counted: a policy
+        // is set on the actions that take a form, never on a page that shows one. The limits are
+        // read when a visitor's counter is first made, not when the app starts, so a test host
+        // can set its own.
+        private static RateLimitPartition<string> SentFormsWindow(HttpContext httpContext, string policy)
         {
             IConfiguration configuration = httpContext.RequestServices.GetRequiredService<IConfiguration>();
             var permits = Read(configuration, FormPostsKey, DefaultFormPosts);
             var minutes = Read(configuration, FormWindowMinutesKey, DefaultFormWindowMinutes);
 
             return RateLimitPartition.GetFixedWindowLimiter(
-                FormsPolicy + ":" + ClientKey(httpContext.Connection.RemoteIpAddress),
+                policy + ":" + ClientKey(httpContext.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = permits,

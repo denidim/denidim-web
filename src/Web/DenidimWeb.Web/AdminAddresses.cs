@@ -12,5 +12,8 @@ namespace DenidimWeb.Web
         // The door: where a browser that is not signed in is sent from any address of the
         // panel.
         public const string SignIn = Start + "/sign-in";
+
+        // The button in the panel's menu sends a form here.
+        public const string SignOut = Start + "/sign-out";
     }
 }

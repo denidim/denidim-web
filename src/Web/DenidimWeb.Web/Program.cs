@@ -242,6 +242,7 @@ namespace DenidimWeb.Web
             services.AddTransient<IContactPageService, ContactPageService>();
             services.AddTransient<IConceptPageService, ConceptPageService>();
             services.AddTransient<FirstAdministrator>();
+            services.AddTransient<IAdminAccountService, AdminAccountService>();
 
             // Abuse protection on the public forms. The clock is a service so a test can set the
             // time a form was shown and the time it came back.

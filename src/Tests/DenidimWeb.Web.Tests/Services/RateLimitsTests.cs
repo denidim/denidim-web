@@ -1,12 +1,17 @@
 namespace DenidimWeb.Web.Tests.Services
 {
+    using System.Collections.Generic;
     using System.Net;
+    using System.Net.Http;
+    using System.Threading.Tasks;
 
     using DenidimWeb.Web.Controllers;
     using DenidimWeb.Web.Services.Forms;
     using DenidimWeb.Web.ViewModels;
 
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Testing;
+    using Microsoft.Extensions.Configuration;
 
     using Xunit;
 
@@ -79,6 +84,32 @@ namespace DenidimWeb.Web.Tests.Services
             Assert.Equal("StatusPage", page.ViewName);
             Assert.Equal(expected, page.StatusCode);
             Assert.Equal(expected, Assert.IsType<StatusPageViewModel>(page.Model).Code);
+        }
+
+        // The door and the public forms count apart: a run of tries at the door does not stop
+        // the forms, and a visitor who sent the forms is not short of tries at the door. A site
+        // of its own, with an allowance of two sent forms.
+        [Fact]
+        public async Task TheDoorHasAnAllowanceApartFromTheForms()
+        {
+            using var factory = new SqliteWebApplicationFactory();
+            using WebApplicationFactory<Program> server = factory.WithWebHostBuilder(builder =>
+                builder.ConfigureAppConfiguration((context, configuration) => configuration.AddInMemoryCollection(
+                    new Dictionary<string, string> { [RateLimits.FormPostsKey] = "2" })));
+            HttpClient client = server.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            var empty = new Dictionary<string, string>();
+
+            await FormPages.PostAsync(client, SiteAddresses.Contact, empty);
+            await FormPages.PostAsync(client, SiteAddresses.Contact, empty);
+            HttpResponseMessage thirdForm = await FormPages.PostAsync(client, SiteAddresses.Contact, empty);
+            HttpResponseMessage firstTry = await FormPages.PostAsync(client, AdminAddresses.SignIn, empty);
+            HttpResponseMessage secondTry = await FormPages.PostAsync(client, AdminAddresses.SignIn, empty);
+            HttpResponseMessage thirdTry = await FormPages.PostAsync(client, AdminAddresses.SignIn, empty);
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, thirdForm.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, firstTry.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, secondTry.StatusCode);
+            Assert.Equal(HttpStatusCode.TooManyRequests, thirdTry.StatusCode);
         }
     }
 }

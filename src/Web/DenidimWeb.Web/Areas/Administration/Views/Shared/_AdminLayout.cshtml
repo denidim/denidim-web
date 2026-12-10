@@ -29,6 +29,11 @@
             </nav>
             <div id="admin-out" class="admin-out mono">
                 <a href="@SiteAddresses.Home">View the site</a>
+                @* Signing out changes something, so it is a form that is sent, not a link
+                   that any page could lead a browser to. *@
+                <form method="post" action="@AdminAddresses.SignOut" asp-antiforgery="true">
+                    <button type="submit">Sign out</button>
+                </form>
             </div>
         </header>
 

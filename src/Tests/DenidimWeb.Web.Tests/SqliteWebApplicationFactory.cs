@@ -3,6 +3,9 @@ namespace DenidimWeb.Web.Tests
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Threading.Tasks;
 
     using DenidimWeb.Data;
     using DenidimWeb.Data.Seeding;
@@ -51,6 +54,25 @@ namespace DenidimWeb.Web.Tests
 
         // What the site would have sent by email while the tests ran.
         public FakeEmailSender Emails { get; } = new FakeEmailSender();
+
+        // A client signed in as the administrator, through the real sign-in form. It follows no
+        // redirect, so a test sees where each answer sends it.
+        public async Task<HttpClient> SignedInClientAsync()
+        {
+            HttpClient client = this.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            HttpResponseMessage answer = await FormPages.PostAsync(client, AdminAddresses.SignIn, new Dictionary<string, string>
+            {
+                ["Form.Email"] = AdministratorEmail,
+                ["Form.Password"] = AdministratorPassword,
+            });
+
+            if (answer.StatusCode != HttpStatusCode.Redirect)
+            {
+                throw new InvalidOperationException("The tests' administrator could not sign in.");
+            }
+
+            return client;
+        }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
