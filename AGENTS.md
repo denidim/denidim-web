@@ -184,6 +184,14 @@ type(scope): short imperative title
     to. Its styles are a bundle of their own (`AdminStylesheets`), so no visitor downloads them.
     Its answers carry `X-Robots-Tag: noindex`, and `robots.txt` does not name it. A test walks
     every action of the area (`AdministrationGateWebTests`).
+22. **The panel's services stand apart from the public ones.** `IEnquiryAdminService`,
+    `IReviewAdminService` and `IDashboardService` read every row, shown or hidden, and only the
+    panel calls them. The public services go on reading only what is shown (`IReviewsService`),
+    so that nothing built for the panel can put a hidden row on a public page.
+23. **The count of visits keeps sums only:** a day, a kind and a number (`SiteCount`). It keeps
+    no address, no browser and no time of a visit, and writes nothing into a visitor's browser
+    to count them; its one cookie marks a browser that is not counted. A new kind of count, or a
+    change to what one counts, changes `/privacy` and `/cookies` in the same commit (rule 20).
 
 ---
 
@@ -329,8 +337,9 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   row. The first text of a new column reaches the rows that are there the same way. Such a
   migration writes over what the field held, so once the site is live a text an admin can
   change is changed in the admin panel, not from code.
-- **An enquiry holds a person's details.** It has no "deleted" mark: deleted means gone. Do not
-  log what a visitor typed, and do not add a place that keeps it without saying so in the plan.
+- **An enquiry and a review hold a person's details.** Neither has a "deleted" mark: deleted in
+  the panel means gone, after a page of its own that says so. Do not log what a visitor typed,
+  and do not add a place that keeps it without saying so in the plan.
 
 ---
 
