@@ -1,0 +1,43 @@
+@using DenidimWeb.Web.ViewModels.Administration.Enquiries
+@model EnquiryListViewModel
+@* The enquiries the forms saved, the newest first (css/admin/enquiries.css). Each row is a link
+   to the enquiry's own page and carries its marks, each said in words, so the colour is only a
+   help. On a phone a row becomes a small card. *@
+<div class="admin-head">
+    <div>
+        <h1>Enquiries</h1>
+        <p>@this.Model.Summary</p>
+    </div>
+</div>
+
+@if (this.Model.Rows.Count > 0)
+{
+    @* The heads of the columns are for the eye only: each row is one link, and is read
+       whole. *@
+    <div class="admin-row admin-row-head mono" aria-hidden="true"><span>Arrived</span><span>Form</span><span>From</span><span></span></div>
+    <ol class="admin-list">
+        @foreach (var row in this.Model.Rows)
+        {
+            <li>
+                <a class="admin-row" href="@AdminAddresses.Enquiry(row.Id)">
+                    <time datetime="@row.ArrivedOnMachine">@row.ArrivedOn</time>
+                    <span class="admin-kind mono">@row.Form</span>
+                    <span class="admin-from"><strong>@row.Name</strong><small>@row.Email</small></span>
+                    @if (row.HasMarks)
+                    {
+                        <span class="admin-flags mono">
+                            @if (row.EmailNotSent)
+                            {
+                                <span class="admin-flag is-unsent">@EnquiryMarks.EmailNotSent</span>
+                            }
+                            @if (row.IsOverKeepTime)
+                            {
+                                <span class="admin-flag is-old">@EnquiryMarks.OverKeepTime(this.Model.KeepMonths)</span>
+                            }
+                        </span>
+                    }
+                </a>
+            </li>
+        }
+    </ol>
+}

@@ -224,6 +224,7 @@ namespace DenidimWeb.Web
             services.AddTransient<IEnquiryEmails, EnquiryEmails>();
             services.AddTransient<IAccountEmails, AccountEmails>();
             services.AddTransient<IEnquiriesService, EnquiriesService>();
+            services.AddTransient<IEnquiryAdminService, EnquiryAdminService>();
             services.AddTransient<IPortfolioService, PortfolioService>();
             services.AddTransient<ISectorsService, SectorsService>();
             services.AddTransient<IPlacesService, PlacesService>();

@@ -29,5 +29,16 @@ namespace DenidimWeb.Web
         public const string ChangePassword = Account + "/password";
 
         public const string ChangeEmail = Account + "/email";
+
+        // The list of enquiries, and the page of one, by its number. The route of the page is
+        // the pattern; a link is made with Enquiry(id).
+        public const string Enquiries = Start + "/enquiries";
+
+        public const string EnquiryPattern = Enquiries + "/{id:int}";
+
+        public static string Enquiry(int id)
+        {
+            return Enquiries + "/" + id;
+        }
     }
 }

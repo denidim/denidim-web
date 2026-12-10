@@ -1,0 +1,73 @@
+@using DenidimWeb.Web.ViewModels.Administration.Enquiries
+@model EnquiryPageViewModel
+@* One enquiry with everything that was typed (css/admin/enquiries.css). Razor encodes every
+   field, so text typed as HTML shows as text. The email address and the phone number are
+   links, so that an enquiry whose email did not reach the inbox is answered from here. A box
+   the form did not have, or the visitor left empty, is left off. *@
+<p class="admin-back mono"><a class="admin-link" href="@AdminAddresses.Enquiries">All enquiries</a></p>
+
+<div class="admin-head">
+    <div>
+        <h1>@this.Model.Name</h1>
+        <p>@this.Model.Form, <time datetime="@this.Model.ArrivedOnMachine">@this.Model.ArrivedOn</time></p>
+    </div>
+</div>
+
+@if (this.Model.EmailNotSent)
+{
+    <p class="admin-alert is-unsent">The email about this enquiry did not reach our inbox. Reply from here.</p>
+}
+@if (this.Model.IsOverKeepTime)
+{
+    <p class="admin-alert is-old">This arrived more than @this.Model.KeepMonths months ago. Delete it, unless it became a job or you have heard from them since.</p>
+}
+
+<dl class="admin-details">
+    <div>
+        <dt>Email</dt>
+        <dd><a class="admin-link" href="mailto:@this.Model.Email">@this.Model.Email</a></dd>
+    </div>
+    @if (this.Model.Phone != null)
+    {
+        <div>
+            <dt>Phone</dt>
+            <dd><a class="admin-link" href="tel:@this.Model.PhoneLink">@this.Model.Phone</a></dd>
+        </div>
+    }
+    @if (this.Model.BusinessName != null)
+    {
+        <div>
+            <dt>Business name</dt>
+            <dd>@this.Model.BusinessName</dd>
+        </div>
+    }
+    @if (this.Model.Trade != null)
+    {
+        <div>
+            <dt>What it does, and where</dt>
+            <dd>@this.Model.Trade</dd>
+        </div>
+    }
+    @if (this.Model.CurrentWebsite != null)
+    {
+        <div>
+            <dt>Current website</dt>
+            <dd>@this.Model.CurrentWebsite</dd>
+        </div>
+    }
+    @if (this.Model.Message != null)
+    {
+        <div>
+            <dt>Message</dt>
+            <dd class="admin-message">@this.Model.Message</dd>
+        </div>
+    }
+    <div>
+        <dt>Heard about us</dt>
+        <dd>@this.Model.HeardAbout</dd>
+    </div>
+    <div>
+        <dt>Email to our inbox</dt>
+        <dd>@this.Model.EmailToInbox</dd>
+    </div>
+</dl>

@@ -1,0 +1,167 @@
+/* The enquiries (Areas/Administration/Views/Enquiries): the list, a row a link to its page,
+   and the page of one with everything that was typed. On a phone a row becomes a small card. */
+
+/* ---------- The list ---------- */
+
+.admin-list {
+    border-top: 1px solid var(--colour-line);
+}
+
+.admin-row {
+    display: grid;
+    grid-template-columns: 190px 130px minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    padding: 18px 12px 18px 14px;
+}
+
+a.admin-row {
+    border-bottom: 1px solid var(--colour-line);
+    color: var(--colour-text);
+}
+
+a.admin-row:hover {
+    background: var(--colour-accent-wash);
+    box-shadow: inset 3px 0 0 var(--colour-accent);
+}
+
+.admin-row-head {
+    padding-top: 0;
+    padding-bottom: 12px;
+    color: var(--colour-text-muted);
+}
+
+.admin-row time,
+.admin-kind {
+    color: var(--colour-text-muted);
+}
+
+.admin-from {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-from strong {
+    display: block;
+    color: var(--colour-ink);
+    font-weight: 600;
+}
+
+.admin-from small {
+    color: var(--colour-text-muted);
+    font-size: 0.9375rem;
+}
+
+.admin-flags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* A mark on a row. Each says in words what it is, so the colour is only a help. */
+.admin-flag {
+    padding: 4px 8px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+}
+
+.admin-flag.is-unsent {
+    color: var(--colour-accent);
+}
+
+.admin-flag.is-old {
+    color: var(--colour-drawing);
+}
+
+/* ---------- The page of one ---------- */
+
+.admin-back {
+    margin-bottom: 24px;
+}
+
+/* The same marks on the enquiry's page, as a sentence that says what to do. */
+.admin-alert {
+    max-width: 46em;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+    color: var(--colour-ink);
+}
+
+.admin-alert.is-unsent {
+    box-shadow: inset 4px 0 0 var(--colour-accent);
+}
+
+.admin-alert.is-old {
+    box-shadow: inset 4px 0 0 var(--colour-drawing);
+}
+
+.admin-details {
+    max-width: 860px;
+    margin-top: 32px;
+    border-top: 1px solid var(--colour-line);
+}
+
+.admin-details div {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.admin-details dt {
+    color: var(--colour-text-muted);
+}
+
+.admin-details dd {
+    color: var(--colour-ink);
+    overflow-wrap: anywhere;
+}
+
+/* A message keeps the lines it was written in. */
+.admin-message {
+    white-space: pre-line;
+}
+
+@media (max-width: 900px) {
+    /* A row becomes a small card: who and which form, when, then the marks. */
+    .admin-row-head {
+        display: none;
+    }
+
+    .admin-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "from kind" "time time" "flags flags";
+        gap: 6px 12px;
+        align-items: start;
+        padding: 16px 0 16px 14px;
+    }
+
+    .admin-from {
+        grid-area: from;
+    }
+
+    .admin-kind {
+        grid-area: kind;
+        padding-top: 5px;
+    }
+
+    .admin-row time {
+        grid-area: time;
+        font-size: 0.9375rem;
+    }
+
+    .admin-flags {
+        grid-area: flags;
+        justify-content: flex-start;
+        margin-top: 4px;
+    }
+
+    .admin-details div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+}
