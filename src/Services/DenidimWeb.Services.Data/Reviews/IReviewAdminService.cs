@@ -37,5 +37,8 @@ namespace DenidimWeb.Services.Data.Reviews
 
         // Takes the review out of the table for good. False when there is none with the number.
         Task<bool> DeleteAsync(int id);
+
+        // How many reviews the site shows and how many are hidden, for the dashboard.
+        Task<ReviewFiguresViewModel> GetFiguresAsync();
     }
 }

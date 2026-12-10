@@ -5,6 +5,7 @@ namespace DenidimWeb.Web.Tests
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Text.RegularExpressions;
     using System.Threading.Tasks;
 
     using DenidimWeb.Common;
@@ -189,6 +190,23 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(0, this.CountOf("Deleted Example"));
         }
 
+        // On a site of its own, so that the reviews of the other tests are not counted.
+        [Fact]
+        public async Task TheDashboardCountsTheShownAndTheHiddenAndEachFigureLeadsToTheList()
+        {
+            using var site = new SqliteWebApplicationFactory();
+            HttpClient client = await site.SignedInClientAsync();
+            await SaveToAsync(site, "Counted Shown", shown: true);
+            await SaveToAsync(site, "Counted Hidden", shown: false);
+            await SaveToAsync(site, "Also Counted Hidden", shown: false);
+
+            var dashboard = await FormPages.PageOf(await client.GetAsync(AdminAddresses.Start));
+
+            Assert.Contains("<span class=\"mono\">Reviews shown</span><strong>1</strong>", dashboard);
+            Assert.Contains("<span class=\"mono\">Reviews hidden</span><strong>2</strong>", dashboard);
+            Assert.Equal(2, Regex.Matches(PageParts.Of(dashboard, "main"), "<a href=\"" + AdminAddresses.Reviews + "\">").Count);
+        }
+
         [Fact]
         public async Task ANumberWithNoReviewAnswersNotFound()
         {
@@ -218,10 +236,9 @@ namespace DenidimWeb.Web.Tests
             };
         }
 
-        // Saved hidden, so that no test of this class turns /reviews on for another.
-        private async Task<int> SaveAsync(string author, string placeSlug = null)
+        private static async Task<int> SaveToAsync(SqliteWebApplicationFactory site, string author, bool shown, string placeSlug = null)
         {
-            using IServiceScope scope = this.server.Services.CreateScope();
+            using IServiceScope scope = site.Services.CreateScope();
             ApplicationDbContext database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var review = new Review
             {
@@ -230,13 +247,19 @@ namespace DenidimWeb.Web.Tests
                 Job = "A website for a bakery",
                 Text = "Good work.",
                 GivenOn = new DateOnly(2026, 12, 8),
-                IsVisible = false,
+                IsVisible = shown,
                 PlaceId = placeSlug == null ? null : database.Places.Single(place => place.Slug == placeSlug).Id,
             };
 
             database.Reviews.Add(review);
             await database.SaveChangesAsync();
             return review.Id;
+        }
+
+        // Saved hidden, so that no test of this class turns /reviews on for another.
+        private Task<int> SaveAsync(string author, string placeSlug = null)
+        {
+            return SaveToAsync(this.server, author, shown: false, placeSlug);
         }
 
         private int IdOf(string author)

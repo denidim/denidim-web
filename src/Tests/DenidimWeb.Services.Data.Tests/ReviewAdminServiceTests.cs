@@ -19,7 +19,7 @@ namespace DenidimWeb.Services.Data.Tests
 
     // The reviews in the admin panel, on a real database: the list of them, shown and hidden,
     // a review added and edited with its ties to a service, an example and a place, shown and
-    // hidden, and deleted.
+    // hidden, deleted, and counted for the dashboard.
     public sealed class ReviewAdminServiceTests : IDisposable
     {
         private readonly TestDatabase database = new TestDatabase();
@@ -315,6 +315,20 @@ namespace DenidimWeb.Services.Data.Tests
             using ApplicationDbContext fresh = this.database.NewContext();
             Assert.True(deleted);
             Assert.Equal(new[] { keptId }, fresh.Reviews.Select(review => review.Id).ToArray());
+        }
+
+        [Fact]
+        public async Task TheFiguresCountTheShownAndTheHidden()
+        {
+            await this.SaveAsync(Review("Shown Example", new DateOnly(2026, 12, 6), shown: true));
+            await this.SaveAsync(Review("Hidden Example", new DateOnly(2026, 12, 7), shown: false));
+            await this.SaveAsync(Review("Also Hidden Example", new DateOnly(2026, 12, 8), shown: false));
+
+            using ApplicationDbContext context = this.database.NewContext();
+            ReviewFiguresViewModel figures = await NewService(context).GetFiguresAsync();
+
+            Assert.Equal(1, figures.Shown);
+            Assert.Equal(2, figures.Hidden);
         }
 
         [Fact]

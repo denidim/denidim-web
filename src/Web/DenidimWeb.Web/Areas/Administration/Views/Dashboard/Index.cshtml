@@ -16,4 +16,10 @@
     <li class="@(this.Model.Enquiries.OverKeepTimeIsDue ? "is-due" : null)">
         <a href="@AdminAddresses.Enquiries"><span class="mono">@EnquiryMarks.OverKeepTime(this.Model.Enquiries.KeepMonths)</span><strong>@this.Model.Enquiries.OverKeepTime</strong></a>
     </li>
+    <li>
+        <a href="@AdminAddresses.Reviews"><span class="mono">Reviews shown</span><strong>@this.Model.Reviews.Shown</strong></a>
+    </li>
+    <li>
+        <a href="@AdminAddresses.Reviews"><span class="mono">Reviews hidden</span><strong>@this.Model.Reviews.Hidden</strong></a>
+    </li>
 </ul>

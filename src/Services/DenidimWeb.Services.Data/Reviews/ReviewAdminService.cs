@@ -173,6 +173,17 @@ namespace DenidimWeb.Services.Data.Reviews
             return true;
         }
 
+        public async Task<ReviewFiguresViewModel> GetFiguresAsync()
+        {
+            IQueryable<Review> all = this.reviews.AllAsNoTracking();
+
+            return new ReviewFiguresViewModel
+            {
+                Shown = await all.CountAsync(review => review.IsVisible),
+                Hidden = await all.CountAsync(review => !review.IsVisible),
+            };
+        }
+
         private static ReviewRowViewModel RowOf(Review review)
         {
             return new ReviewRowViewModel
