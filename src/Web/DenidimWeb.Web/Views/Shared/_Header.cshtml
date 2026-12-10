@@ -1,6 +1,8 @@
 @* The bar across the top of every page (css/components/header.css): the mark, the menu, the
    phone and the one button.
 
+   The administrator, signed in, also gets a link back to the admin panel.
+
    On a phone the menu is shut and the button with three lines opens it (site.js). There the
    menu also carries what the bar has no room for: the phone and the button in full words. The
    arrows, the "Call" line and that button are in the page for a phone only; the stylesheet
@@ -12,6 +14,12 @@
         <a href="@SiteAddresses.Services">Services <span class="menu-arrow" aria-hidden="true">→</span></a>
         <a href="@SiteAddresses.Pricing">Pricing<span class="menu-arrow" aria-hidden="true">→</span></a>
         <a href="@SiteAddresses.About">About <span class="menu-arrow" aria-hidden="true">→</span></a>
+        @* The way back to the admin panel, for the administrator alone: a visitor is never
+           shown where the panel's door is. *@
+        @if (this.User.IsInRole(GlobalConstants.AdministratorRoleName))
+        {
+            <a href="@AdminAddresses.Start">Admin <span class="menu-arrow" aria-hidden="true">→</span></a>
+        }
         <a class="menu-call" href="tel:@GlobalConstants.ContactPhoneNumber">Call @GlobalConstants.ContactPhoneText</a>
         <a class="btn" href="@SiteAddresses.Concept">Get a free homepage concept <span aria-hidden="true">→</span></a>
     </nav>

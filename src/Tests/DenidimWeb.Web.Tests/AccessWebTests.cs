@@ -135,6 +135,20 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(AdminAddresses.Start, answer.Headers.Location.OriginalString);
         }
 
+        // From the public pages the administrator needs a way back into the panel, and a visitor
+        // must not be shown where its door is.
+        [Fact]
+        public async Task OnlyTheSignedInAdministratorSeesTheLinkToThePanel()
+        {
+            var link = "href=\"" + AdminAddresses.Start + "\"";
+
+            var strangers = await this.Client().GetStringAsync(SiteAddresses.Home);
+            var administrators = await (await this.server.SignedInClientAsync()).GetStringAsync(SiteAddresses.Home);
+
+            Assert.DoesNotContain(link, strangers);
+            Assert.Contains(link, administrators);
+        }
+
         [Fact]
         public async Task ASignedInAdministratorIsSentFromTheSignInPageToTheDashboard()
         {
