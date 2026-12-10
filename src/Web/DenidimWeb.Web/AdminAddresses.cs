@@ -39,6 +39,9 @@ namespace DenidimWeb.Web
 
         public const string DeleteEnquiryPattern = EnquiryPattern + "/delete";
 
+        // The list of reviews, shown and hidden.
+        public const string Reviews = Start + "/reviews";
+
         public static string Enquiry(int id)
         {
             return Enquiries + "/" + id;

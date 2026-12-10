@@ -1,0 +1,31 @@
+@using DenidimWeb.Web.ViewModels.Administration.Reviews
+@model ReviewListViewModel
+@* The reviews, shown and hidden, the newest first (css/admin/list.css, css/admin/reviews.css).
+   Each row says in words whether the site shows the review, so the colour is only a help. On a
+   phone a row becomes a small card. *@
+@if (this.Model.Notice != null)
+{
+    <p class="admin-notice" role="status">@this.Model.Notice</p>
+}
+<div class="admin-head">
+    <div>
+        <h1>Reviews</h1>
+        <p>@this.Model.Summary</p>
+    </div>
+</div>
+
+@if (this.Model.Rows.Count > 0)
+{
+    @* The heads of the columns are for the eye only: each row is read whole. *@
+    <div class="admin-row admin-row-head mono" aria-hidden="true"><span>Given on</span><span>State</span><span>From</span><span></span></div>
+    <ol class="admin-list">
+        @foreach (var row in this.Model.Rows)
+        {
+            <li class="admin-row">
+                <time datetime="@row.GivenOnMachine">@row.GivenOn</time>
+                <span class="admin-kind mono @row.StateClass">@row.State</span>
+                <span class="admin-from"><strong>@row.AuthorName</strong><small>@row.Town · @row.Job</small></span>
+            </li>
+        }
+    </ol>
+}

@@ -17,6 +17,7 @@ namespace DenidimWeb.Web
             {
                 Place("Dashboard", AdminAddresses.Start, "Dashboard", controller),
                 Place("Enquiries", AdminAddresses.Enquiries, "Enquiries", controller),
+                Place("Reviews", AdminAddresses.Reviews, "Reviews", controller),
                 Place("Account", AdminAddresses.Account, "Account", controller),
             };
         }

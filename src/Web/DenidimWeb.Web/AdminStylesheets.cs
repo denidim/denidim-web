@@ -37,6 +37,7 @@ namespace DenidimWeb.Web
             "/css/admin/account.css",
             "/css/admin/dashboard.css",
             "/css/admin/enquiries.css",
+            "/css/admin/reviews.css",
         };
     }
 }

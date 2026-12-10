@@ -1,0 +1,8 @@
+/* The reviews (Areas/Administration/Views/Reviews). The list is the panel's own (list.css). */
+
+/* ---------- The list ---------- */
+
+/* A review the site shows says so in ink; a hidden one stays grey. */
+.admin-kind.is-shown {
+    color: var(--colour-ink);
+}

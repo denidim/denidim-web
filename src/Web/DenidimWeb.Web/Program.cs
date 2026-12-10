@@ -231,6 +231,7 @@ namespace DenidimWeb.Web
             services.AddTransient<IPlacePageService, PlacePageService>();
             services.AddTransient<IReviewsService, ReviewsService>();
             services.AddTransient<IReviewsPageService, ReviewsPageService>();
+            services.AddTransient<IReviewAdminService, ReviewAdminService>();
             services.AddTransient<IServicesService, ServicesService>();
             services.AddTransient<IPriceListService, PriceListService>();
             services.AddTransient<IServicePageService, ServicePageService>();
