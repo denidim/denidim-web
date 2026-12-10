@@ -1,6 +1,7 @@
 namespace DenidimWeb.Web.Tests
 {
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Linq;
     using System.Net;
@@ -15,10 +16,13 @@ namespace DenidimWeb.Web.Tests
 
     using Xunit;
 
-    // The stylesheets are combined into one file from a list (SiteStylesheets). A file that is
-    // on disk and not in the list is never loaded, and nothing says so: the page just looks wrong.
+    // The stylesheets are combined into two files from two lists: the public pages'
+    // (SiteStylesheets) and the admin panel's (AdminStylesheets). A file that is on disk and in
+    // neither list is never loaded, and nothing says so: the page just looks wrong.
     public class StylesheetsTests : IClassFixture<SqliteWebApplicationFactory>
     {
+        private const string PanelFolder = "/css/admin/";
+
         private readonly SqliteWebApplicationFactory server;
 
         public StylesheetsTests(SqliteWebApplicationFactory server)
@@ -27,21 +31,26 @@ namespace DenidimWeb.Web.Tests
         }
 
         [Fact]
-        public void EveryStylesheetOnDiskIsInTheListAndEveryOneListedIsOnDisk()
+        public void EveryStylesheetOnDiskIsInAListAndEveryOneListedIsOnDisk()
         {
-            var webRoot = this.server.Services.GetRequiredService<IWebHostEnvironment>().WebRootPath;
-
-            var onDisk = Directory
-                .GetFiles(Path.Combine(webRoot, "css"), "*.css", SearchOption.AllDirectories)
-                .Select(path => "/" + Path.GetRelativePath(webRoot, path).Replace('\\', '/'))
-                .OrderBy(path => path, StringComparer.Ordinal)
-                .ToList();
-
             var listed = SiteStylesheets.SourceFiles
+                .Union(AdminStylesheets.SourceFiles)
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToList();
 
-            Assert.Equal(onDisk, listed);
+            Assert.Equal(this.OnDisk(), listed);
+        }
+
+        // Every visitor downloads the public bundle. The panel's styles in it would be weight
+        // for every page and of use to nobody but the business.
+        [Fact]
+        public void ThePanelsStylesheetsAreInThePanelsListAndNotInThePublicOne()
+        {
+            Assert.DoesNotContain(SiteStylesheets.SourceFiles, path => path.StartsWith(PanelFolder, StringComparison.Ordinal));
+
+            var panelsOwn = this.OnDisk().Where(path => path.StartsWith(PanelFolder, StringComparison.Ordinal)).ToList();
+            Assert.NotEmpty(panelsOwn);
+            Assert.All(panelsOwn, path => Assert.Contains(path, AdminStylesheets.SourceFiles));
         }
 
         // On a developer's machine a page links each source file by itself, which is easier to
@@ -81,6 +90,36 @@ namespace DenidimWeb.Web.Tests
             Assert.Equal(HttpStatusCode.OK, combined.StatusCode);
             Assert.Contains(".environment-strip", css);
             Assert.Contains("#cookieConsent", css);
+        }
+
+        // The panel's combined file, outside a developer's machine: there, and with the panel's
+        // styles and the site's forms in it.
+        [Fact]
+        public async Task ACopyThatIsNotADevelopersMachineServesThePanelsCombinedStylesheet()
+        {
+            using WebApplicationFactory<Program> staging = this.server.WithWebHostBuilder(
+                builder => builder.UseEnvironment(Environments.Staging));
+            HttpClient client = staging.CreateClient();
+
+            HttpResponseMessage combined = await client.GetAsync(AdminStylesheets.BundleRoute);
+            var css = await combined.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, combined.StatusCode);
+            Assert.Contains(".admin-frame", css);
+            Assert.Contains(".admin-card", css);
+            Assert.Contains(".field", css);
+            Assert.DoesNotContain("#cookieConsent", css);
+        }
+
+        private List<string> OnDisk()
+        {
+            var webRoot = this.server.Services.GetRequiredService<IWebHostEnvironment>().WebRootPath;
+
+            return Directory
+                .GetFiles(Path.Combine(webRoot, "css"), "*.css", SearchOption.AllDirectories)
+                .Select(path => "/" + Path.GetRelativePath(webRoot, path).Replace('\\', '/'))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToList();
         }
     }
 }

@@ -152,23 +152,15 @@ namespace DenidimWeb.Web
             // capitals, and the same page has two spellings.
             services.AddRouting(options => options.LowercaseUrls = true);
 
-            // WebOptimizer: the stylesheets combined into one minified file, in the order
-            // SiteStylesheets lists them. Its tag helper stamps the layout's link with a hash of
-            // the combined content, so a change in any source file changes the address and no
-            // browser keeps a stale copy.
+            // WebOptimizer: the stylesheets combined into one minified file each, the public
+            // pages' and the admin panel's, in the order SiteStylesheets and AdminStylesheets
+            // list them. Its tag helper stamps a layout's link with a hash of the combined
+            // content, so a change in any source file changes the address and no browser keeps a
+            // stale copy.
             services.AddWebOptimizer(pipeline =>
             {
-                // The steps of the package's own AddCssBundle, written out so that one can be
-                // left out: stamping the addresses inside the stylesheets with a version. The
-                // only files they name are the fonts, and the layout asks for the headline font
-                // early under the address fonts.css gives it. Stamped here, the two addresses
-                // differ and the browser fetches the font twice.
-                pipeline.AddBundle(SiteStylesheets.BundleRoute, "text/css; charset=UTF-8", SiteStylesheets.SourceFiles)
-                    .EnforceFileExtensions(".css")
-                    .AdjustRelativePaths()
-                    .Concatenate()
-                    .AddResponseHeader("X-Content-Type-Options", "nosniff")
-                    .MinifyCss();
+                AddStylesheetBundle(pipeline, SiteStylesheets.BundleRoute, SiteStylesheets.SourceFiles);
+                AddStylesheetBundle(pipeline, AdminStylesheets.BundleRoute, AdminStylesheets.SourceFiles);
             });
 
             // Set here, not left to the package's defaults, so what each environment does is
@@ -360,6 +352,21 @@ namespace DenidimWeb.Web
             app.UseAuthorization();
 
             app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+        }
+
+        // The steps of the package's own AddCssBundle, written out so that one can be left out:
+        // stamping the addresses inside the stylesheets with a version. The only files they name
+        // are the fonts, and the public layout asks for the headline font early under the
+        // address fonts.css gives it. Stamped here, the two addresses differ and the browser
+        // fetches the font twice.
+        private static void AddStylesheetBundle(IAssetPipeline pipeline, string route, string[] sourceFiles)
+        {
+            pipeline.AddBundle(route, "text/css; charset=UTF-8", sourceFiles)
+                .EnforceFileExtensions(".css")
+                .AdjustRelativePaths()
+                .Concatenate()
+                .AddResponseHeader("X-Content-Type-Options", "nosniff")
+                .MinifyCss();
         }
 
         // A browser navigating to a page says it will take HTML; nothing else does.

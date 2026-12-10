@@ -1,0 +1,211 @@
+/* The admin panel's frame (_AdminLayout.cshtml): the menu across the top and the page under
+   it. The panel's styles stand on the site's variables, base, buttons and forms, and only the
+   panel's pages load them (AdminStylesheets), so no visitor downloads them.
+
+   On a phone the menu folds under one "Menu" button, which opens it as a list (site.js). */
+
+.admin-frame {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--page-gutter);
+}
+
+/* A page of the panel is a tool, so its headings are smaller than a public page's. */
+.admin h1 {
+    font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+    line-height: 1.05;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+}
+
+.admin h2 {
+    font-size: 1.375rem;
+    line-height: 1.15;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+}
+
+.admin-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 700 1.25rem/1 var(--font-body);
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.admin-logo i {
+    width: 11px;
+    height: 11px;
+    background: var(--colour-accent);
+}
+
+.admin-logo b {
+    font-weight: 300;
+    color: var(--colour-text-muted);
+}
+
+.admin-logo small {
+    margin-left: 4px;
+    padding: 3px 7px;
+    border: 1px solid var(--colour-line);
+    color: var(--colour-drawing);
+}
+
+.admin-menu {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    min-height: 72px;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.admin-nav,
+.admin-out {
+    display: flex;
+    color: var(--colour-text-muted);
+}
+
+.admin-nav {
+    gap: 28px;
+}
+
+.admin-out {
+    gap: 24px;
+    margin-left: auto;
+}
+
+.admin-nav a:hover,
+.admin-nav a[aria-current],
+.admin-out a:hover,
+.admin-out button:hover {
+    color: var(--colour-ink);
+}
+
+.admin-nav a[aria-current] {
+    box-shadow: 0 6px 0 -4.5px var(--colour-accent);
+}
+
+/* "Sign out" sends a form, so it is a button that looks like the link beside it. */
+.admin-out button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* The button that opens the menu is drawn on a phone only. */
+.admin-menu-button {
+    display: none;
+}
+
+.admin-main {
+    padding: 48px 0 96px;
+}
+
+.admin-link {
+    color: var(--colour-ink);
+    box-shadow: 0 1px 0 var(--colour-accent);
+}
+
+.admin-link:hover {
+    box-shadow: 0 1px 0 var(--colour-ink);
+}
+
+/* The head of a page: its heading, a line under it, and to the right what can be done. */
+.admin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 32px;
+}
+
+.admin-head p {
+    margin-top: 10px;
+    color: var(--colour-text-muted);
+}
+
+/* What the last action did, at the top of the page it returns to. */
+.admin-notice {
+    margin-bottom: 28px;
+    padding: 14px 18px;
+    border: 1px solid var(--colour-line);
+    box-shadow: inset 4px 0 0 var(--colour-drawing);
+    background: var(--colour-surface-soft);
+    color: var(--colour-ink);
+}
+
+@media (max-width: 900px) {
+    .admin-logo {
+        font-size: 1.125rem;
+    }
+
+    .admin-logo small {
+        display: none;
+    }
+
+    .admin-menu {
+        flex-wrap: wrap;
+        gap: 0;
+        min-height: 0;
+        padding: 11px 0;
+    }
+
+    .admin-menu-button {
+        display: inline-flex;
+        margin-left: auto;
+        padding: 10px 14px;
+        border: 0;
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--colour-line);
+        color: var(--colour-ink);
+        cursor: pointer;
+    }
+
+    /* Shut, the menu is the mark and the button. Open, the places and the two ways out stand
+       under them as one list. */
+    .admin-nav,
+    .admin-out {
+        display: none;
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        margin: 0;
+    }
+
+    .admin-nav {
+        margin-top: 11px;
+    }
+
+    .admin-menu.is-open .admin-nav,
+    .admin-menu.is-open .admin-out {
+        display: flex;
+    }
+
+    .admin-nav a,
+    .admin-out > * {
+        padding: 16px 0;
+        border-top: 1px solid var(--colour-line);
+    }
+
+    .admin-nav a[aria-current] {
+        padding-left: 14px;
+        box-shadow: inset 3px 0 0 var(--colour-accent);
+    }
+
+    .admin-main {
+        padding: 32px 0 64px;
+    }
+}

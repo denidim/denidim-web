@@ -1,0 +1,56 @@
+/* The door of the panel (_AdminDoorLayout.cshtml): the pages anyone can open, the sign-in page
+   first. The mark, and under it one card in the middle of the screen, with no menu. */
+
+.admin-door .admin-frame {
+    align-items: center;
+}
+
+.admin-door .admin-menu,
+.admin-door .admin-main {
+    width: 100%;
+    max-width: 460px;
+}
+
+.admin-door .admin-menu {
+    display: block;
+    min-height: 0;
+    padding: 48px 0 0;
+    border-bottom: 0;
+}
+
+.admin-door .admin-main {
+    padding: 40px 0 96px;
+}
+
+.admin-card {
+    padding: 36px;
+    border: 1px solid var(--colour-line);
+    background: var(--colour-surface-soft);
+}
+
+.admin-card h1 {
+    margin-bottom: 28px;
+}
+
+.admin-card .form-send .btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.admin-under {
+    margin-top: 22px;
+}
+
+@media (max-width: 900px) {
+    .admin-door .admin-menu {
+        padding-top: 28px;
+    }
+
+    .admin-door .admin-main {
+        padding: 28px 0 64px;
+    }
+
+    .admin-card {
+        padding: 24px 20px 28px;
+    }
+}
