@@ -17,3 +17,64 @@
     height: 22px;
     accent-color: var(--colour-accent);
 }
+
+/* ---------- A form that is a page of its own, such as a review's ---------- */
+
+.admin-form {
+    max-width: 860px;
+}
+
+/* What to keep in mind before typing, above the first box. */
+.admin-note {
+    max-width: 40em;
+    margin-bottom: 28px;
+    padding-left: 16px;
+    border-left: 2px solid var(--colour-drawing);
+    color: var(--colour-text);
+}
+
+/* Short boxes stand two or three in a row, and one under another on a phone. */
+.admin-fields {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 24px;
+}
+
+.admin-fields .field {
+    grid-column: span 6;
+    margin-top: 0;
+    align-content: start;
+}
+
+.admin-fields .field.is-half {
+    grid-column: span 3;
+}
+
+.admin-fields .field.is-third {
+    grid-column: span 2;
+}
+
+/* The button that saves, and the link that leaves without saving. */
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 36px;
+}
+
+@media (max-width: 900px) {
+    .admin-fields {
+        gap: 20px;
+    }
+
+    .admin-fields .field.is-half,
+    .admin-fields .field.is-third {
+        grid-column: span 6;
+    }
+
+    .admin-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

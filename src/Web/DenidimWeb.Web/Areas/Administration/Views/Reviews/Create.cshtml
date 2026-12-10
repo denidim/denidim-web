@@ -1,0 +1,12 @@
+@using DenidimWeb.Web.ViewModels.Administration.Reviews
+@model ReviewFormPageViewModel
+@* A new review. The form is the same as a review's own page (_ReviewForm). *@
+<div class="admin-head">
+    <h1>Add a review</h1>
+</div>
+
+<partial name="_ReviewForm" model="this.Model" />
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+}

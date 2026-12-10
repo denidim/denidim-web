@@ -10,5 +10,22 @@ namespace DenidimWeb.Services.Data.Reviews
     {
         // Every review, shown and hidden, the newest first.
         Task<ReviewListViewModel> GetListAsync();
+
+        // The form of a new review: given today, as a clock in the UK shows it, and to be shown
+        // once it is saved.
+        ReviewInputModel NewForm();
+
+        // A review as its form holds it, or null when there is none with the number.
+        Task<ReviewInputModel> GetForEditAsync(int id);
+
+        // The services, the examples and the places a review can be tied to.
+        Task<ReviewChoicesViewModel> GetChoicesAsync();
+
+        // Saves a new review, or says what was wrong.
+        Task<ReviewSaveResult> CreateAsync(ReviewInputModel input);
+
+        // Saves the changes to a review, or says what was wrong, or that there is none with the
+        // number.
+        Task<ReviewSaveResult> UpdateAsync(int id, ReviewInputModel input);
     }
 }

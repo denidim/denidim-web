@@ -1,0 +1,78 @@
+@using DenidimWeb.Web.ViewModels.Administration.Reviews
+@model ReviewFormPageViewModel
+@* The form of a review, for a new one and for one that is there (css/admin/form.css). A form
+   that is wrong comes back as it was typed, with a message under each box that was wrong. The
+   three ties post a slug each, and the one the form came back with stays chosen: the option
+   tag helper marks it from the select's asp-for.
+
+   The form works without a script: the server checks it and answers. forms.js checks it in
+   the browser first, by the same rules, read from the data-val attributes. *@
+<form class="admin-form" method="post" action="@this.Model.Address" asp-antiforgery="true" novalidate>
+    <p class="admin-note">A review is the customer's own words. Type it as they wrote it.</p>
+    <div class="admin-fields">
+        @* The customer's details, not the administrator's: the browser offers nothing here. *@
+        <div class="field is-half">
+            <label asp-for="Form.AuthorName">Name</label>
+            <input asp-for="Form.AuthorName" autocomplete="off" />
+            <span class="validation-error" asp-validation-for="Form.AuthorName"></span>
+        </div>
+        <div class="field is-half">
+            <label asp-for="Form.Town">Town</label>
+            <input asp-for="Form.Town" autocomplete="off" />
+            <span class="validation-error" asp-validation-for="Form.Town"></span>
+        </div>
+        <div class="field is-half">
+            <label asp-for="Form.Job">Job</label>
+            <input asp-for="Form.Job" autocomplete="off" />
+            <span class="validation-error" asp-validation-for="Form.Job"></span>
+        </div>
+        <div class="field is-half">
+            <label asp-for="Form.GivenOn">Given on</label>
+            <input asp-for="Form.GivenOn" type="date" />
+            <span class="validation-error" asp-validation-for="Form.GivenOn"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Form.Text">Review</label>
+            <textarea asp-for="Form.Text" rows="7"></textarea>
+            <span class="validation-error" asp-validation-for="Form.Text"></span>
+        </div>
+        <div class="field is-third">
+            <label asp-for="Form.ServiceSlug">Service <span>(optional)</span></label>
+            <select asp-for="Form.ServiceSlug">
+                <option value="">None</option>
+                @foreach (ReviewChoiceViewModel choice in this.Model.Choices.Services)
+                {
+                    <option value="@choice.Slug">@choice.Name</option>
+                }
+            </select>
+            <span class="validation-error" asp-validation-for="Form.ServiceSlug"></span>
+        </div>
+        <div class="field is-third">
+            <label asp-for="Form.ExampleSlug">Example <span>(optional)</span></label>
+            <select asp-for="Form.ExampleSlug">
+                <option value="">None</option>
+                @foreach (ReviewChoiceViewModel choice in this.Model.Choices.Examples)
+                {
+                    <option value="@choice.Slug">@choice.Name</option>
+                }
+            </select>
+            <span class="validation-error" asp-validation-for="Form.ExampleSlug"></span>
+        </div>
+        <div class="field is-third">
+            <label asp-for="Form.PlaceSlug">Place <span>(optional)</span></label>
+            <select asp-for="Form.PlaceSlug">
+                <option value="">None</option>
+                @foreach (ReviewChoiceViewModel choice in this.Model.Choices.Places)
+                {
+                    <option value="@choice.Slug">@choice.Name</option>
+                }
+            </select>
+            <span class="validation-error" asp-validation-for="Form.PlaceSlug"></span>
+        </div>
+    </div>
+    <label class="admin-tick"><input asp-for="Form.IsVisible" /> Show this review on the site</label>
+    <div class="admin-actions">
+        <button class="btn" type="submit">Save <span aria-hidden="true">→</span></button>
+        <a class="admin-link" href="@AdminAddresses.Reviews">Cancel</a>
+    </div>
+</form>

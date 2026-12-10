@@ -1,8 +1,8 @@
 @using DenidimWeb.Web.ViewModels.Administration.Reviews
 @model ReviewListViewModel
 @* The reviews, shown and hidden, the newest first (css/admin/list.css, css/admin/reviews.css).
-   Each row says in words whether the site shows the review, so the colour is only a help. On a
-   phone a row becomes a small card. *@
+   Each row says in words whether the site shows the review, so the colour is only a help, and
+   its name leads to the review's own page. On a phone a row becomes a small card. *@
 @if (this.Model.Notice != null)
 {
     <p class="admin-notice" role="status">@this.Model.Notice</p>
@@ -12,6 +12,7 @@
         <h1>Reviews</h1>
         <p>@this.Model.Summary</p>
     </div>
+    <a class="btn" href="@AdminAddresses.NewReview">Add a review <span aria-hidden="true">→</span></a>
 </div>
 
 @if (this.Model.Rows.Count > 0)
@@ -24,7 +25,7 @@
             <li class="admin-row">
                 <time datetime="@row.GivenOnMachine">@row.GivenOn</time>
                 <span class="admin-kind mono @row.StateClass">@row.State</span>
-                <span class="admin-from"><strong>@row.AuthorName</strong><small>@row.Town · @row.Job</small></span>
+                <span class="admin-from"><strong><a class="admin-link" href="@AdminAddresses.Review(row.Id)">@row.AuthorName</a></strong><small>@row.Town · @row.Job</small></span>
             </li>
         }
     </ol>

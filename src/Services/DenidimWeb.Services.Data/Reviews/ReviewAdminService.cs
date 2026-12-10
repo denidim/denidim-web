@@ -1,9 +1,12 @@
 namespace DenidimWeb.Services.Data.Reviews
 {
+    using System;
+    using System.Collections.Generic;
     using System.Globalization;
     using System.Linq;
     using System.Threading.Tasks;
 
+    using DenidimWeb.Common;
     using DenidimWeb.Data.Common.Repositories;
     using DenidimWeb.Data.Models;
     using DenidimWeb.Web.ViewModels.Administration.Reviews;
@@ -23,10 +26,20 @@ namespace DenidimWeb.Services.Data.Reviews
         private const string MachineFormat = "yyyy-MM-dd";
 
         private readonly IRepository<Review> reviews;
+        private readonly IDeletableEntityRepository<Service> services;
+        private readonly IDeletableEntityRepository<PortfolioProject> projects;
+        private readonly IDeletableEntityRepository<Place> places;
 
-        public ReviewAdminService(IRepository<Review> reviews)
+        public ReviewAdminService(
+            IRepository<Review> reviews,
+            IDeletableEntityRepository<Service> services,
+            IDeletableEntityRepository<PortfolioProject> projects,
+            IDeletableEntityRepository<Place> places)
         {
             this.reviews = reviews;
+            this.services = services;
+            this.projects = projects;
+            this.places = places;
         }
 
         // The same order as the public pages, so the list reads as /reviews does.
@@ -64,6 +77,82 @@ namespace DenidimWeb.Services.Data.Reviews
             };
         }
 
+        public ReviewInputModel NewForm()
+        {
+            return new ReviewInputModel
+            {
+                GivenOn = DateOnly.FromDateTime(UkTime.FromUtc(DateTime.UtcNow)),
+                IsVisible = true,
+            };
+        }
+
+        // A tie to a row that has since been deleted reads as no tie: the form shows "None"
+        // there, and saving keeps it so.
+        public Task<ReviewInputModel> GetForEditAsync(int id)
+        {
+            return this.reviews.AllAsNoTracking()
+                .Where(review => review.Id == id)
+                .Select(review => new ReviewInputModel
+                {
+                    AuthorName = review.AuthorName,
+                    Town = review.Town,
+                    Job = review.Job,
+                    Text = review.Text,
+                    GivenOn = review.GivenOn,
+                    IsVisible = review.IsVisible,
+                    ServiceSlug = review.Service.Slug,
+                    ExampleSlug = review.PortfolioProject.Slug,
+                    PlaceSlug = review.Place.Slug,
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<ReviewChoicesViewModel> GetChoicesAsync()
+        {
+            return new ReviewChoicesViewModel
+            {
+                Services = await ChoicesOfAsync(this.services.AllAsNoTracking()),
+                Examples = await ChoicesOfAsync(this.projects.AllAsNoTracking()),
+                Places = await ChoicesOfAsync(this.places.AllAsNoTracking()),
+            };
+        }
+
+        public async Task<ReviewSaveResult> CreateAsync(ReviewInputModel input)
+        {
+            Ties ties = await this.TiesOfAsync(input);
+            if (ties.Refusals.Count > 0)
+            {
+                return ReviewSaveResult.Refused(ties.Refusals);
+            }
+
+            var review = new Review();
+            Fill(review, input, ties);
+
+            await this.reviews.AddAsync(review);
+            await this.reviews.SaveChangesAsync();
+            return ReviewSaveResult.Saved();
+        }
+
+        public async Task<ReviewSaveResult> UpdateAsync(int id, ReviewInputModel input)
+        {
+            Review review = await this.reviews.All().FirstOrDefaultAsync(review => review.Id == id);
+            if (review == null)
+            {
+                return ReviewSaveResult.NotFound();
+            }
+
+            Ties ties = await this.TiesOfAsync(input);
+            if (ties.Refusals.Count > 0)
+            {
+                return ReviewSaveResult.Refused(ties.Refusals);
+            }
+
+            Fill(review, input, ties);
+
+            await this.reviews.SaveChangesAsync();
+            return ReviewSaveResult.Saved();
+        }
+
         private static string SummaryOf(int count)
         {
             return count switch
@@ -73,5 +162,66 @@ namespace DenidimWeb.Services.Data.Reviews
                 _ => count.ToString(CultureInfo.InvariantCulture) + " reviews, the newest first.",
             };
         }
+
+        private static async Task<IReadOnlyList<ReviewChoiceViewModel>> ChoicesOfAsync<TPage>(IQueryable<TPage> rows)
+            where TPage : SitePage
+        {
+            return await rows
+                .OrderBy(row => row.Name)
+                .Select(row => new ReviewChoiceViewModel { Slug = row.Slug, Name = row.Name })
+                .ToListAsync();
+        }
+
+        // The row with the slug, by its number. Nothing chosen is no tie. A slug with no row, one
+        // deleted while the form was open or never one of its choices, is refused under its box.
+        private static async Task<int?> IdOfAsync<TPage>(IQueryable<TPage> rows, string slug, string box, IDictionary<string, string> refusals)
+            where TPage : SitePage
+        {
+            var wanted = slug?.Trim();
+            if (string.IsNullOrEmpty(wanted))
+            {
+                return null;
+            }
+
+            int? id = await rows
+                .Where(row => row.Slug == wanted)
+                .Select(row => (int?)row.Id)
+                .FirstOrDefaultAsync();
+            if (id == null)
+            {
+                refusals[box] = ReviewRules.ChoiceGoneMessage;
+            }
+
+            return id;
+        }
+
+        // What was typed, trimmed. The form has checked that every box but the three ties is
+        // filled in.
+        private static void Fill(Review review, ReviewInputModel input, Ties ties)
+        {
+            review.AuthorName = input.AuthorName.Trim();
+            review.Town = input.Town.Trim();
+            review.Job = input.Job.Trim();
+            review.Text = input.Text.Trim();
+            review.GivenOn = input.GivenOn.Value;
+            review.IsVisible = input.IsVisible;
+            review.ServiceId = ties.ServiceId;
+            review.PortfolioProjectId = ties.ProjectId;
+            review.PlaceId = ties.PlaceId;
+        }
+
+        private async Task<Ties> TiesOfAsync(ReviewInputModel input)
+        {
+            var refusals = new Dictionary<string, string>();
+
+            return new Ties(
+                await IdOfAsync(this.services.AllAsNoTracking(), input.ServiceSlug, nameof(ReviewInputModel.ServiceSlug), refusals),
+                await IdOfAsync(this.projects.AllAsNoTracking(), input.ExampleSlug, nameof(ReviewInputModel.ExampleSlug), refusals),
+                await IdOfAsync(this.places.AllAsNoTracking(), input.PlaceSlug, nameof(ReviewInputModel.PlaceSlug), refusals),
+                refusals);
+        }
+
+        // The rows a review is tied to, by their numbers, and the boxes whose row is not there.
+        private sealed record Ties(int? ServiceId, int? ProjectId, int? PlaceId, IReadOnlyDictionary<string, string> Refusals);
     }
 }

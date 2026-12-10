@@ -1,0 +1,15 @@
+@using DenidimWeb.Web.ViewModels.Administration.Reviews
+@model ReviewFormPageViewModel
+@* A review's own page: its form, filled in. The form is the same as a new review's
+   (_ReviewForm). *@
+<p class="admin-back mono"><a class="admin-link" href="@AdminAddresses.Reviews">All reviews</a></p>
+
+<div class="admin-head">
+    <h1>Edit the review</h1>
+</div>
+
+<partial name="_ReviewForm" model="this.Model" />
+
+@section Scripts {
+    <script src="~/js/forms.js" asp-append-version="true"></script>
+}

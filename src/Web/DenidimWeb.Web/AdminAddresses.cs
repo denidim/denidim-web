@@ -39,8 +39,13 @@ namespace DenidimWeb.Web
 
         public const string DeleteEnquiryPattern = EnquiryPattern + "/delete";
 
-        // The list of reviews, shown and hidden.
+        // The list of reviews, shown and hidden, the form of a new one, and the form of one that
+        // is there, by its number, which is its page. A link is made with Review(id).
         public const string Reviews = Start + "/reviews";
+
+        public const string NewReview = Reviews + "/new";
+
+        public const string ReviewPattern = Reviews + "/{id:int}";
 
         public static string Enquiry(int id)
         {
@@ -50,6 +55,11 @@ namespace DenidimWeb.Web
         public static string DeleteEnquiry(int id)
         {
             return Enquiry(id) + "/delete";
+        }
+
+        public static string Review(int id)
+        {
+            return Reviews + "/" + id;
         }
     }
 }
