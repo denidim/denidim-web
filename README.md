@@ -50,6 +50,21 @@ You need the .NET 10 SDK and Docker.
 When you are done, `docker compose -f docker-compose.dev.yml stop` stops the database. Its data
 stays for the next time.
 
+## The admin panel
+
+The panel has one account, the administrator's. The site makes it at the first start of a
+database that has no administrator, from two settings. On your machine they go into User
+Secrets: your own address, and a password of at least 10 characters.
+
+```
+dotnet user-secrets set "Admin:SeedEmail" "<your email>" --project src/Web/DenidimWeb.Web
+dotnet user-secrets set "Admin:SeedPassword" "<a password>" --project src/Web/DenidimWeb.Web
+```
+
+Then start the site. Without them it starts with no administrator and says so in the log; on a
+server it does not start at all. They are read only by a start that finds no administrator, so
+once the account is made, changing them changes nothing.
+
 ## Build and tests
 
 ```
@@ -147,3 +162,4 @@ Secrets; on a server they are environment variables, with `__` in place of `:`.
 | `Email:SubjectPrefix` | A mark in front of every email subject, for a copy that is not the live site |
 | `Turnstile:SiteKey`, `Turnstile:SecretKey` | The "are you a person" check on the forms. Not set in Development: the check is off |
 | `DataProtection:KeysPath` | A folder that outlives the container, for the keys that sign cookies and forms |
+| `Admin:SeedEmail`, `Admin:SeedPassword` | The administrator's account, made at the first start of a database that has none ("The admin panel" above). Required outside Development |

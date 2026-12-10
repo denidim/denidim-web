@@ -2,6 +2,7 @@ namespace DenidimWeb.Web
 {
     using System;
     using System.IO;
+    using System.Threading.Tasks;
 
     using DenidimWeb.Data;
     using DenidimWeb.Data.Common.Repositories;
@@ -22,6 +23,7 @@ namespace DenidimWeb.Web
     using DenidimWeb.Services.Data.Seo;
     using DenidimWeb.Services.Data.Services;
     using DenidimWeb.Services.Messaging;
+    using DenidimWeb.Web.Services.Accounts;
     using DenidimWeb.Web.Services.Forms;
 
     using Microsoft.AspNetCore.Builder;
@@ -43,13 +45,14 @@ namespace DenidimWeb.Web
 
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
             ConfigureServices(builder.Services, builder.Configuration);
             WebApplication app = builder.Build();
+            await PrepareDatabaseAsync(app);
             Configure(app);
-            app.Run();
+            await app.RunAsync();
         }
 
         private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -231,6 +234,7 @@ namespace DenidimWeb.Web
             services.AddTransient<ISectorPageService, SectorPageService>();
             services.AddTransient<IContactPageService, ContactPageService>();
             services.AddTransient<IConceptPageService, ConceptPageService>();
+            services.AddTransient<FirstAdministrator>();
 
             // Abuse protection on the public forms. The clock is a service so a test can set the
             // time a form was shown and the time it came back.
@@ -242,6 +246,32 @@ namespace DenidimWeb.Web
             // submission is let through (TurnstileVerifier says why), so this is also the longest
             // a visitor waits on it.
             services.AddHttpClient<ITurnstileVerifier, TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(5));
+        }
+
+        // Bring the database up to date on start-up, then make the administrator's account if it
+        // has none. Migrate() and EnsureCreated() also seed it: the seeding is attached to the
+        // database where it is registered above (UseApplicationSeeding), and EF runs it when
+        // either is done. The account comes after, because it needs the administrator's role,
+        // which the seeding adds.
+        private static async Task PrepareDatabaseAsync(WebApplication app)
+        {
+            using IServiceScope serviceScope = app.Services.CreateScope();
+            ApplicationDbContext dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            // The migrations are written for PostgreSQL, so they can only be replayed against
+            // PostgreSQL. A host on any other provider is a test host on Sqlite in memory, which
+            // builds the tables from the model instead. The live site and a developer's machine
+            // both take the Migrate() branch.
+            if (dbContext.Database.IsNpgsql())
+            {
+                dbContext.Database.Migrate();
+            }
+            else
+            {
+                dbContext.Database.EnsureCreated();
+            }
+
+            await serviceScope.ServiceProvider.GetRequiredService<FirstAdministrator>().EnsureAsync();
         }
 
         private static void Configure(WebApplication app)
@@ -266,27 +296,6 @@ namespace DenidimWeb.Web
                 headers["Cross-Origin-Opener-Policy"] = "same-origin";
                 return next(context);
             });
-
-            // Bring the database up to date on start-up. Migrate() and EnsureCreated() also seed
-            // it: the seeding is attached to the database where it is registered above
-            // (UseApplicationSeeding), and EF runs it when either is done.
-            using (IServiceScope serviceScope = app.Services.CreateScope())
-            {
-                ApplicationDbContext dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-                // The migrations are written for PostgreSQL, so they can only be replayed against
-                // PostgreSQL. A host on any other provider is a test host on Sqlite in memory,
-                // which builds the tables from the model instead. The live site and a developer's
-                // machine both take the Migrate() branch.
-                if (dbContext.Database.IsNpgsql())
-                {
-                    dbContext.Database.Migrate();
-                }
-                else
-                {
-                    dbContext.Database.EnsureCreated();
-                }
-            }
 
             if (app.Environment.IsDevelopment())
             {

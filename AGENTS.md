@@ -310,6 +310,11 @@ warning as an error: `dotnet build src/DenidimWeb.sln -c Release` must end with 
   A name is not a key: a renamed row would come back under its first name. A row marked as
   deleted counts as there, so a row a seeder adds is never removed for good (`HardDelete` is
   not for it): gone from the table, it would come back on the next start.
+- **The administrator's account is not a seeder's row.** It is made at start-up by
+  `FirstAdministrator`, through Identity's `UserManager`, from `Admin:SeedEmail` and
+  `Admin:SeedPassword`, when the database has no administrator. No address and no password is
+  written in the code or in a seeder, not even for a developer's machine. The tests' host sets
+  invented ones of its own (`SqliteWebApplicationFactory`).
 - **A row that is there is changed from code by a migration**, which finds it by its key and
   updates it, with the new value written out in the migration and not read from the seeder.
   The seeder's list carries the same value, for a new database, where the migration finds no

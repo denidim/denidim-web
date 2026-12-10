@@ -7,6 +7,7 @@ namespace DenidimWeb.Web.Tests
     using DenidimWeb.Data;
     using DenidimWeb.Data.Seeding;
     using DenidimWeb.Services.Messaging;
+    using DenidimWeb.Web.Services.Accounts;
     using DenidimWeb.Web.Services.Forms;
 
     using Microsoft.AspNetCore.Hosting;
@@ -39,6 +40,13 @@ namespace DenidimWeb.Web.Tests
         // Held open for the lifetime of the factory: a Sqlite in-memory database exists only as
         // long as at least one connection to it is open, so closing this would drop the tables
         // and the seeded data between requests.
+        // The administrator every test host starts with, made from the two settings the way a
+        // server's is. Invented for the tests: an address nobody has and a password of no real
+        // copy of the site.
+        public const string AdministratorEmail = "owner@example.com";
+
+        public const string AdministratorPassword = "a password for the tests";
+
         private readonly SqliteConnection connection = new SqliteConnection("DataSource=:memory:");
 
         // What the site would have sent by email while the tests ran.
@@ -62,12 +70,15 @@ namespace DenidimWeb.Web.Tests
             // guard takes for a program, and a class of tests sends more forms in a second than
             // one visitor is allowed in ten minutes. So this host asks for no minimum time and
             // all but lifts the limit; the tests of the guard and of the limit put the real
-            // values back.
+            // values back. The administrator's two settings are set here too, so every host has
+            // an account to sign in with, and none reads the developer's own from user secrets.
             builder.ConfigureAppConfiguration((context, configuration) => configuration.AddInMemoryCollection(
                 new Dictionary<string, string>
                 {
                     [FormGuard.MinimumSecondsKey] = "0",
                     [RateLimits.FormPostsKey] = "100000",
+                    [FirstAdministrator.EmailKey] = AdministratorEmail,
+                    [FirstAdministrator.PasswordKey] = AdministratorPassword,
                 }));
 
             builder.ConfigureServices(services =>
