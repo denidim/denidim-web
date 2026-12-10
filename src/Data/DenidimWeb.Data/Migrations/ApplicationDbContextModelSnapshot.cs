@@ -17,7 +17,7 @@ namespace DenidimWeb.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -796,6 +796,27 @@ namespace DenidimWeb.Data.Migrations
                             t.HasCheckConstraint("CK_Services_HourPrice", "\"HourPrice\" >= 0");
 
                             t.HasCheckConstraint("CK_Services_Price", "\"Price\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("DenidimWeb.Data.Models.SiteCount", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Day", "Kind");
+
+                    b.ToTable("SiteCounts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SiteCounts_Count", "\"Count\" >= 0");
+
+                            t.HasCheckConstraint("CK_SiteCounts_Kind", "\"Kind\" IN (0, 1, 2, 3, 4, 5)");
                         });
                 });
 
