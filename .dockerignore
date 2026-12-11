@@ -1,0 +1,25 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.git/
+**/.gitignore
+**/*.user
+
+# The image may be built on a developer's machine, where settings that git
+# ignores can lie in the folder with keys in them. Left in, "COPY src/" would
+# carry them into the image.
+**/appsettings.Development.json
+**/appsettings.Staging.json
+**/appsettings.Production.json
+**/appsettings.Preview.json
+**/.env
+**/.env.*
+
+# The agents' own folders and the documents: the image needs none of them.
+**/.agents/
+**/.claude/
+*.md
+
+.dockerignore
+Dockerfile
