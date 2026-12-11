@@ -139,6 +139,13 @@ docker compose -p denidim-web-trial --env-file <the file> -f deploy/docker-compo
 docker network rm caddy
 ```
 
+## Deploying
+
+A push to `main` runs `.github/workflows/deploy.yml`: the Release build, the tests, then the
+image, stored in GitHub's registry under two tags, `live` and the commit's id. The same run
+starts on the 16th of each month, so that the image takes up .NET's monthly patch, and by hand
+from the Actions tab. The tests need no database: they run on Sqlite in memory.
+
 ## Trying the forms
 
 The two forms, `/free-homepage-design` and `/contact`, work on a laptop as they do on the live
