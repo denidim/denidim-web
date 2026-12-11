@@ -19,6 +19,7 @@ tests beside them.
 | `src/Web/DenidimWeb.Web.ViewModels` | What the pages show and what the forms take |
 | `src/Web/DenidimWeb.Web` | Controllers, view components, views, styles, scripts and the start-up |
 | `src/Tests` | Service tests and full-stack tests |
+| `Dockerfile`, `deploy` | The image the server runs, and how the server runs it ("Running it as the server does" below) |
 
 ## Running it on your machine
 
@@ -84,6 +85,59 @@ dotnet test src/DenidimWeb.sln -c Release
 
 A Release build treats a warning as an error. The tests run on Sqlite in memory, so they need
 neither Docker nor the database from the steps above.
+
+## Running it as the server does
+
+The `Dockerfile` builds the image the server runs: Release, no developer settings, no user
+secrets. `deploy/docker-compose.yml` runs it as the server does, with a database of its own
+beside it, and `deploy/.env.example` names every setting it needs. To try both on your machine:
+
+1. Build the image under the name the compose file asks for:
+
+   ```
+   docker build -t ghcr.io/denidim/denidim-web:live .
+   ```
+
+2. Make the network that the server's Caddy shares with every site. The compose file expects it
+   to be there:
+
+   ```
+   docker network create caddy
+   ```
+
+3. Copy `deploy/.env.example` to a file outside the repository and fill it in for your machine:
+   `ALLOWED_HOSTS=localhost`; Cloudflare's public test keys for Turnstile,
+   `1x00000000000000000000AA` and `1x0000000000000000000000000000000AA`, which always pass; any
+   text as the Brevo key, so that nothing is sent and an enquiry is marked "Email not sent"; and
+   an invented administrator at `example.com`.
+
+4. Start the site and its database under a project name of their own, so that their containers
+   and volumes stay apart from the database of `docker-compose.dev.yml`:
+
+   ```
+   docker compose -p denidim-web-trial --env-file <the file> -f deploy/docker-compose.yml up -d
+   ```
+
+   The site starts on an empty database: it applies the migrations, EF adds the rows it starts
+   with, and the administrator is made.
+
+5. The site opens no port of its own: on the server only Caddy reaches it. Put a Caddy in front
+   of it, on the same network:
+
+   ```
+   docker run --rm -d --name caddy-trial --network caddy -p 8081:80 caddy:2-alpine caddy reverse-proxy --from :80 --to denidim-web:8080
+   ```
+
+   Then open http://localhost:8081. This Caddy does not compress what it sends; the server's
+   does.
+
+When you are done, remove all of it, the database's volume included:
+
+```
+docker rm -f caddy-trial
+docker compose -p denidim-web-trial --env-file <the file> -f deploy/docker-compose.yml down -v
+docker network rm caddy
+```
 
 ## Trying the forms
 
@@ -173,3 +227,4 @@ Secrets; on a server they are environment variables, with `__` in place of `:`.
 | `Turnstile:SiteKey`, `Turnstile:SecretKey` | The "are you a person" check on the forms. Not set in Development: the check is off |
 | `DataProtection:KeysPath` | A folder that outlives the container, for the keys that sign cookies and forms |
 | `Admin:SeedEmail`, `Admin:SeedPassword` | The administrator's account, made at the first start of a database that has none ("The admin panel" above). Required outside Development |
+| `AllowedHosts` | The names the site answers to. `*` in `appsettings.json`, so any name on a developer's machine; on the server the site's own name only, because the link in the email for a forgotten password is built from the name a request came with |
