@@ -1,0 +1,117 @@
+# The site on the server: the web container and its database beside it. It
+# pulls the image that .github/workflows/deploy.yml builds; the image is never
+# built on the server.
+#
+# The deploy copies this file and site.caddy into the site's own folder on the
+# server, /opt/sites/denidim-web, at every deploy. It never copies .env, which
+# holds the settings named below and lives on the server only:
+# deploy/.env.example lists them.
+#
+# A setting written ${NAME:?...} has to be in .env. Without it docker compose
+# stops with that message before it touches a running container, so a missing
+# setting stops the deploy and not the site.
+
+# Docker keeps everything a container writes to its log, for as long as the
+# container lives, unless told otherwise. With this it keeps five files of
+# 10 MB each and drops the oldest. Both services take it below.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  web:
+    # "live" is the image of the newest commit on main. IMAGE_TAG set to a
+    # commit's id runs that commit's image instead: the way back to an earlier
+    # version in a hurry.
+    image: ghcr.io/denidim/denidim-web:${IMAGE_TAG:-live}
+    # The name Caddy reaches the site by, on the network "caddy".
+    container_name: denidim-web
+    restart: unless-stopped
+    logging: *logging
+    # Several sites share one server. A limit keeps one that goes wrong from
+    # taking the memory of the others.
+    mem_limit: 512m
+    # The site brings the database up to date as it starts, and does not start
+    # without it.
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # The container's own clock is UTC, an hour behind the UK all summer. The
+      # site finds the UK's time by the zone's name for what it shows; this
+      # makes the times in its log the UK's too.
+      TZ: Europe/London
+      # On a machine with several processors .NET takes the way of tidying
+      # memory made for one big site alone, which holds more memory. With many
+      # small sites on one server this is the one Microsoft names.
+      DOTNET_gcServer: "0"
+      # Where the keys that sign the administrator's sign-in, the forms and the
+      # links for a forgotten password are kept: the volume below, so they
+      # outlive the container. Kept inside it, every deploy would sign the
+      # administrator out and end every link already sent.
+      DataProtection__KeysPath: /keys
+      # The site's own name and no other. The link in the email for a forgotten
+      # password is built from the name a request came with.
+      AllowedHosts: ${ALLOWED_HOSTS:-denidimweb.co.uk}
+      # "db" is the service below, reached on the network "internal". The
+      # password is letters and digits only, so it needs no escaping here.
+      # "GSS Encryption Mode=Disable": the driver otherwise tries to encrypt
+      # through Kerberos, which is not used here and whose library the image
+      # does not carry, and writes an "Error:" line to the log for every new
+      # connection before it goes on without it.
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=denidimweb;Username=denidimweb;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable
+      # The administrator's address and password. Both are read at one start
+      # only, the first start of a database, which makes the account. After
+      # that they can be taken out of .env.
+      Admin__SeedEmail: ${ADMIN_SEED_EMAIL:-}
+      Admin__SeedPassword: ${ADMIN_SEED_PASSWORD:-}
+      Brevo__ApiKey: ${BREVO_API_KEY:?set BREVO_API_KEY in .env}
+      # Cloudflare Turnstile, the "are you a person" check on the forms.
+      Turnstile__SiteKey: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
+      Turnstile__SecretKey: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
+    volumes:
+      - keys:/keys
+    networks:
+      - caddy
+      - internal
+
+  db:
+    image: postgres:18-alpine
+    container_name: denidim-web-db
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: denidimweb
+      POSTGRES_USER: denidimweb
+      # Read once, when the volume below is empty and the database is made.
+      # Changed here later, it changes nothing in the database.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      # PostgreSQL 18 keeps its data one level down from here, in a folder named
+      # after its version, so the volume is mounted at this path and not at
+      # .../data as for 17 and older.
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U denidimweb -d denidimweb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # No "ports": the database is open to the site on "internal" and to
+    # nothing else, the other sites included.
+    networks:
+      - internal
+
+networks:
+  # Made once on the server and shared by Caddy and every site.
+  caddy:
+    external: true
+  # This site and its database only.
+  internal:
+
+volumes:
+  keys:
+  db:

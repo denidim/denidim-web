@@ -1,0 +1,20 @@
+# How Caddy on the server answers for this site. The server's own Caddyfile
+# holds the three blocks named here, written once for every site:
+#   origin_certificate  the certificate Cloudflare checks this server by
+#   site                compression, and how a request is passed to a container
+#   closed              a password before launch, and no search engine
+# The deploy copies this file to the server, and it is taken up only if Caddy
+# accepts it.
+
+www.denidimweb.co.uk {
+	import origin_certificate
+	redir https://denidimweb.co.uk{uri} permanent
+}
+
+denidimweb.co.uk {
+	import origin_certificate
+	# There before the site is opened only: a visitor is asked for a password,
+	# and every answer tells search engines to stay away.
+	import closed
+	import site denidim-web
+}
