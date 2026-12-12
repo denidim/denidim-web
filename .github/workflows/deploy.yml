@@ -1,7 +1,7 @@
 name: Deploy
 
-# A push to main is the whole deploy: the tests, the image, and the image stored
-# where the server pulls it from.
+# A push to main is the whole deploy: the tests, the image stored where the
+# server pulls it from, and the server running it.
 on:
   push:
     branches: [main]
@@ -65,3 +65,106 @@ jobs:
             ghcr.io/denidim/denidim-web:${{ github.sha }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+  deploy:
+    needs: build-test-push
+    runs-on: ubuntu-latest
+    # The server's address and key are secrets of this environment, not of the
+    # repository, and the environment lets main alone use them: a run from any
+    # other branch cannot reach the server.
+    environment: production
+    # Reading the repository, and pulling the image the first job has just
+    # stored. Nothing more.
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+
+      # The .env beside these two is never copied: it holds the site's keys and
+      # lives on the server only.
+      - name: Copy the compose file and the Caddy file to the server
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "deploy/docker-compose.yml,deploy/site.caddy"
+          target: /opt/sites/denidim-web
+          strip_components: 1
+
+      - name: Deploy on the server
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          # The run's own key, which stops working when the run ends. The server
+          # signs in with it for the one pull, so no lasting key to GitHub is
+          # kept there.
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN
+          script: |
+            set -euo pipefail
+
+            # One deploy on the server at a time. Docker's prune at the end of
+            # one site's deploy can take away what another site's pull is still
+            # writing ("lease does not exist"), and the monthly timer starts
+            # every site in the same minute. A deploy waits up to five minutes
+            # for the one before it, then fails.
+            exec 9>/run/lock/sites-deploy.lock
+            flock -w 300 9
+
+            site=denidim-web
+            host=denidimweb.co.uk
+            cd "/opt/sites/$site"
+
+            # A sign-in that lives in a folder of its own and goes with it, so
+            # that two sites deploying at once cannot sign each other out.
+            export DOCKER_CONFIG="$(mktemp -d)"
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            # "pull" reads the whole compose file first, so a setting missing
+            # from .env stops the deploy here, before the running site is
+            # touched. The database's image is public and is pulled by "up".
+            docker compose pull web
+            docker compose up -d
+
+            # The new container is asked for the home page, the way Caddy would
+            # ask. Without this a site that cannot start would be restarted by
+            # Docker for ever while the run stayed green. It goes to the
+            # container directly, so the password before launch, which Caddy
+            # asks for, does not stand in its way.
+            ready=no
+            for attempt in $(seq 1 30); do
+              if docker exec caddy wget -q -O /dev/null --header "Host: $host" \
+                  --header "X-Forwarded-Proto: https" "http://$site:8080/"; then
+                ready=yes
+                break
+              fi
+              sleep 2
+            done
+            if [ "$ready" != yes ]; then
+              docker compose logs --tail 50 web
+              exit 1
+            fi
+
+            # The site's Caddy file is taken up only if Caddy accepts it. A file
+            # Caddy refuses is put back as it was, or the next restart of Caddy
+            # would take every site down.
+            new="/opt/sites/$site/site.caddy"
+            live="/opt/caddy/conf/sites/$site.caddy"
+            if ! cmp -s "$new" "$live"; then
+              if [ -f "$live" ]; then cp "$live" "$live.previous"; fi
+              cp "$new" "$live"
+              if ! docker exec caddy caddy validate --config /etc/caddy/Caddyfile; then
+                if [ -f "$live.previous" ]; then cp "$live.previous" "$live"; else rm "$live"; fi
+                exit 1
+              fi
+              docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+            fi
+
+            docker image prune -f
