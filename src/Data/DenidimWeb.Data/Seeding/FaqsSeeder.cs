@@ -56,7 +56,7 @@ namespace DenidimWeb.Data.Seeding
                 Question(
                     FaqCodes.FreeConcept,
                     "Is the free homepage concept really free, with no catch?",
-                    "Yes. You answer three short questions, we design your homepage and email it to you within 24 hours. If you like it, we agree the full site in writing. If it is not for you, that is the end of it — no pushy calls and no invoice.",
+                    "Yes. You answer three short questions, we design your homepage and email it to you within 24 hours. If you like it, we agree the full site in writing. If it is not for you, that is the end of it. No pushy calls and no invoice.",
                     order: 10),
                 Question(
                     FaqCodes.OwnSite,
@@ -66,7 +66,7 @@ namespace DenidimWeb.Data.Seeding
                 Question(
                     FaqCodes.PaymentPlans,
                     "How do I pay for a website?",
-                    "A small-business website (from {website}) is paid 50/50 — half to start and half before launch — or in three equal payments of {website-in-three}. Booking sites (from {booking}), shops (from {shop}) and custom systems (from {system}) are paid in stages set out in your written offer.",
+                    "A small-business website (from {website}) is paid 50/50, half to start and half before launch, or in three equal payments of {website-in-three}. Booking sites (from {booking}), shops (from {shop}) and custom systems (from {system}) are paid in stages set out in your written offer.",
                     order: 30),
                 Question(
                     FaqCodes.DomainAndEmail,
@@ -76,7 +76,7 @@ namespace DenidimWeb.Data.Seeding
                 Question(
                     FaqCodes.MoveUp,
                     "What if I start with a small site and want booking or a shop later?",
-                    "You do not start from scratch. If you move up to a bigger service within 12 months, you pay only the difference between the two prices — for example, {move-up-booking} to move from a website to a website with online booking.",
+                    "You do not start from scratch. If you move up to a bigger service within 12 months, you pay only the difference between the two prices. For example, it costs {move-up-booking} to move from a website to a website with online booking.",
                     order: 50),
                 Question(
                     FaqCodes.AfterTwoMonths,
@@ -126,13 +126,13 @@ namespace DenidimWeb.Data.Seeding
                 Question(
                     FaqCodes.ShopFees,
                     "Do you take a cut of my sales?",
-                    "No. Card payments go straight to your own Stripe account. You pay only Stripe's standard card fee — nothing extra to us.",
+                    "No. Card payments go straight to your own Stripe account. You pay only Stripe's standard card fee and nothing extra to us.",
                     order: 140,
                     service: shop),
                 Question(
                     FaqCodes.SystemSpec,
                     "Why does a custom system start with a paid written description?",
-                    "Because guessing the price of custom software ends badly for both sides. For {description} we map out every screen, rule, price and timescale in writing first — and if you go ahead, that {description} comes off the final price.",
+                    "Because guessing the price of custom software ends badly for both sides. For {description} we map out every screen, rule, price and timescale in writing first. If you go ahead, that {description} comes off the final price.",
                     order: 150,
                     service: system),
                 Question(
@@ -150,13 +150,13 @@ namespace DenidimWeb.Data.Seeding
                 Question(
                     FaqCodes.SeoSixMonths,
                     "Why does local SEO have a six-month minimum?",
-                    "Most of the heavy work happens in month one — the audit, fixing every title and description, tidying your Google profile and publishing up to 10 new pages. The six-month term spreads that work without charging a big upfront set-up fee, and Google takes a few months to move pages up.",
+                    "Most of the heavy work happens in month one: the audit, fixing every title and description, tidying your Google profile and publishing up to 10 new pages. The six-month term spreads that work without charging a big upfront set-up fee, and Google takes a few months to move pages up.",
                     order: 180,
                     service: localSeo),
                 Question(
                     FaqCodes.SocialGroups,
                     "Who posts in local Facebook groups?",
-                    "You do, from your own profile — most local groups block business pages and agencies. Every month we send you a ready-made calendar with the exact groups, days and text so you just copy and post in two minutes a day.",
+                    "You do, from your own profile, because most local groups block business pages and agencies. Every month we send you a ready-made calendar with the exact groups, days and text so you just copy and post in two minutes a day.",
                     order: 190,
                     service: socialMedia),
             };

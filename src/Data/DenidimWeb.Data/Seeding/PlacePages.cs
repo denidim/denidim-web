@@ -24,7 +24,7 @@ namespace DenidimWeb.Data.Seeding
                     {
                         "In daily use in Surrey | We built Plumbing Handyman Surrey from zero: instant quotes, online booking, card payments, invoices and an order book, all running live for local customers every day.",
                         "Local searches, not generic pages | Someone searching in Guildford, Epsom, Woking or Kingston usually taps the first clear, fast site on their phone. We structure your pages around the towns and jobs you actually want.",
-                        "Face to face or by phone | Being based in Surrey means we can talk through your site over a coffee or on a quick call — no account managers and no overseas ticket queues.",
+                        "Face to face or by phone | Being based in Surrey means we can talk through your site over a coffee or on a quick call, with no account managers and no overseas ticket queues.",
                         "Pay once, no monthly trap | Many local firms are stuck paying every month for a template they lose if they stop. Here you pay once and own the code, the domain and the content.",
                     },
                 },
