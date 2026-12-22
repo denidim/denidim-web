@@ -38,7 +38,7 @@ namespace DenidimWeb.Web.Tests
 
             var main = PageParts.Of(html, "main");
             Assert.Contains("Home", main);
-            Assert.Contains("51 days of work on the code", main);
+            Assert.Contains("I'm Denis, the developer behind Denidim Web Services.", main);
             Assert.Contains("href=\"/work/plumbing-handyman-surrey\"", main);
             Assert.Contains("href=\"/web-design/surrey\"", main);
             Assert.Contains("from " + Pound + "750", main);
