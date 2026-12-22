@@ -21,6 +21,9 @@ namespace DenidimWeb.Web.Tests
     // says where that list is.
     public class SeoWebTests : IClassFixture<SqliteWebApplicationFactory>
     {
+        // The long dash, written by its number so that this file does not carry one.
+        private const char LongDash = (char)0x2014;
+
         private readonly SqliteWebApplicationFactory server;
 
         public SeoWebTests(SqliteWebApplicationFactory server)
@@ -74,6 +77,28 @@ namespace DenidimWeb.Web.Tests
                 if (page.StatusCode != HttpStatusCode.OK)
                 {
                     failing.Add(path + " answered " + (int)page.StatusCode);
+                }
+            }
+
+            Assert.Empty(failing);
+        }
+
+        // No text a visitor reads carries a long dash, whether it stands in a view or came from
+        // the database. A page that has one is named here, so the sentence can be rewritten.
+        [Fact]
+        public async Task NoPageInTheSitemapCarriesALongDash()
+        {
+            HttpClient client = this.server.CreateClient();
+
+            var failing = new List<string>();
+
+            foreach (var path in Paths(await client.GetStringAsync("/sitemap.xml")))
+            {
+                var html = WebUtility.HtmlDecode(await client.GetStringAsync(path));
+
+                if (html.Contains(LongDash))
+                {
+                    failing.Add(path);
                 }
             }
 
