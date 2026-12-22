@@ -7,7 +7,7 @@ namespace DenidimWeb.Services.Data.Places
     using DenidimWeb.Data.Models;
 
     // When a place has a page: it is shown, it has a lede, and it has at least one piece of
-    // real local proof — a visible project built there, a visible review from there, or local
+    // real local proof: a visible project built there, a visible review from there, or local
     // points written specifically for that place.
     //
     // A town or county page with no local proof would be a doorway page written only to rank.

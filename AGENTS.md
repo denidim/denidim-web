@@ -1,4 +1,4 @@
-# Denidim Web — Agent Workflow
+# Denidim Web: Agent Workflow
 
 **This file is the single source of truth for how any AI agent works in this repository.**
 `CLAUDE.md` and `GEMINI.md` exist only to point here. Do not copy rules into them.
@@ -377,5 +377,8 @@ data. Read every carried-over comment and message as if it were new.
 - Documents and code comments are in English. The chat with the developer is in Bulgarian, plain
   and short, with the verdict first.
 - Do not use the section symbol. Write `Section 3`, or say what the section covers.
+- Do not use the long dash (the em dash) in any text: a page, a title, an email, a document, a
+  comment or a commit message. Rewrite the sentence instead. A test fails on one in a page
+  (`NoPageInTheSitemapCarriesALongDash`).
 - A document says what is true today. No "to be confirmed" notes: ask in the chat.
 - Do not assert what was not checked.
